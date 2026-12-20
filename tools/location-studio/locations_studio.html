@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BetterLocations — Landmarks, Altars & Map Pins Studio</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0a0e14;
+      --panel-bg: rgba(18, 24, 33, 0.95);
+      --border: #223348;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.35);
+      --boss: #ec4899;
+      --dungeon: #a855f7;
+      --ruin: #3b82f6;
+      --vendor: #06b6d4;
+      --cairn: #10b981;
+      --text: #e6edf3;
+      --text-muted: #8ca0b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, sans-serif; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 400px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      gap: 12px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: 4px 0 28px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 1.2rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      background: #2b1f0d;
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+    }
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-top: 2px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .control-group {
+      background: rgba(10, 15, 22, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 3px;
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 6px;
+    }
+    button {
+      flex: 1;
+      padding: 7px 10px;
+      background: #1b2838;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #24374e;
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      color: #fff;
+    }
+    button.primary:hover {
+      box-shadow: 0 0 14px var(--accent-glow);
+      filter: brightness(1.1);
+    }
+    button.active-palette {
+      outline: 2px solid #38bdf8;
+      border-color: #38bdf8;
+      background: #1e3a5f;
+      color: #fff;
+    }
+
+    /* Palette grid */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      max-height: 160px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.3);
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .pal-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #131c28;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .pal-item:hover {
+      background: #1f2e42;
+      border-color: #38bdf8;
+    }
+    .pal-item.selected {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+    }
+    .pal-item .pal-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Placed list */
+    .loc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 180px;
+      overflow-y: auto;
+      background: rgba(0,0,0,0.3);
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .loc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .loc-item:hover {
+      background: rgba(255,255,255,0.08);
+    }
+    .loc-item.selected {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #101622 0%, #06090e 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      cursor: crosshair;
+    }
+    #hud-overlay {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.72rem;
+      margin-top: 2px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .filter-tab {
+      padding: 3px 7px;
+      font-size: 0.7rem;
+      border-radius: 4px;
+      background: #141e2b;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .filter-tab.active {
+      background: var(--accent);
+      color: #000;
+      font-weight: bold;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <h1>
+      <span>BetterLocations</span>
+      <span class="badge">v0.11.0</span>
+    </h1>
+
+    <!-- 1. Location Placement Palette -->
+    <div class="control-group">
+      <div class="section-title">
+        <span>1. Location Seeding Palette</span>
+        <span id="currentToolLabel" style="font-size:0.7rem; color:#38bdf8; text-transform:none;">Tool: Burial Chambers A</span>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="setPaletteFilter('all')">All</button>
+        <button class="filter-tab" onclick="setPaletteFilter('boss')">Bosses</button>
+        <button class="filter-tab" onclick="setPaletteFilter('dungeon')">Dungeons</button>
+        <button class="filter-tab" onclick="setPaletteFilter('poi')">POIs</button>
+        <button class="filter-tab" onclick="setPaletteFilter('cairn')">Map Pins</button>
+      </div>
+
+      <div class="palette-grid" id="paletteGrid">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <div class="btn-row" style="margin-top: 4px;">
+        <button id="btnClickMode" class="primary" onclick="togglePlacementMode()">Mode: Click Map to Place</button>
+        <button onclick="clearAllCustomLocations()" style="flex:0.6; color:#f87171;">Clear All</button>
+      </div>
+      <div style="font-size: 0.74rem; color: var(--text-muted);">
+        Select a location above, click the circular map to place. Drag dots to move. Right-click to delete. Seeds only apply when a world is created (or adopted by the host); Map Pins are local minimap markers, not world objects. Prefab names are the real Valheim 1.0 location names and are validated on export.
+      </div>
+    </div>
+
+    <!-- 2. Placed Locations Inspector -->
+    <div class="control-group">
+      <div class="section-title">
+        <span>2. Placed Locations (<span id="placedCountBadge">0</span>)</span>
+      </div>
+
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35; margin-bottom:4px;">
+        <strong>Force</strong> ticked = the seed is registered regardless of biome and altitude; unticked = the location's own biome and altitude window must fit.
+        Rotation is not exposed: the game picks rotations itself (an exported <code>rotation</code> is stored but not applied).
+      </div>
+      <div class="loc-list" id="placedLocationsList">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+
+    <!-- 3. Stability & Clearance Filters -->
+    <div class="control-group">
+      <div class="section-title">3. Terrain Slope & Safety Filter</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkStability" onchange="stabilityTouched = true; updateSim()">
+        <span>Enable Slope Stability Filter (opt-in)</span>
+      </label>
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;">Off by default. It only applies while a world is generated and skips bosses and unique locations. Rejected candidates still count as placed in vanilla, so <strong>fewer of those locations appear</strong>.</div>
+      <div class="row">
+        <span>Max Slope Footprint Delta</span>
+        <span id="valSlopeDelta" style="font-family:monospace; color:var(--accent);">16.0 m</span>
+      </div>
+      <input type="range" id="rngSlopeDelta" min="6" max="32" step="1" value="16" oninput="updateSim()">
+
+      <label class="toggle-row" style="margin-top: 2px;">
+        <input type="checkbox" id="chkWater" checked onchange="updateSim()">
+        <span>Water Clearance Guard</span>
+      </label>
+      <div class="row">
+        <span>Margin Above Water</span>
+        <span id="valClearance" style="font-family:monospace; color:var(--accent);">1.5 m</span>
+      </div>
+      <input type="range" id="rngClearance" min="0.5" max="5.0" step="0.25" value="1.5" oninput="updateSim()">
+
+      <label class="toggle-row" style="margin-top: 2px;">
+        <input type="checkbox" id="chkCairnTrails" checked onchange="drawMap()">
+        <span>Draw Line Between Map Pins</span>
+      </label>
+    </div>
+
+    <div class="control-group">
+      <div class="section-title">Location Quantities (new worlds only)</div>
+      <div class="row">
+        <span>Counts of ordinary locations</span>
+        <select id="selQuantity" onchange="updateSim()" style="padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+          <option value="area">Area</option>
+          <option value="vanilla">Vanilla</option>
+          <option value="number">Number</option>
+        </select>
+      </div>
+      <input type="number" id="numQuantity" min="0.1" max="100" step="0.1" value="1" oninput="updateSim()" style="display:none; width:100%; padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;">New worlds only: counts of ordinary locations follow the world's area (<code>quantityScale</code>).
+        <strong>Area</strong> multiplies them by (radius / 10000)&sup2;, at most 100; <strong>Vanilla</strong> keeps the game's counts; <strong>Number</strong> multiplies by 0.1 to 100.
+        Bosses, vendors, start and unique locations always keep the game's counts.</div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-title">Start Position (heightmap.cfg, new worlds only)</div>
+      <label class="toggle-row" style="margin-top: 2px;">
+        <input type="checkbox" id="chkStartOverride" onchange="onStartInput()">
+        <span title="Better Continents' Override Start Position: the game places the start temple here instead of choosing a place itself (it skips the game's own checks, so pick dry land)">Override Start Position</span>
+      </label>
+      <div class="row" style="margin-top:4px;">
+        <span title="Start Position X (metres east) and Start Position Y (metres north: the world's z)">X / Y</span>
+        <span style="display:flex; gap:4px;">
+          <input type="number" id="numStartX" step="10" style="width:78px; padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;" onchange="onStartInput()">
+          <input type="number" id="numStartZ" step="10" style="width:78px; padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;" onchange="onStartInput()">
+        </span>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button id="btnPickStart" onclick="pickStart()" title="Click on the map to set the start position">📍 Pick on map</button>
+        <button onclick="clearStart()" title="Let the game choose the start again">✕ Clear</button>
+      </div>
+      <div id="startNote" style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;"></div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-title">Default Locations (new worlds only)</div>
+      <label class="toggle-row" style="margin-top: 2px;">
+        <input type="checkbox" id="chkSkipDefaults" onchange="skipTouched = true; saveDefaultsSettings()">
+        <span>Skip the game's own location placement (<code>skipDefaultLocations</code>)</span>
+      </label>
+      <div class="row" style="margin-top:4px;">
+        <span>Keep</span>
+        <input type="text" id="txtKeep" placeholder="@dungeons, Crypt*, TrollCave02" oninput="saveDefaultsSettings()" style="flex:1; margin-left:8px; padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button onclick="addKeep('@crypts')">+ @crypts</button>
+        <button onclick="addKeep('@dungeons')">+ @dungeons</button>
+      </div>
+      <div class="row" style="margin-top:4px;">
+        <span>Counts</span>
+        <input type="text" id="txtCounts" placeholder="Crypt3=60, TrollCave02=120" oninput="saveDefaultsSettings()" style="flex:1; margin-left:8px; padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+      </div>
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;">New worlds only (it acts while a world's locations are generated). Skipping switches off the game's own random placement of every location that is not kept;
+        the start position, the <strong>location map</strong> (<code>locationmap.png</code> + <code>locationmap.txt</code>: one coloured block per pin on black, a legend of <code>Name: r,g,b</code>) and the seeds above are still placed.
+        <strong>Keep</strong> takes names, wildcards (<code>Crypt*</code>, <code>*Cave*</code>) and groups: <code>@crypts</code> (Crypt2/3/4, SunkenCrypt4) and <code>@dungeons</code> (crypts, trollcaves, mountain caves, bear caves, Dvergr town entrances, the Hole, Mork Borg, Morgen holes).
+        A kept location keeps the game's count (times the quantity setting above), or the <strong>Counts</strong> you give. Leave the box untouched to let heightmap.cfg's <em>Skip Default Locations</em> decide.
+        Check a location map with <code>locations_cli.py pins</code>.</div>
+    </div>
+
+    <!-- Better Continents' location exclusion mask (no_spawns_mask.png; bc_maps.js) -->
+    <div class="control-group">
+      <div class="section-title">Location Exclusion Mask (Better Continents)</div>
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;">Paint where no location may be placed (white = keep out). Export ALL and Send to Game (Terrain maps) carry <code>no_spawns_mask.png</code>; Load from Game reads it back.</div>
+      <div id="bcMaskHost"></div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="dot" style="background: var(--boss);"></div> Boss Altars</div>
+      <div class="legend-item"><div class="dot" style="background: var(--dungeon);"></div> Crypts & Dungeons</div>
+      <div class="legend-item"><div class="dot" style="background: var(--ruin);"></div> Towers & Ruins</div>
+      <div class="legend-item"><div class="dot" style="background: var(--vendor);"></div> Traders</div>
+      <div class="legend-item"><div class="dot" style="background: var(--cairn);"></div> Map pins (minimap only)</div>
+    </div>
+
+    <!-- 4. Import / Export Actions -->
+    <div class="btn-row" style="margin-top: auto;">
+      <button onclick="seedDefaultLocations()">♻️ Seed Defaults</button>
+      <button onclick="document.getElementById('fileInput').click()">📂 Import</button>
+      <button class="primary" onclick="exportConfig()">💾 Export JSON</button>
+    </div>
+    <input type="file" id="fileInput" style="display:none;" accept=".json" onchange="importConfig(event)">
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="mapCanvas" width="720" height="720"></canvas>
+    <div id="hud-overlay">
+      <div><strong>BetterLocations v0.11.0 Inspector</strong></div>
+      <div>Cursor: <span id="hudCoords">0, 0</span> (<span id="hudDist">0m</span>)</div>
+      <div>Slope Index: <span id="hudSlope" style="color: var(--cairn);">Stable (8.2m)</span></div>
+      <div>Active Seeds: <span id="hudCount">0</span> placed</div>
+    </div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop } = BetterWorldsEngine;
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+    const CENTER_X = canvas.width / 2;
+    const CENTER_Y = canvas.height / 2;
+    let SCALE = (canvas.width / 2) / WORLD_RADIUS;
+
+    // Escape user/imported text before it goes into innerHTML.
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    // Every enabled m_prefabName in Valheim 1.0.15's ZoneSystem location lists (extracted from the game data).
+    // The game silently skips seeds whose prefabName is not in this list.
+    const VALID_PREFABS = new Set(['AbandonedLogCabin02','AbandonedLogCabin03','AbandonedLogCabin04','AshlandRuins','Bonemass','CharredFortress','CharredRuins1','CharredRuins2','CharredRuins3','CharredRuins4','CharredStone_Spawner','CharredTowerRuins1','CharredTowerRuins1_dvergr','CharredTowerRuins2','CharredTowerRuins3','Crypt2','Crypt3','Crypt4','Dolmen01','Dolmen02','Dolmen03','Dragonqueen','DrakeLorestone','DrakeNest01','Eikthyrnir','FaderLocation','FireHole','FortressRuins','GDKing','GoblinCamp2','GoblinKing','Grave1','Greydwarf_camp1','Hildir_camp','Hildir_cave','Hildir_crypt','Hildir_plainsfortress','InfestedTree01','LeviathanLava','Mistlands_DvergrBossEntrance1','Mistlands_DvergrTownEntrance1','Mistlands_DvergrTownEntrance2','Mistlands_Excavation1','Mistlands_Excavation2','Mistlands_Excavation3','Mistlands_Giant1','Mistlands_Giant2','Mistlands_GuardTower1_new','Mistlands_GuardTower1_ruined_new','Mistlands_GuardTower1_ruined_new2','Mistlands_GuardTower2_new','Mistlands_GuardTower3_new','Mistlands_GuardTower3_ruined_new','Mistlands_Harbour1','Mistlands_Lighthouse1_new','Mistlands_RoadPost1','Mistlands_RockSpire1','Mistlands_Statue1','Mistlands_Statue2','Mistlands_StatueGroup1','Mistlands_Swords1','Mistlands_Swords2','Mistlands_Swords3','Mistlands_Viaduct1','Mistlands_Viaduct2','MorgenHole1','MorgenHole2','MorgenHole3','MountainCave02','MountainGrave01','MountainWell1','PlaceofMystery1','PlaceofMystery2','PlaceofMystery3','Ruin1','Ruin2','Ruin3','Runestone_Ashlands','Runestone_BlackForest','Runestone_Boars','Runestone_Draugr','Runestone_Greydwarfs','Runestone_Meadows','Runestone_Mistlands','Runestone_Mountains','Runestone_Plains','Runestone_Swamps','ShipSetting01','ShipWreck01','ShipWreck02','ShipWreck03','ShipWreck04','StartTemple','StoneCircle','StoneHenge1','StoneHenge2','StoneHenge3','StoneHenge4','StoneHenge5','StoneHenge6','StoneHouse1_heath','StoneHouse2_heath','StoneHouse3','StoneHouse4','StoneHouse5_heath','StoneTower1','StoneTower3','StoneTowerRuins03','StoneTowerRuins04','StoneTowerRuins05','StoneTowerRuins07','StoneTowerRuins08','StoneTowerRuins09','StoneTowerRuins10','SulfurArch','SunkenCrypt4','SwampHut1','SwampHut2','SwampHut3','SwampHut4','SwampHut5','SwampRuin1','SwampRuin2','SwampWell1','TarPit1','TarPit2','TarPit3','TrollCave02','Vendor_BlackForest','VoltureNest','Waymarker01','Waymarker02','WoodFarm1','WoodHouse1','WoodHouse10','WoodHouse11','WoodHouse12','WoodHouse13','WoodHouse2','WoodHouse3','WoodHouse4','WoodHouse5','WoodHouse6','WoodHouse7','WoodHouse8','WoodHouse9','WoodVillage1']);
+
+    // Names used by earlier BetterWorlds builds (and typos for them) -> the real prefab names.
+    const LEGACY_PREFAB_ALIASES = {
+      Moder: 'Dragonqueen', SeekerQueen: 'Mistlands_DvergrBossEntrance1', Crypt1: 'Crypt2',
+      InfestedMine: 'Mistlands_DvergrTownEntrance1', CharredRuins: 'CharredFortress', WoodFarm: 'WoodFarm1',
+      GoblinCamp: 'GoblinCamp2', MistlandsDvergrTown: 'Mistlands_DvergrTownEntrance2', Haldor: 'Vendor_BlackForest'
+    };
+    function canonicalPrefab(name) { return LEGACY_PREFAB_ALIASES[name] || name; }
+    function isValidPrefab(name) { return VALID_PREFABS.has(name); }
+
+    // Vanilla location catalog (prefab = exact ZoneSystem m_prefabName)
+    const LOCATION_PALETTE = [
+      // Boss altars
+      { prefab: 'Eikthyrnir', name: 'Eikthyr Altar', category: 'boss', color: 'var(--boss)', biome: 'Meadows' },
+      { prefab: 'GDKing', name: 'The Elder Altar', category: 'boss', color: 'var(--boss)', biome: 'Black Forest' },
+      { prefab: 'Bonemass', name: 'Bonemass Altar', category: 'boss', color: 'var(--boss)', biome: 'Swamp' },
+      { prefab: 'Dragonqueen', name: 'Moder Altar', category: 'boss', color: 'var(--boss)', biome: 'Mountain' },
+      { prefab: 'GoblinKing', name: 'Yagluth Altar', category: 'boss', color: 'var(--boss)', biome: 'Plains' },
+      { prefab: 'Mistlands_DvergrBossEntrance1', name: 'The Queen Altar (Dvergr boss entrance)', category: 'boss', color: 'var(--boss)', biome: 'Mistlands' },
+      { prefab: 'FaderLocation', name: 'Fader Altar', category: 'boss', color: 'var(--boss)', biome: 'Ashlands' },
+
+      // Dungeons & crypts
+      { prefab: 'Crypt2', name: 'Burial Chambers A', category: 'dungeon', color: 'var(--dungeon)', biome: 'Black Forest' },
+      { prefab: 'Crypt3', name: 'Burial Chambers B', category: 'dungeon', color: 'var(--dungeon)', biome: 'Black Forest' },
+      { prefab: 'Crypt4', name: 'Burial Chambers C', category: 'dungeon', color: 'var(--dungeon)', biome: 'Black Forest' },
+      { prefab: 'TrollCave02', name: 'Troll Cave', category: 'dungeon', color: 'var(--dungeon)', biome: 'Black Forest' },
+      { prefab: 'SunkenCrypt4', name: 'Sunken Crypt', category: 'dungeon', color: 'var(--dungeon)', biome: 'Swamp' },
+      { prefab: 'MountainCave02', name: 'Frost Cave', category: 'dungeon', color: 'var(--dungeon)', biome: 'Mountain' },
+      { prefab: 'Mistlands_DvergrTownEntrance1', name: 'Infested Mine / Dvergr Town A', category: 'dungeon', color: 'var(--dungeon)', biome: 'Mistlands' },
+
+      // POIs & ruins
+      { prefab: 'StoneCircle', name: 'Stone Circle', category: 'poi', color: 'var(--ruin)', biome: 'Meadows' },
+      { prefab: 'WoodFarm1', name: 'Abandoned Farmstead', category: 'poi', color: 'var(--ruin)', biome: 'Meadows' },
+      { prefab: 'Ruin1', name: 'Stone Tower Ruin', category: 'poi', color: 'var(--ruin)', biome: 'Black Forest' },
+      { prefab: 'Ruin2', name: 'Stone Castle Ruin', category: 'poi', color: 'var(--ruin)', biome: 'Black Forest' },
+      { prefab: 'GoblinCamp2', name: 'Fuling Village', category: 'poi', color: 'var(--ruin)', biome: 'Plains' },
+      { prefab: 'TarPit3', name: 'Tar Pit', category: 'poi', color: 'var(--ruin)', biome: 'Plains' },
+      { prefab: 'CharredFortress', name: 'Charred Fortress', category: 'poi', color: 'var(--ruin)', biome: 'Ashlands' },
+
+      // Traders (the Bog Witch has no entry in the 1.0.15 location list, so she is not offered)
+      { prefab: 'Vendor_BlackForest', name: 'Trader Haldor', category: 'vendor', color: 'var(--vendor)', biome: 'Black Forest' },
+      { prefab: 'Hildir_camp', name: 'Trader Hildir', category: 'vendor', color: 'var(--vendor)', biome: 'Meadows' },
+
+      // Map pins (NOT a game object: exported as a local minimap pin)
+      { prefab: 'Cairn', name: 'Map Pin', category: 'cairn', color: 'var(--cairn)', biome: 'Any' }
+    ];
+
+    let activePaletteItem = LOCATION_PALETTE.find(i => i.prefab === 'Crypt2'); // Default: Burial Chambers
+    let activeCategoryFilter = 'all';
+    let interactionMode = 'place'; // 'place' or 'select'
+    let selectedLocationIdx = -1;
+    let isDraggingLocation = false;
+
+    // True first run = no saved ProjectStore at all. Only then are the example seeds offered automatically;
+    // an empty list after a blank New World or after deleting everything stays empty.
+    let FIRST_RUN = false;
+    try { FIRST_RUN = localStorage.getItem('BetterWorlds_ProjectStore_v102') === null; } catch (e) { /* storage blocked */ }
+
+    // Load locations from ProjectStore
+    const projInit = ProjectStore.get();
+    window.customLocations = [];
+    window.waymarkers = [];
+
+    if (projInit.locations) {
+      if (Array.isArray(projInit.locations.customLocations) && projInit.locations.customLocations.length > 0) {
+        window.customLocations = projInit.locations.customLocations.map(l => ({
+          prefabName: canonicalPrefab(l.prefabName || 'Crypt2'),
+          name: l.name || 'Custom Location',
+          category: l.category || 'dungeon',
+          x: Math.round(l.x !== undefined ? l.x : (l.wx || 0)),
+          z: Math.round(l.z !== undefined ? l.z : (l.wz || 0)),
+          y: l.y || 0,
+          rotation: l.rotation || 0,
+          forcePlacement: l.forcePlacement !== false
+        }));
+      }
+      if (Array.isArray(projInit.locations.cairnWaymarkers) && projInit.locations.cairnWaymarkers.length > 0) {
+        window.waymarkers = projInit.locations.cairnWaymarkers.map((wm, i) => ({
+          name: wm.name || `Map Pin #${i + 1}`,
+          wx: Math.round(wm.wx !== undefined ? wm.wx : (wm.x || 0)),
+          wz: Math.round(wm.wz !== undefined ? wm.wz : (wm.z || 0)),
+          position: { x: wm.wx || wm.x || 0, y: 35, z: wm.wz || wm.z || 0 }
+        }));
+      }
+    }
+
+    if (FIRST_RUN && window.customLocations.length === 0 && window.waymarkers.length === 0) {
+      seedDefaultLocations();
+    }
+
+    function seedDefaultLocations() {
+      window.customLocations = [
+        { prefabName: 'Eikthyrnir', name: 'Eikthyr Altar', category: 'boss', x: 250, z: 450, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'GDKing', name: 'The Elder Altar', category: 'boss', x: -1400, z: 1200, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'Bonemass', name: 'Bonemass Altar', category: 'boss', x: -2800, z: -1500, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'Dragonqueen', name: 'Moder Altar', category: 'boss', x: 1800, z: 3200, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'GoblinKing', name: 'Yagluth Altar', category: 'boss', x: 3800, z: -2200, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'Mistlands_DvergrBossEntrance1', name: 'The Queen Altar', category: 'boss', x: 5500, z: 1800, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'FaderLocation', name: 'Fader Altar', category: 'boss', x: 0, z: -7500, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'Crypt2', name: 'Burial Chambers #1', category: 'dungeon', x: -800, z: 900, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'SunkenCrypt4', name: 'Sunken Crypt #1', category: 'dungeon', x: -2500, z: -1100, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'MountainCave02', name: 'Frost Cave Summit', category: 'dungeon', x: 1400, z: 2900, y: 0, rotation: 0, forcePlacement: true },
+        { prefabName: 'Vendor_BlackForest', name: 'Trader Haldor Camp', category: 'vendor', x: -1600, z: 400, y: 0, rotation: 0, forcePlacement: true }
+      ];
+      window.waymarkers = [
+        { name: 'Sacrificial Stones Hub', wx: 0, wz: 0, position: { x: 0, y: 35, z: 0 } },
+        { name: 'North Ridge Beacon', wx: 1200, wz: 1800, position: { x: 1200, y: 35, z: 1800 } },
+        { name: 'Alpine Pass Cairn', wx: 2400, wz: 3500, position: { x: 2400, y: 35, z: 3500 } }
+      ];
+      syncProjectStore();
+      renderPalette();
+      renderPlacedList();
+      drawMap();
+    }
+
+    // Studio-internal datum: sea level = 0. Game files use absolute Y (sea = 30), so exports add 30.
+    function terrainY(wx, wz) {
+      try {
+        const TG = window.TerrainGenerator;
+        if (TG && typeof TG.sampleElevation === 'function') {
+          const v = TG.sampleElevation(wx, wz, WorldState.get());
+          if (isFinite(v)) return v;
+        }
+      } catch (e) { /* preview terrain unavailable */ }
+      return null;
+    }
+    function absoluteY(wx, wz) {            // 0 = "unknown": the game then uses the real terrain height
+      if (!(window.TerrainGenerator && window.TerrainGenerator.importedMaps && window.TerrainGenerator.importedMaps.hasHeight)) return 0;   // no real raster: the studio terrain is only a procedural preview
+      const e = terrainY(wx, wz);
+      return e == null ? 0 : Math.round(e + 30);
+    }
+
+    function syncProjectStore() {
+      const p = ProjectStore.get();
+      if (!p.locations) p.locations = {};
+      p.locations.customLocations = window.customLocations;
+      p.locations.cairnWaymarkers = window.waymarkers;
+      ProjectStore.save();
+    }
+
+    // Set only by the checkbox's own change event, so overlay drags (which call updateSim) never mark the choice as user-made.
+    let stabilityTouched = false;
+    // quantityScale: "area" (default) | "vanilla" | a number 0.1..100. Strings for the two words, a number for a number.
+    function currentQuantityScale() {
+      const mode = document.getElementById('selQuantity').value;
+      if (mode !== 'number') return mode;
+      const v = parseFloat(document.getElementById('numQuantity').value);
+      return Number.isFinite(v) ? Math.min(100, Math.max(0.1, v)) : 1;
+    }
+    function setQuantityScale(v) {
+      const sel = document.getElementById('selQuantity'), num = document.getElementById('numQuantity');
+      if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) v = Number(v);
+      if (v === 'vanilla' || (typeof v === 'string' && v.toLowerCase() === 'vanilla')) sel.value = 'vanilla';
+      else if (typeof v === 'number' && Number.isFinite(v)) { sel.value = 'number'; num.value = Math.min(100, Math.max(0.1, v)); }
+      else sel.value = 'area';
+      num.style.display = sel.value === 'number' ? '' : 'none';
+    }
+    // Default locations (new worlds only): skipDefaultLocations is written only once the box was touched or loaded from a file, so a project that never chose it leaves heightmap.cfg's Skip Default Locations in charge.
+    let skipTouched = false;
+    function parseKeepList(text) {
+      const out = [];
+      String(text || '').split(/[,;\s]+/).forEach(t => {
+        t = t.trim();
+        if (!t) return;
+        if (t[0] === '@') t = t.toLowerCase();
+        if (t.length <= 128 && out.indexOf(t) < 0) out.push(t);
+      });
+      return out.slice(0, 512);
+    }
+    function parseCounts(text) {
+      const out = {};
+      String(text || '').split(/[,;\n]+/).forEach(part => {
+        const m = part.trim().match(/^([^=:\s]+)\s*[=:]\s*([0-9]+(?:\.[0-9]+)?)$/);
+        if (!m) return;
+        const n = Math.round(parseFloat(m[2]));
+        if (n >= 1 && n <= 1000000) out[m[1]] = n;
+      });
+      return out;
+    }
+    function currentDefaults() {
+      const d = {};
+      if (skipTouched) d.skipDefaultLocations = document.getElementById('chkSkipDefaults').checked;
+      const keep = parseKeepList(document.getElementById('txtKeep').value);
+      if (keep.length) d.keepDefaultLocations = keep;
+      const counts = parseCounts(document.getElementById('txtCounts').value);
+      if (Object.keys(counts).length) d.defaultLocationQuantities = counts;
+      return d;
+    }
+    function setDefaults(cfg) {
+      if (typeof cfg.skipDefaultLocations === 'boolean') { document.getElementById('chkSkipDefaults').checked = cfg.skipDefaultLocations; skipTouched = true; }
+      document.getElementById('txtKeep').value = Array.isArray(cfg.keepDefaultLocations) ? cfg.keepDefaultLocations.join(', ') : '';
+      const c = cfg.defaultLocationQuantities && typeof cfg.defaultLocationQuantities === 'object' ? cfg.defaultLocationQuantities : {};
+      document.getElementById('txtCounts').value = Object.keys(c).map(k => k + '=' + c[k]).join(', ');
+    }
+    function addKeep(token) {
+      const el = document.getElementById('txtKeep');
+      const list = parseKeepList(el.value);
+      if (list.indexOf(token) < 0) list.push(token);
+      el.value = list.join(', ');
+      saveDefaultsSettings();
+    }
+    function saveDefaultsSettings() {
+      const p = ProjectStore.get();
+      if (!p.locations) p.locations = {};
+      const d = currentDefaults();
+      ['skipDefaultLocations', 'keepDefaultLocations', 'defaultLocationQuantities'].forEach(k => { if (k in d) p.locations[k] = d[k]; else delete p.locations[k]; });
+      ProjectStore.save();
+    }
+
+    function saveFilterSettings() {
+      const p = ProjectStore.get();
+      if (!p.locations) p.locations = {};
+      document.getElementById('numQuantity').style.display = document.getElementById('selQuantity').value === 'number' ? '' : 'none';
+      p.locations.quantityScale = currentQuantityScale();
+      saveDefaultsSettings();
+      p.locations.enableStabilityFilter = document.getElementById('chkStability').checked;
+      if (stabilityTouched) p.locations._stabilityUserSet = true;
+      p.locations.maxFootprintSlopeDelta = parseFloat(document.getElementById('rngSlopeDelta').value);
+      p.locations.enableWaterClearanceFilter = document.getElementById('chkWater').checked;
+      p.locations.waterClearanceMargin = parseFloat(document.getElementById('rngClearance').value);
+      ProjectStore.save();
+    }
+
+    function loadFilterSettings() {
+      const l = (ProjectStore.get().locations) || {};
+      const setNum = (id, v) => { if (typeof v === 'number' && isFinite(v)) document.getElementById(id).value = v; };
+      // the stability filter is opt-in: only restore it if the user chose it in this studio (the store default is not a choice)
+      if (l._stabilityUserSet && typeof l.enableStabilityFilter === 'boolean') document.getElementById('chkStability').checked = l.enableStabilityFilter;
+      if (typeof l.enableWaterClearanceFilter === 'boolean') document.getElementById('chkWater').checked = l.enableWaterClearanceFilter;
+      setNum('rngSlopeDelta', l.maxFootprintSlopeDelta);
+      setNum('rngClearance', l.waterClearanceMargin);
+      setQuantityScale(l.quantityScale);
+      setDefaults(l);
+    }
+
+    function renderPalette() {
+      const grid = document.getElementById('paletteGrid');
+      grid.innerHTML = '';
+
+      const items = LOCATION_PALETTE.filter(item => {
+        if (activeCategoryFilter === 'all') return true;
+        return item.category === activeCategoryFilter;
+      });
+
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `pal-item ${activePaletteItem.prefab === item.prefab ? 'selected' : ''}`;
+        div.innerHTML = `
+          <span class="pal-dot" style="background:${item.color};"></span>
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${esc(item.prefab)}">${esc(item.name)}</span>
+        `;
+        div.onclick = () => {
+          activePaletteItem = item;
+          document.getElementById('currentToolLabel').textContent = `Tool: ${item.name}`;
+          renderPalette();
+        };
+        grid.appendChild(div);
+      });
+    }
+
+    function setPaletteFilter(cat) {
+      activeCategoryFilter = cat;
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      renderPalette();
+    }
+
+    function togglePlacementMode() {
+      interactionMode = interactionMode === 'place' ? 'select' : 'place';
+      const btn = document.getElementById('btnClickMode');
+      btn.textContent = interactionMode === 'place' ? 'Mode: Click Map to Place' : 'Mode: Select & Drag';
+      btn.style.background = interactionMode === 'place' ? 'linear-gradient(135deg, #f59e0b, #d97706)' : '#1e3a5f';
+    }
+
+    function renderPlacedList() {
+      const container = document.getElementById('placedLocationsList');
+      container.innerHTML = '';
+
+      const totalItems = window.customLocations.length + window.waymarkers.length;
+      document.getElementById('placedCountBadge').textContent = totalItems;
+      document.getElementById('hudCount').textContent = totalItems;
+
+      if (totalItems === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted); font-size:0.75rem; text-align:center; padding:12px;">No locations placed. Select from palette & click map.</div>';
+        return;
+      }
+
+      // 1. Custom Locations
+      window.customLocations.forEach((loc, idx) => {
+        const row = document.createElement('div');
+        const isSel = (selectedLocationIdx === idx);
+        row.className = `loc-item ${isSel ? 'selected' : ''}`;
+        
+        const catColor = loc.category === 'boss' ? 'var(--boss)' : (loc.category === 'dungeon' ? 'var(--dungeon)' : (loc.category === 'vendor' ? 'var(--vendor)' : 'var(--ruin)'));
+
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+            <span class="dot" style="background:${catColor};"></span>
+            <span style="font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${esc(loc.prefabName)}">${esc(loc.name)}${isValidPrefab(loc.prefabName) ? '' : ' <span style=\'color:#f87171\'>(invalid prefab!)</span>'}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label title="Force placement: register this seed regardless of biome and altitude" style="font-size:0.68rem; color:var(--text-muted); display:flex; align-items:center; gap:2px;" onclick="event.stopPropagation()"><input type="checkbox" ${loc.forcePlacement !== false ? 'checked' : ''} onchange="toggleForce(${idx}, this.checked)">force</label>
+            <span style="font-family:monospace; color:var(--text-muted); font-size:0.7rem;">${loc.x}, ${loc.z}</span>
+            <button style="padding:1px 5px; font-size:0.7rem; color:#f87171; background:transparent; border:none;" onclick="deleteLocation(${idx}, event)">✕</button>
+          </div>
+        `;
+        row.onclick = () => {
+          selectedLocationIdx = idx;
+          renderPlacedList();
+          drawMap();
+        };
+        container.appendChild(row);
+      });
+
+      // 2. Map-pin waymarkers
+      window.waymarkers.forEach((wm, cIdx) => {
+        const row = document.createElement('div');
+        const virtualIdx = window.customLocations.length + cIdx;
+        const isSel = (selectedLocationIdx === virtualIdx);
+        row.className = `loc-item ${isSel ? 'selected' : ''}`;
+
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+            <span class="dot" style="background:var(--cairn);"></span>
+            <span style="font-weight:600; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">${esc(wm.name)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-family:monospace; color:var(--text-muted); font-size:0.7rem;">${wm.wx}, ${wm.wz}</span>
+            <button style="padding:1px 5px; font-size:0.7rem; color:#f87171; background:transparent; border:none;" onclick="deleteCairn(${cIdx}, event)">✕</button>
+          </div>
+        `;
+        row.onclick = () => {
+          selectedLocationIdx = virtualIdx;
+          renderPlacedList();
+          drawMap();
+        };
+        container.appendChild(row);
+      });
+    }
+
+    function toggleForce(idx, on) {
+      if (window.customLocations[idx]) {
+        window.customLocations[idx].forcePlacement = !!on;
+        syncProjectStore();
+      }
+    }
+
+    function deleteLocation(idx, e) {
+      if (e) e.stopPropagation();
+      window.customLocations.splice(idx, 1);
+      if (selectedLocationIdx === idx) selectedLocationIdx = -1;
+      else if (selectedLocationIdx > idx) selectedLocationIdx--;
+      syncProjectStore();
+      renderPlacedList();
+      drawMap();
+    }
+
+    function deleteCairn(cIdx, e) {
+      if (e) e.stopPropagation();
+      window.waymarkers.splice(cIdx, 1);
+      const vIdx = window.customLocations.length + cIdx;
+      if (selectedLocationIdx === vIdx) selectedLocationIdx = -1;
+      else if (selectedLocationIdx > vIdx) selectedLocationIdx--;
+      syncProjectStore();
+      renderPlacedList();
+      drawMap();
+    }
+
+    function clearAllCustomLocations() {
+      if (confirm("Clear all placed locations and map pins?")) {
+        window.customLocations = [];
+        window.waymarkers = [];
+        selectedLocationIdx = -1;
+        syncProjectStore();
+        renderPlacedList();
+        drawMap();
+      }
+    }
+
+    function placeNewLocation(wx, wz) {
+      if (activePaletteItem.category === 'cairn') {
+        const cNum = window.waymarkers.length + 1;
+        window.waymarkers.push({
+          name: `Map Pin #${cNum}`,
+          wx: Math.round(wx),
+          wz: Math.round(wz),
+          position: { x: Math.round(wx), y: 35, z: Math.round(wz) }
+        });
+        selectedLocationIdx = window.customLocations.length + window.waymarkers.length - 1;
+      } else {
+        const count = window.customLocations.filter(l => l.prefabName === activePaletteItem.prefab).length + 1;
+        const autoName = count > 1 ? `${activePaletteItem.name} #${count}` : activePaletteItem.name;
+        window.customLocations.push({
+          prefabName: activePaletteItem.prefab,
+          name: autoName,
+          category: activePaletteItem.category,
+          x: Math.round(wx),
+          z: Math.round(wz),
+          y: 0,
+          rotation: 0,
+          forcePlacement: true
+        });
+        selectedLocationIdx = window.customLocations.length - 1;
+      }
+      syncProjectStore();
+      renderPlacedList();
+      drawMap();
+    }
+
+    function drawMap() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, CENTER_X, CENTER_Y, CENTER_X - 2, true);
+      // Better Continents' location exclusion mask (bc_maps.js): its overlay and the stroke being drawn
+      if (BetterWorldsEngine.BcMaps) BetterWorldsEngine.BcMaps.drawOverlay(ctx, ['mask'], (wx, wz) => ({ sx: CENTER_X + wx * SCALE, sy: CENTER_Y - wz * SCALE }), WorldState.get());
+
+      // Draw Cairn Trail connections
+      if (document.getElementById('chkCairnTrails').checked && window.waymarkers.length > 1) {
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        for (let i = 0; i < window.waymarkers.length; i++) {
+          const px = CENTER_X + window.waymarkers[i].wx * SCALE;
+          const py = CENTER_Y - window.waymarkers[i].wz * SCALE;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw Placed Custom Locations
+      window.customLocations.forEach((loc, idx) => {
+        const px = CENTER_X + loc.x * SCALE;
+        const py = CENTER_Y - loc.z * SCALE;
+        const isSel = (selectedLocationIdx === idx);
+
+        let color = '#3b82f6';
+        let rad = 5;
+        if (loc.category === 'boss') { color = '#ec4899'; rad = 7.5; }
+        else if (loc.category === 'dungeon') { color = '#a855f7'; rad = 5.5; }
+        else if (loc.category === 'vendor') { color = '#06b6d4'; rad = 6; }
+
+        if (isSel) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px, py, rad + 6, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = isSel ? 16 : 8;
+        ctx.beginPath();
+        ctx.arc(px, py, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(loc.name, px, py - rad - 4);
+      });
+
+      // Draw Cairn Waymarkers
+      window.waymarkers.forEach((wm, cIdx) => {
+        const px = CENTER_X + wm.wx * SCALE;
+        const py = CENTER_Y - wm.wz * SCALE;
+        const vIdx = window.customLocations.length + cIdx;
+        const isSel = (selectedLocationIdx === vIdx);
+
+        if (isSel) {
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 12, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = isSel ? '#34d399' : '#10b981';
+        ctx.shadowColor = '#10b981';
+        ctx.shadowBlur = isSel ? 14 : 7;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#e6edf3';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${cIdx + 1}. ${wm.name}`, px, py - 9);
+      });
+    }
+
+    // ---- Better Continents' start position (proj.startPosition; world_backdrop.js writes Override Start Position / X / Y into heightmap.cfg) ----
+    let pickingStart = false;
+    function startPos() { return BetterWorldsEngine.startPositionOf(ProjectStore.get()); }
+    function setStart(sp) {
+      ProjectStore.snapshot();
+      ProjectStore.get().startPosition = sp;
+      ProjectStore.save();
+      syncStartUi();
+      drawMap();
+    }
+    function onStartInput() {
+      const x = Number(document.getElementById('numStartX').value), z = Number(document.getElementById('numStartZ').value);
+      setStart({ override: document.getElementById('chkStartOverride').checked, x: Number.isFinite(x) ? x : 0, z: Number.isFinite(z) ? z : 0 });
+    }
+    function pickStart() {
+      pickingStart = !pickingStart;
+      document.getElementById('btnPickStart').textContent = pickingStart ? '📍 Click the map…' : '📍 Pick on map';
+    }
+    function clearStart() { const sp = startPos(); if (sp.override) setStart(Object.assign({}, sp, { override: false })); }
+    function syncStartUi() {
+      const sp = startPos();
+      document.getElementById('chkStartOverride').checked = sp.override;
+      const nx = document.getElementById('numStartX'), nz = document.getElementById('numStartZ');
+      if (document.activeElement !== nx) nx.value = sp.x;
+      if (document.activeElement !== nz) nz.value = sp.z;
+      const st = WorldState.get(), total = (Number(st.worldSize) || 10000) + (Number(st.edgeSize) || 0);
+      let e = null; try { e = window.TerrainGenerator.sampleElevation(sp.x, sp.z, st); } catch (err) { e = null; }
+      document.getElementById('startNote').textContent = !sp.override ? 'The game chooses the start (a Meadows spot near the centre). A StartTemple seed or locationmap.png pin is placed as usual.'
+        : (Math.hypot(sp.x, sp.z) > total ? 'Outside the world (radius + edge ' + Math.round(total) + ' m): the game refuses it and chooses the start itself.'
+          : 'The start temple goes to ' + sp.x + ', ' + sp.z + (e !== null && Number.isFinite(e) ? (e <= 0 ? ' (UNDER WATER here: ' + e.toFixed(0) + ' m)' : ' (' + e.toFixed(0) + ' m above the sea)') : '') +
+            '. A StartTemple pin of locationmap.png is then ignored. Written into heightmap.cfg with the terrain maps (Export ALL / Send to Game).');
+    }
+    function drawStartPin() {
+      const sp = startPos();
+      if (!sp.override) return;
+      BetterWorldsEngine.drawStartMarker(ctx, CENTER_X + sp.x * SCALE, CENTER_Y - sp.z * SCALE, 9);
+    }
+
+    function findItemAtScreen(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (clientY - rect.top) * (canvas.height / rect.height);
+      const wx = (sx - CENTER_X) / SCALE;
+      const wz = -(sy - CENTER_Y) / SCALE;
+      const hitDist = 20 / SCALE;
+
+      for (let i = 0; i < window.customLocations.length; i++) {
+        const l = window.customLocations[i];
+        if (Math.hypot(l.x - wx, l.z - wz) <= hitDist) return { type: 'loc', idx: i };
+      }
+
+      for (let i = 0; i < window.waymarkers.length; i++) {
+        const w = window.waymarkers[i];
+        if (Math.hypot(w.wx - wx, w.wz - wz) <= hitDist) return { type: 'cairn', idx: i };
+      }
+
+      return null;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const hit = findItemAtScreen(e.clientX, e.clientY);
+
+      if (e.button === 2) { // Right-click delete
+        e.preventDefault();
+        if (hit) {
+          if (hit.type === 'loc') deleteLocation(hit.idx);
+          else deleteCairn(hit.idx);
+        }
+        return;
+      }
+
+      if (pickingStart && e.button === 0) {            // Better Continents' start position: the click sets it
+        const rect = canvas.getBoundingClientRect();
+        const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+        pickStart();
+        setStart({ override: true, x: Math.round((sx - CENTER_X) / SCALE), z: Math.round(-(sy - CENTER_Y) / SCALE) });
+        return;
+      }
+
+      if (hit) {
+        selectedLocationIdx = hit.type === 'loc' ? hit.idx : (window.customLocations.length + hit.idx);
+        isDraggingLocation = true;
+        renderPlacedList();
+        drawMap();
+      } else if (interactionMode === 'place') {
+        const rect = canvas.getBoundingClientRect();
+        const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const wx = (sx - CENTER_X) / SCALE;
+        const wz = -(sy - CENTER_Y) / SCALE;
+        placeNewLocation(wx, wz);
+      } else {
+        selectedLocationIdx = -1;
+        renderPlacedList();
+        drawMap();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingLocation = false;
+    });
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const wx = Math.round((sx - CENTER_X) / SCALE);
+      const wz = Math.round(-(sy - CENTER_Y) / SCALE);
+      const dist = Math.hypot(wx, wz);
+
+      if (isDraggingLocation && selectedLocationIdx >= 0) {
+        if (selectedLocationIdx < window.customLocations.length) {
+          const loc = window.customLocations[selectedLocationIdx];
+          loc.x = wx;
+          loc.z = wz;
+        } else {
+          const cIdx = selectedLocationIdx - window.customLocations.length;
+          const wm = window.waymarkers[cIdx];
+          wm.wx = wx;
+          wm.wz = wz;
+          wm.position = { x: wx, y: 35, z: wz };
+        }
+        syncProjectStore();
+        renderPlacedList();
+        drawMap();
+      }
+
+      document.getElementById('hudCoords').textContent = `${wx}, ${wz}`;
+      document.getElementById('hudDist').textContent = `${Math.round(dist)}m`;
+    });
+
+    function updateSim() {
+      const slopeDelta = parseFloat(document.getElementById('rngSlopeDelta').value);
+      const clearance = parseFloat(document.getElementById('rngClearance').value);
+      document.getElementById('valSlopeDelta').textContent = slopeDelta.toFixed(1) + ' m';
+      document.getElementById('valClearance').textContent = clearance.toFixed(2) + ' m';
+      saveFilterSettings();
+      drawMap();
+    }
+
+    function exportConfig() {
+      const bad = window.customLocations.filter(l => !isValidPrefab(l.prefabName));
+      const seeds = window.customLocations.filter(l => isValidPrefab(l.prefabName));
+      if (bad.length) {
+        const names = [...new Set(bad.map(l => l.prefabName))].join(', ');
+        if (!confirm(`These ${bad.length} entr${bad.length === 1 ? 'y uses a prefab name' : 'ies use prefab names'} that do not exist in Valheim 1.0's location list and would be silently skipped by the game:\n\n${names}\n\nExport WITHOUT them?`)) return;
+      }
+      const cfg = {
+        configVersion: 2,
+        enableStabilityFilter: document.getElementById('chkStability').checked,
+        maxFootprintSlopeDelta: parseFloat(document.getElementById('rngSlopeDelta').value),
+        enableWaterClearanceFilter: document.getElementById('chkWater').checked,
+        waterClearanceMargin: parseFloat(document.getElementById('rngClearance').value),
+        enableMountainSafety: true,
+        maxMountainLocationAltitude: 3500.0,
+        enableCairnWaymarking: true,
+        // Map pins: canonical {name, x, y, z}. y is absolute world Y (0 = let the game use the terrain height).
+        cairnWaymarkers: window.waymarkers.map(wm => ({
+          name: wm.name,
+          x: wm.wx,
+          y: absoluteY(wm.wx, wm.wz),
+          z: wm.wz
+        })),
+        enableCustomLocationSeeding: true,
+        quantityScale: currentQuantityScale(),
+        ...currentDefaults(),
+        customLocations: seeds.map(l => ({
+          prefabName: l.prefabName,
+          name: l.name,
+          category: l.category,
+          x: l.x,
+          y: l.y || 0,
+          z: l.z,
+          rotation: l.rotation || 0,
+          forcePlacement: l.forcePlacement !== false
+        }))
+      };
+      const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'better_locations_config.json';
+      a.click();
+    }
+
+    function importConfig(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const cfg = JSON.parse(ev.target.result);
+          if (cfg.enableStabilityFilter !== undefined) document.getElementById('chkStability').checked = cfg.enableStabilityFilter;
+          if (cfg.maxFootprintSlopeDelta !== undefined) document.getElementById('rngSlopeDelta').value = cfg.maxFootprintSlopeDelta;
+          if (cfg.enableWaterClearanceFilter !== undefined) document.getElementById('chkWater').checked = cfg.enableWaterClearanceFilter;
+          if (cfg.waterClearanceMargin !== undefined) document.getElementById('rngClearance').value = cfg.waterClearanceMargin;
+          setQuantityScale(cfg.quantityScale);
+          setDefaults(cfg);
+          saveDefaultsSettings();
+          if (Array.isArray(cfg.customLocations)) {
+            window.customLocations = cfg.customLocations.map(l => ({
+              prefabName: canonicalPrefab(l.prefabName),
+              name: l.name || l.prefabName,
+              category: l.category || 'dungeon',
+              x: Math.round(l.x || 0),
+              y: l.y || 0,
+              z: Math.round(l.z || 0),
+              rotation: l.rotation || 0,
+              forcePlacement: l.forcePlacement !== false
+            }));
+          }
+          if (Array.isArray(cfg.cairnWaymarkers)) {
+            // canonical {x,y,z}; legacy {wx,wz} and {position:{x,z}} still read
+            window.waymarkers = cfg.cairnWaymarkers.map((w, i) => {
+              const x = Math.round(w.x !== undefined ? w.x : (w.wx !== undefined ? w.wx : (w.position ? w.position.x : 0)) || 0);
+              const z = Math.round(w.z !== undefined ? w.z : (w.wz !== undefined ? w.wz : (w.position ? w.position.z : 0)) || 0);
+              return { name: w.name || `Map Pin #${i + 1}`, wx: x, wz: z, position: { x, y: 35, z } };
+            });
+          }
+          selectedLocationIdx = -1;
+          syncProjectStore();
+          renderPlacedList();
+          updateSim();
+        } catch (err) {
+          alert('Failed to import JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // The shared selection overlay does not know prefab locations, so this page lists both kinds itself.
+    function overlayItems() {
+      const items = [];
+      window.customLocations.forEach((loc, idx) => items.push({
+        kind: 'location', index: idx, data: loc,
+        getPos: () => ({ wx: loc.x, wz: loc.z }),
+        setPos: (nx, nz) => { loc.x = Math.round(nx); loc.z = Math.round(nz); },
+        remove: () => { const i = window.customLocations.indexOf(loc); if (i >= 0) window.customLocations.splice(i, 1); },
+        clone: (dx, dz) => window.customLocations.push(Object.assign({}, loc, { x: Math.round(loc.x + dx), z: Math.round(loc.z + dz) }))
+      }));
+      window.waymarkers.forEach((wm, idx) => items.push({
+        kind: 'waymarker', index: idx, data: wm,
+        getPos: () => ({ wx: wm.wx, wz: wm.wz }),
+        setPos: (nx, nz) => {
+          wm.wx = Math.round(nx); wm.wz = Math.round(nz);
+          if (wm.position) { wm.position.x = wm.wx; wm.position.z = wm.wz; }
+        },
+        remove: () => { const i = window.waymarkers.indexOf(wm); if (i >= 0) window.waymarkers.splice(i, 1); },
+        clone: (dx, dz) => {
+          const cx = Math.round(wm.wx + dx), cz = Math.round(wm.wz + dz);
+          window.waymarkers.push({ name: (wm.name || 'Map Pin') + ' Copy', wx: cx, wz: cz, position: { x: cx, y: (wm.position && wm.position.y) || 35, z: cz } });
+        }
+      }));
+      return items;
+    }
+
+    // Attach backdrop controls & initialize
+    WorldBackdrop.attachControls(document.getElementById('canvas-container'), {
+      getItems: overlayItems,
+      onRefresh: () => { syncProjectStore(); renderPlacedList(); },
+      onNewItem: () => placeNewLocation(0, 0),
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+        SCALE = (canvas.width / 2) / WORLD_RADIUS;
+        drawMap();
+      },
+      onModeChange: () => drawMap(),
+      onOpacityChange: () => drawMap()
+    });
+
+    { const drawMap0 = drawMap; drawMap = function () { drawMap0(); try { drawStartPin(); } catch (e) { console.warn(e); } }; window.drawMap = drawMap; }
+    ProjectStore.addListener(() => { try { syncStartUi(); } catch (e) { /* page not ready */ } });
+
+    // Better Continents' location exclusion mask (bc_maps.js): its card, and the brush on the map while "Paint on map" is on (pins are left alone meanwhile)
+    if (BetterWorldsEngine.BcMaps) {
+      const maskCard = BetterWorldsEngine.BcMaps.mountCard(document.getElementById('bcMaskHost'), 'mask', { redraw: () => drawMap() });
+      if (maskCard) BetterWorldsEngine.BcMaps.attachPainter(canvas, { kind: () => maskCard.armed() ? 'mask' : null,
+        toWorld: (sx, sy) => ({ wx: (sx - CENTER_X) / SCALE, wz: -(sy - CENTER_Y) / SCALE }), radius: () => maskCard.radius(), strength: () => maskCard.strength(), redraw: () => drawMap() });
+    } else document.getElementById('bcMaskHost').textContent = 'bc_maps.js could not be loaded: the exclusion mask is not available.';
+
+    loadFilterSettings();
+    renderPalette();
+    renderPlacedList();
+    syncStartUi();
+    updateSim();
+  </script>
+</body>
+</html>

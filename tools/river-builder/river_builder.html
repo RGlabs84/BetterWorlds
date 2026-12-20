@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWorlds Rivers &amp; Streams</title>
+  <script src="../palette.js"></script>
+  <script src="river_carve.js"></script><!-- first: world_backdrop.js then uses this copy for the channel in the terrain preview -->
+  <script src="../world_backdrop.js"></script>
+  <script src="river_validate.js"></script>
+  <script src="river_trace.js"></script>
+  <style>
+    :root {
+      --bg: #091218;
+      --panel: #111d26;
+      --border: #1a2c3a;
+      --accent-water: #00bfff;
+      --accent-green: #10b981;
+      --accent-red: #f87171;
+      --accent-amber: #fbbf24;
+      --text: #e1e9f0;
+      --muted: #8094a5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 410px;
+      flex: 0 0 410px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+    }
+    h1 { font-size: 1.15rem; color: var(--accent-water); }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+    .subtitle a { color: var(--accent-water); }
+    .section { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+    .section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent-water); }
+    .row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .row > label { flex: 0 0 96px; color: var(--muted); }
+    .row > input, .row > select { flex: 1; min-width: 0; }
+    .row.two > input { flex: 1; }
+    .hint { font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+    input[type="text"], input[type="number"], select {
+      background: #0b141c; border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 6px; font-size: 0.8rem; width: 100%;
+    }
+    input.bad { border-color: var(--accent-red); }
+    input[type="checkbox"] { accent-color: var(--accent-water); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      flex: 1 1 auto; padding: 6px 9px; background: #192734; border: 1px solid var(--border); color: var(--text); border-radius: 6px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    button:hover:not(:disabled) { background: #223547; border-color: var(--accent-water); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button.active { background: #0284c7; color: #fff; border-color: var(--accent-water); }
+    button.primary { background: #007799; color: #fff; border-color: var(--accent-water); }
+    button.new-btn { background: rgba(16,185,129,0.2); border-color: var(--accent-green); color: #6ee7b7; }
+    button.danger { color: #fca5a5; }
+    #riverList { display: flex; flex-direction: column; gap: 4px; max-height: 190px; overflow-y: auto; }
+    .river-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 9px; background: #0c161f; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    .river-item:hover { border-color: var(--accent-water); }
+    .river-item.active { background: rgba(0,191,255,0.15); border-color: var(--accent-water); color: #fff; font-weight: 600; }
+    .river-item.disabled { opacity: 0.55; }
+    .river-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge { font-size: 0.68rem; font-family: monospace; color: var(--accent-water); background: rgba(0,191,255,0.12); padding: 2px 6px; border-radius: 10px; white-space: nowrap; }
+    .badge.stream { color: #bae6fd; background: rgba(186,230,253,0.12); }
+    .badge.err { color: #fecaca; background: rgba(248,113,113,0.18); }
+    .badge.warn { color: #fde68a; background: rgba(251,191,36,0.15); }
+    .tabs { display: flex; gap: 4px; }
+    .tabs button { flex: 1; }
+    #issues { max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; font-size: 0.74rem; }
+    .issue { display: grid; grid-template-columns: 14px 1fr; gap: 6px; padding: 4px 6px; background: #0c161f; border: 1px solid var(--border); border-radius: 5px; cursor: pointer; }
+    .issue:hover { border-color: var(--accent-water); }
+    .issue .sev { width: 9px; height: 9px; margin-top: 4px; border-radius: 50%; background: var(--accent-amber); }
+    .issue.error .sev { background: var(--accent-red); border-radius: 2px; }
+    .issue .code { font-family: monospace; color: #fff; font-weight: 700; }
+    .issue .where { color: var(--muted); font-family: monospace; }
+    .issue .msg { color: #c5d3df; }
+    #status { font-size: 0.74rem; color: var(--muted); min-height: 1.1em; }
+    #status.err { color: var(--accent-red); }
+    #viewport { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; position: relative;
+      background: radial-gradient(circle at center, #0e1923 0%, #050a0e 100%); }
+    #mapWrap { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; padding-top: 122px; }      /* the shared toolbar sits over the top 120 px */
+    #riverCanvas { background: #081119; border: 1px solid var(--border); border-radius: 6px; cursor: crosshair; max-width: 100%; max-height: 100%; aspect-ratio: 1 / 1; height: 100%; width: auto; }
+    #profileWrap { flex: 0 0 auto; width: min(100%, 980px); position: relative; }
+    #profileCanvas { width: 100%; height: 150px; background: #081119; border: 1px solid var(--border); border-radius: 6px; display: block; }
+    #profileInfo { font-size: 0.72rem; color: var(--muted); font-family: monospace; padding: 2px 4px; min-height: 1.3em; }
+    .hud-overlay { position: absolute; top: 130px; right: 10px; background: rgba(17,29,38,0.88); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px;
+      font-size: 0.72rem; font-family: monospace; color: var(--muted); pointer-events: none; line-height: 1.45; }
+    .hud-overlay span { color: var(--accent-water); }
+    #zoomBox { position: absolute; left: 10px; top: 130px; display: flex; gap: 4px; z-index: 5; }
+    #zoomBox button { flex: none; padding: 4px 9px; background: rgba(17,29,38,0.9); }
+    #hud-hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(11,20,28,0.92); border: 1px solid var(--border);
+      padding: 5px 13px; border-radius: 16px; font-size: 0.72rem; color: var(--muted); pointer-events: none; white-space: nowrap; max-width: 95%; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 900px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      #sidebar { width: 100%; flex: none; border-right: none; border-bottom: 1px solid var(--border); }
+      #viewport { min-height: 640px; }
+      #riverCanvas { height: auto; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>Rivers &amp; Streams</h1>
+      <div class="subtitle">Sea-level rivers and water running downhill. Writes <b>rivers.json</b> (a worldgen file). <a href="../lake-designer/lake_builder.html">Lakes</a></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">1. Rivers and streams</div>
+      <div class="btn-row">
+        <button class="new-btn" id="btn-new-river">New river</button>
+        <button class="new-btn" id="btn-new-stream">New stream</button>
+        <button class="danger" id="btn-del">Delete</button>
+        <button id="btn-dup">Duplicate</button>
+        <button id="btn-rev" title="Reverse the direction of the selected river">Reverse</button>
+      </div>
+      <div id="riverList"></div>
+      <div class="btn-row">
+        <button id="btn-undo">Undo</button>
+        <button id="btn-redo">Redo</button>
+        <button id="chk-plot" class="active" title="While on, a click on the empty map adds a point at the end of the selected river">Plot mode: on</button>
+      </div>
+    </div>
+
+    <div class="section" id="sec-river">
+      <div class="section-title">2. Selected river</div>
+      <div class="row"><label for="f-id">Id</label><input type="text" id="f-id" maxlength="60" autocomplete="off"></div>
+      <div class="row"><label for="f-name">Name</label><input type="text" id="f-name" maxlength="120" autocomplete="off"></div>
+      <div class="row"><label for="f-kind">Kind</label><select id="f-kind"><option value="river">river (sea level, boats)</option><option value="stream">stream (above the sea, groove + water)</option></select></div>
+      <div class="row"><label for="f-enabled">Enabled</label><input type="checkbox" id="f-enabled" style="flex:none; width:auto;"><span class="hint">off: kept in the file, ignored by the game</span></div>
+      <div class="row"><label for="f-source">Source</label><select id="f-source"></select></div>
+      <div class="row"><label for="f-mouth">Mouth</label><select id="f-mouth"></select></div>
+      <div class="row"><label for="f-depth">Depth (m)</label><input type="number" id="f-depth" step="0.1" placeholder="default"></div>
+      <div class="row"><label for="f-clear">Clear (m)</label><input type="number" id="f-clear" step="0.5" placeholder="default"></div>
+      <div class="btn-row">
+        <button id="btn-trace" title="Click a start point on the map; the stream follows the steepest descent (2 m steps) to the sea, a lake, a hollow or 3000 m">Trace downhill from here</button>
+        <button id="btn-fit" title="Stream: running minimum of the ground minus 0.4 m, never climbing. River: 30 - depth">Fit bedY</button>
+      </div>
+      <div class="row"><label></label><span class="hint"><input type="checkbox" id="chk-trace-extend" style="width:auto"> trace extends the selected stream instead of making a new one</span></div>
+      <div id="riverInfo" class="hint"></div>
+    </div>
+
+    <div class="section" id="sec-point">
+      <div class="section-title">3. Selected point</div>
+      <div class="row two"><label for="p-x">x, z (m)</label><input type="number" id="p-x" step="0.1"><input type="number" id="p-z" step="0.1"></div>
+      <div class="row"><label for="p-width">Width (m)</label><input type="number" id="p-width" step="0.5" placeholder="default"></div>
+      <div class="row"><label for="p-bed">bedY (m)</label><input type="number" id="p-bed" step="0.1" placeholder="none"></div>
+      <div class="hint">Heights are metres above the sea (sea = 0); the file gets Y + 30. Width is the full width of the water. Leave a field empty for the default.</div>
+      <div class="btn-row">
+        <button id="btn-prev-pt">Previous</button><button id="btn-next-pt">Next</button><button id="btn-del-point" class="danger">Delete point</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">4. Defaults (Settings)</div>
+      <div id="settingsBox"></div>
+      <div class="hint">Only values you change are written to the file.</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">5. Validation</div>
+      <div class="tabs"><button id="tab-live" class="active">This project</button><button id="tab-import">Last import (file as read)</button></div>
+      <div id="issueSummary" class="hint"></div>
+      <div id="issues"></div>
+      <div id="validationNote" class="hint"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">6. Files</div>
+      <div class="btn-row">
+        <button class="primary" id="btn-export">Export rivers.json</button>
+        <button id="btn-import">Import JSON</button>
+        <button id="btn-send" title="Opens the Studio's Send to Game panel">Send to Game</button>
+      </div>
+      <input type="file" id="file-input" style="display:none;" accept=".json,application/json">
+      <div id="sendNote" class="hint"></div>
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div id="mapWrap">
+      <canvas id="riverCanvas" width="720" height="720" data-bw-own-zoom="1"></canvas>
+      <div id="zoomBox"><button id="btn-zoom-in" title="Zoom in">+</button><button id="btn-zoom-out" title="Zoom out">-</button><button id="btn-zoom-fit" title="Show the whole world">World</button><button id="btn-zoom-river" title="Zoom to the selected river">River</button></div>
+      <div class="hud-overlay">
+        Cursor <span id="hud-coord">0, 0</span><br>
+        Ground <span id="hud-ground">-</span><br>
+        Scale <span id="hud-scale">-</span><br>
+        Selected <span id="hud-sel">none</span>
+      </div>
+      <div id="hud-hint">Click: add a point | drag a point: move | right-click a point: delete | Shift-click: insert | Ctrl-click a line: select | Alt/middle-drag or Space-drag: pan | wheel: zoom</div>
+    </div>
+    <div id="profileWrap">
+      <canvas id="profileCanvas" width="980" height="150"></canvas>
+      <div id="profileInfo">Profile of the selected river: distance along the path (m), ground, bed and water surface.</div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const { WorldState, ProjectStore, WorldBackdrop, TerrainGenerator } = BetterWorldsEngine;
+    const RC = window.RiverCarve, RV = window.RiverValidate, RT = window.RiverTrace;
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+    const clamp = (v, lo, hi) => (v < lo ? lo : (v > hi ? hi : v));
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const r3 = (v) => Math.round(v * 1000) / 1000;
+    const SEA_Y = 30;                         // Studio datum: sea = 0. rivers.json uses absolute Y (sea = 30): +30 on export, -30 on import
+    const SETTING_LIST = RC.SETTINGS;         // [key, type, default, lo, hi]
+    const SETTING_DEF = RC.settingDefaults();
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Project data. ProjectStore.get().rivers = { Version, Settings, Rivers: [ { id, name, kind, source, mouth, enabled?, depth?, clear?, points: [ { x, z, width?, bedY? } ] } ] }
+    //  bedY is in the Studio datum (sea = 0). ProjectStore replaces its data object on undo / redo, so nothing here caches it.
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function data() {
+      const p = ProjectStore.get();
+      if (!p.rivers || typeof p.rivers !== 'object' || Array.isArray(p.rivers)) p.rivers = { Version: 1, Settings: {}, Rivers: [] };
+      const R = p.rivers;
+      if (!Array.isArray(R.Rivers)) R.Rivers = [];
+      if (!R.Settings || typeof R.Settings !== 'object' || Array.isArray(R.Settings)) R.Settings = {};
+      if (R.Version === undefined) R.Version = 1;
+      return R;
+    }
+    const list = () => data().Rivers;
+    let sel = -1, selPt = -1;
+    const cur = () => (sel >= 0 && sel < list().length ? list()[sel] : null);
+    const pointsOf = (r) => (r && Array.isArray(r.points) ? r.points : []);
+    const validPt = (p) => p && typeof p === 'object' && isNum(p.x) && isNum(p.z);
+    const setting = (key) => { const v = data().Settings[key]; const d = SETTING_DEF[key]; return (typeof d === 'boolean') ? (typeof v === 'boolean' ? v : d) : (isNum(v) ? v : d); };
+    const kindOf = (r) => (String(r && r.kind || '').trim().toLowerCase() === 'stream' ? 'stream' : 'river');
+    function effDepth(r) {
+      const k = kindOf(r), v = r.depth;
+      if (isNum(v)) return k === 'river' ? clamp(v, 1, 10) : clamp(v, 0.2, 3);
+      return k === 'river' ? setting('RiverDepth') : setting('StreamDepth');
+    }
+    const defWidth = (r) => (kindOf(r) === 'river' ? setting('RiverWidth') : setting('StreamWidth'));
+    function ptWidth(r, p) { return isNum(p.width) ? (kindOf(r) === 'river' ? clamp(p.width, 8, 200) : clamp(p.width, 1, 30)) : defWidth(r); }
+    function ptBed(r, p) {                     // Studio datum; null = no groove for this point
+      if (kindOf(r) === 'river') return isNum(p.bedY) ? clamp(p.bedY, -10, -1) : -effDepth(r);
+      return isNum(p.bedY) ? clamp(p.bedY, -29, 570) : null;
+    }
+    const worldRadius = () => WorldState.get().worldSize || 10000;
+    const worldTotal = () => worldRadius() + (WorldState.get().edgeSize || 500);
+    function lakeList() { const L = ProjectStore.get().lakes; return (L && Array.isArray(L.Lakes)) ? L.Lakes.filter((l) => l && l.Center) : []; }
+    function lakeBox(l) {
+      const c = l.Center, rad = isNum(l.Radius) ? clamp(l.Radius, 5, 2000) : 350;
+      const b = l.Box;
+      if (b && [b.MinX, b.MinZ, b.MaxX, b.MaxZ].every(isNum)) return { minX: Math.min(b.MinX, b.MaxX), maxX: Math.max(b.MinX, b.MaxX), minZ: Math.min(b.MinZ, b.MaxZ), maxZ: Math.max(b.MinZ, b.MaxZ) };
+      const s = 1.35 * rad + 16;
+      return { minX: c.x - s, maxX: c.x + s, minZ: c.z - s, maxZ: c.z + s };
+    }
+    function lakeLevel(l) { const v = isNum(l.WaterLevel) ? l.WaterLevel : (isNum(l.WaterSurfaceElevation) ? l.WaterSurfaceElevation : 85); return v; }   // Studio datum
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  The ground (natural: the river carve is not part of it)
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function groundRaw(x, z) { const v = TerrainGenerator.sampleElevation(x, z, WorldState.get()); return Number.isFinite(v) ? v : 0; }
+    function inNatural(fn) {
+      if (typeof TerrainGenerator.withoutRivers === 'function') return TerrainGenerator.withoutRivers(fn);
+      const p = ProjectStore.get();
+      const had = Object.prototype.hasOwnProperty.call(p, 'rivers'), saved = p.rivers;
+      p.rivers = null;                       // the engine's river step (when it exists) reads proj.rivers; none: natural ground
+      try { return fn(); } finally { if (had) p.rivers = saved; else delete p.rivers; }
+    }
+    let groundCache = new Map();
+    function ground(x, z) {                  // cached, natural
+      const k = Math.round(x * 10) + ',' + Math.round(z * 10);
+      let v = groundCache.get(k);
+      if (v === undefined) { v = inNatural(() => groundRaw(x, z)); if (groundCache.size > 200000) groundCache.clear(); groundCache.set(k, v); }
+      return v;
+    }
+    function groundMany(pts) {               // one natural batch for the uncached points
+      const need = pts.filter((p) => !groundCache.has(Math.round(p.x * 10) + ',' + Math.round(p.z * 10)));
+      if (need.length) inNatural(() => { for (const p of need) groundCache.set(Math.round(p.x * 10) + ',' + Math.round(p.z * 10), groundRaw(p.x, p.z)); });
+      return pts.map((p) => groundCache.get(Math.round(p.x * 10) + ',' + Math.round(p.z * 10)));
+    }
+    let terrainSigLast = '', terrainSigAt = 0;
+    function terrainSig() {
+      const p = ProjectStore.get(), s = WorldState.get();
+      try {
+        return JSON.stringify([s.worldSeed, s.worldSize, s.edgeSize, s.seaLevel, s.continentSize, s.mountainsAmount, s.heightmapAmount, s.worldLayout, p.mountains, p.lakes && p.lakes.Lakes, p.layers,
+          (p.paintStrokes || []).length, TerrainGenerator.mapVersion || 0, TerrainGenerator.importedMaps ? (TerrainGenerator.importedMaps.version || 0) : -1]);
+      } catch (e) { return String(Math.random()); }
+    }
+    function checkTerrainChanged() {
+      const now = performance.now();
+      if (now - terrainSigAt < 400) return false;
+      terrainSigAt = now;
+      const sig = terrainSig();
+      if (sig !== terrainSigLast) { const first = terrainSigLast === ''; terrainSigLast = sig; if (!first) { groundCache.clear(); return true; } }
+      return false;
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  View (zoom / pan) and coordinates
+    // ------------------------------------------------------------------------------------------------------------------------------
+    const canvas = $('riverCanvas'), ctx = canvas.getContext('2d');
+    const CW = canvas.width, CH = canvas.height;
+    const view = { cx: 0, cz: 0, mpp: 28 };
+    const w2s = (wx, wz) => ({ sx: CW / 2 + (wx - view.cx) / view.mpp, sy: CH / 2 - (wz - view.cz) / view.mpp });
+    const s2w = (sx, sy) => ({ wx: view.cx + (sx - CW / 2) * view.mpp, wz: view.cz - (sy - CH / 2) * view.mpp });
+    function evToCanvas(e) { const r = canvas.getBoundingClientRect(); return { sx: (e.clientX - r.left) * (CW / r.width), sy: (e.clientY - r.top) * (CH / r.height) }; }
+    function visibleRect() { const a = s2w(0, CH), b = s2w(CW, 0); return { x0: a.wx, z0: a.wz, x1: b.wx, z1: b.wz }; }
+    function fitWorld() { view.cx = 0; view.cz = 0; view.mpp = (2 * worldRadius() * 1.04) / CW; }
+    function clampView() {
+      const R = worldTotal() * 1.2;
+      view.mpp = clamp(view.mpp, 0.15, (2 * R) / CW * 1.6);
+      view.cx = clamp(view.cx, -R, R); view.cz = clamp(view.cz, -R, R);
+    }
+    function zoomAt(sx, sy, factor) {
+      const before = s2w(sx, sy);
+      view.mpp *= factor; clampView();
+      const after = s2w(sx, sy);
+      view.cx += before.wx - after.wx; view.cz += before.wz - after.wz;
+      clampView(); viewChanged();
+    }
+    function zoomToRiver() {
+      const r = cur(); const pts = pointsOf(r).filter(validPt);
+      if (!pts.length) return;
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+      view.cx = (x0 + x1) / 2; view.cz = (z0 + z1) / 2;
+      view.mpp = Math.max(1.5, Math.max(x1 - x0, z1 - z0) * 1.25 / CW); clampView(); viewChanged();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Drawing
+    // ------------------------------------------------------------------------------------------------------------------------------
+    let chrome = null;
+    let renderPending = false;
+    function requestRender() { if (!renderPending) { renderPending = true; requestAnimationFrame(() => { renderPending = false; render(); }); } }
+
+    const detail = { canvas: document.createElement('canvas'), rect: null, job: 0, timer: 0, progress: 0 };
+    detail.canvas.width = detail.canvas.height = 192;
+    function viewChanged() { scheduleDetail(); requestRender(); updateHud(); }
+
+    function scheduleDetail() { clearTimeout(detail.timer); detail.timer = setTimeout(startDetail, 220); }
+    function startDetail() {
+      const id = ++detail.job;
+      const on = $('chk-detail') ? $('chk-detail').checked : true;
+      const span = view.mpp * CW;
+      if (!on || span > 8000) { detail.rect = null; requestRender(); return; }
+      const DS = 192, rect = visibleRect();
+      const carve = $('chk-carve').checked;
+      const set = carve ? RC.build(data(), { seaRelative: true }) : null;
+      const hs = new Float32Array(DS * DS);
+      let k = 0;
+      const dx = (rect.x1 - rect.x0) / DS, dz = (rect.z1 - rect.z0) / DS;       // metres per sample; row 0 is the NORTH edge (z1)
+      function step() {
+        if (id !== detail.job) return;
+        const t0 = performance.now();
+        inNatural(() => {
+          while (k < DS * DS && performance.now() - t0 < 9) {
+            const i = k % DS, j = (k / DS) | 0;
+            const x = rect.x0 + (i + 0.5) * dx, z = rect.z1 - (j + 0.5) * dz;
+            let h = groundRaw(x, z);
+            if (set) h = RC.apply(set, x, z, h);
+            hs[k++] = h;
+          }
+        });
+        detail.progress = k / (DS * DS);
+        if (k < DS * DS) { setTimeout(step, 0); return; }
+        paintDetail(hs, DS, Math.abs(dx));
+        detail.rect = rect; detail.progress = 1;
+        requestRender();
+      }
+      step();
+    }
+    function paintDetail(hs, DS, cell) {
+      const c = detail.canvas, g = c.getContext('2d'), img = g.createImageData(DS, DS);
+      const lx = -0.6, lz = 0.6, lh = 0.55;                    // light from the north-west
+      for (let j = 0; j < DS; j++) {
+        for (let i = 0; i < DS; i++) {
+          const k = j * DS + i, h = hs[k];
+          const hl = hs[j * DS + Math.max(0, i - 1)], hr = hs[j * DS + Math.min(DS - 1, i + 1)], hu = hs[Math.max(0, j - 1) * DS + i], hd = hs[Math.min(DS - 1, j + 1) * DS + i];
+          const gx = (hr - hl) / (2 * cell), gz = (hu - hd) / (2 * cell);       // gz: +z is north (up the image)
+          let shade = (lh - lx * gx - lz * gz) / Math.sqrt(1 + gx * gx + gz * gz);
+          shade = clamp(0.35 + shade * 0.85, 0.25, 1.35);
+          let r, g2, b;
+          if (h <= 0) { const d = clamp(-h / 40, 0, 1); r = 30 - 14 * d; g2 = 92 - 40 * d; b = 150 - 50 * d; shade = 0.85 + (shade - 0.85) * 0.3; }
+          else if (h < 4) { r = 196; g2 = 186; b = 130; }
+          else if (h < 70) { const t = h / 70; r = 80 + 50 * t; g2 = 140 - 10 * t; b = 70 + 10 * t; }
+          else if (h < 200) { const t = (h - 70) / 130; r = 130 + 20 * t; g2 = 128 + 10 * t; b = 82 + 40 * t; }
+          else { const t = clamp((h - 200) / 200, 0, 1); r = 150 + 90 * t; g2 = 140 + 100 * t; b = 120 + 125 * t; }
+          img.data[k * 4] = clamp(r * shade, 0, 255); img.data[k * 4 + 1] = clamp(g2 * shade, 0, 255); img.data[k * 4 + 2] = clamp(b * shade, 0, 255); img.data[k * 4 + 3] = 255;
+        }
+      }
+      g.putImageData(img, 0, 0);
+    }
+
+    // corridor half widths: hw + bank (bank from the natural ground, as the carve computes it)
+    function corridorHalf(r, pts, grounds) {
+      const k = kindOf(r), isRiver = k === 'river';
+      const run = isRiver ? setting('RiverBankRun') : setting('StreamBankRun'), minB = isRiver ? 4 : 2, maxB = isRiver ? 60 : 12;
+      return pts.map((p, i) => {
+        const hw = ptWidth(r, p) / 2;
+        const bed = ptBed(r, p);
+        if (bed === null) return hw;
+        const surface = isRiver ? 0 : bed + effDepth(r);
+        const shore = surface - 0.25, h = grounds[i];
+        if (!(h > shore)) return hw;
+        return hw + clamp((h - shore) * run, minB, maxB);
+      });
+    }
+
+    function inView(x, z, margin) { const s = w2s(x, z); return s.sx > -margin && s.sx < CW + margin && s.sy > -margin && s.sy < CH + margin; }
+    const COL = { river: 'rgba(52,152,235,0.95)', riverBand: 'rgba(52,152,235,0.16)', stream: 'rgba(170,225,255,0.97)', streamBand: 'rgba(170,225,255,0.14)', off: 'rgba(150,160,170,0.7)', sel: '#ffffff' };
+    let hover = null;               // { wx, wz } marker from the profile chart
+    let traceMode = false, tracePreview = null;
+
+    function render() {
+      ctx.clearRect(0, 0, CW, CH);
+      ctx.fillStyle = '#050a0e'; ctx.fillRect(0, 0, CW, CH);
+      const st = WorldState.get(), R = worldRadius();
+      const o = w2s(0, 0), rpx = R / view.mpp;
+      // backdrop (the shared engine's terrain / biome picture of the whole world), cropped to what is visible
+      ctx.save();
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, rpx, 0, Math.PI * 2); ctx.clip();
+      if (st.backdropMode === 'none') { ctx.fillStyle = '#080d14'; ctx.fillRect(0, 0, CW, CH); }
+      else {
+        let bd = null;
+        try { bd = inNatural(() => TerrainGenerator.generateBackdropCanvas(st, 1024, 1024)); } catch (e) { bd = null; }       // natural ground: a river edit must not regenerate the 1024 x 1024 picture (the engine's cache key includes the rivers)
+        if (bd) {
+          ctx.globalAlpha = st.backdropOpacity === undefined ? 0.92 : st.backdropOpacity;
+          const vr = visibleRect(), bw = bd.width || 1024, bh = bd.height || 1024;
+          let u0 = (vr.x0 / R + 1) / 2 * bw, u1 = (vr.x1 / R + 1) / 2 * bw, v0 = (1 - vr.z1 / R) / 2 * bh, v1 = (1 - vr.z0 / R) / 2 * bh;
+          const su0 = clamp(u0, 0, bw), su1 = clamp(u1, 0, bw), sv0 = clamp(v0, 0, bh), sv1 = clamp(v1, 0, bh);
+          if (su1 > su0 && sv1 > sv0) {
+            const dx0 = (su0 - u0) / (u1 - u0) * CW, dx1 = (su1 - u0) / (u1 - u0) * CW, dy0 = (sv0 - v0) / (v1 - v0) * CH, dy1 = (sv1 - v0) / (v1 - v0) * CH;
+            ctx.drawImage(bd, su0, sv0, su1 - su0, sv1 - sv0, dx0, dy0, dx1 - dx0, dy1 - dy0);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+      // detailed terrain for the visible window (zoomed in): hillshaded, with the carved channel when asked
+      if (detail.rect) {
+        const a = w2s(detail.rect.x0, detail.rect.z0), b = w2s(detail.rect.x1, detail.rect.z1);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(detail.canvas, a.sx, b.sy, b.sx - a.sx, a.sy - b.sy);
+      }
+      ctx.restore();
+      // world rim and a few distance rings
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(o.sx, o.sy, rpx, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56,189,248,0.25)'; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.arc(o.sx, o.sy, worldTotal() / view.mpp, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      drawScaleBar();
+      // lakes of the project
+      for (const l of lakeList()) {
+        const c = l.Center, s = w2s(c.x, c.z), rad = (isNum(l.Radius) ? l.Radius : 350) / view.mpp;
+        if (s.sx < -rad - 40 || s.sx > CW + rad + 40 || s.sy < -rad - 40 || s.sy > CH + rad + 40) continue;
+        ctx.strokeStyle = 'rgba(0,229,255,0.8)'; ctx.fillStyle = 'rgba(0,160,220,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.arc(s.sx, s.sy, Math.max(3, rad), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#9fe9ff'; ctx.font = '10px monospace'; ctx.fillText(String(l.Name || l.Id || 'Lake'), s.sx + Math.max(3, rad) + 4, s.sy + 3);
+      }
+      drawRivers();
+      if (hover) { const s = w2s(hover.wx, hover.wz); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.sx, s.sy, 7, 0, Math.PI * 2); ctx.stroke(); }
+      if (traceMode) { ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, CW, 24); ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('Trace mode: click a start point (just outside a lake, on the slope). Esc cancels.', 10, 16); }
+      if (detail.progress > 0 && detail.progress < 1) { ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, CH - 6, CW, 6); ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, CH - 6, CW * detail.progress, 6); }
+      if (chrome && chrome.editor && typeof chrome.editor.drawOverlay === 'function') { try { chrome.editor.drawOverlay(); } catch (e) { /* the overlay is cosmetic */ } }
+    }
+
+    function drawScaleBar() {
+      const targets = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+      let m = targets[0];
+      for (const t of targets) { if (t / view.mpp <= 160) m = t; }
+      const px = m / view.mpp, x = 16, y = CH - 18;
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + px, y); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.moveTo(x + px, y - 4); ctx.lineTo(x + px, y + 4); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '11px monospace'; ctx.fillText(m >= 1000 ? (m / 1000) + ' km' : m + ' m', x + 4, y - 7);
+    }
+
+    const corridorCache = new Map();
+    function drawRivers() {
+      const rs = list();
+      const selR = cur();
+      const heavy = rs.reduce((n, r) => n + pointsOf(r).length, 0) > 4000;
+      // corridors first (translucent), the selected river always, the others while the total is small
+      rs.forEach((r, ri) => {
+        const pts = pointsOf(r).filter(validPt);
+        if (pts.length < 2 || r.enabled === false) return;
+        if (ri !== sel && heavy) return;
+        const vis = pts.filter((p) => inView(p.x, p.z, 300));
+        if (!vis.length) return;
+        if (view.mpp > 120 && ri !== sel) return;
+        const gr = groundMany(pts), half = corridorHalf(r, pts, gr);
+        const L = [], Rr = [];
+        for (let i = 0; i < pts.length; i++) {
+          const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+          let nx = -(b.z - a.z), nz = (b.x - a.x); const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
+          const hwm = half[i];
+          L.push(w2s(pts[i].x + nx * hwm, pts[i].z + nz * hwm)); Rr.push(w2s(pts[i].x - nx * hwm, pts[i].z - nz * hwm));
+        }
+        ctx.fillStyle = kindOf(r) === 'river' ? COL.riverBand : COL.streamBand;
+        ctx.beginPath(); ctx.moveTo(L[0].sx, L[0].sy);
+        for (let i = 1; i < L.length; i++) ctx.lineTo(L[i].sx, L[i].sy);
+        for (let i = Rr.length - 1; i >= 0; i--) ctx.lineTo(Rr[i].sx, Rr[i].sy);
+        ctx.closePath(); ctx.fill();
+      });
+      // the water: segment by segment, width to scale
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      rs.forEach((r, ri) => {
+        const pts = pointsOf(r);
+        if (pts.length < 1) return;
+        const isRiver = kindOf(r) === 'river', off = r.enabled === false, isSel = ri === sel;
+        const base = off ? COL.off : (isRiver ? COL.river : COL.stream);
+        const minPx = isRiver ? 2.5 : 1.7;
+        if (off) ctx.setLineDash([6, 5]);
+        for (const halo of (isSel ? [true, false] : [false])) {          // the selected river: a white halo first, the water over it
+          for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i];
+            if (!validPt(a) || !validPt(b)) continue;
+            const sa = w2s(a.x, a.z), sb = w2s(b.x, b.z);
+            if ((sa.sx < -60 && sb.sx < -60) || (sa.sx > CW + 60 && sb.sx > CW + 60) || (sa.sy < -60 && sb.sy < -60) || (sa.sy > CH + 60 && sb.sy > CH + 60)) continue;
+            const wm = (ptWidth(r, a) + ptWidth(r, b)) / 2;
+            const lw = Math.max(minPx, wm / view.mpp);
+            ctx.strokeStyle = halo ? 'rgba(255,255,255,0.85)' : base; ctx.lineWidth = halo ? lw + 3 : lw;
+            ctx.beginPath(); ctx.moveTo(sa.sx, sa.sy); ctx.lineTo(sb.sx, sb.sy); ctx.stroke();
+          }
+        }
+        ctx.setLineDash([]);
+        // falls: stream stretches whose bed drops faster than FallSlope per metre of path
+        if (!isRiver) {
+          const fs = setting('FallSlope');
+          for (let i = 1; i < pts.length; i++) {
+            const a = pts[i - 1], b = pts[i];
+            if (!validPt(a) || !validPt(b)) continue;
+            const ba = ptBed(r, a), bb = ptBed(r, b);
+            if (ba === null || bb === null) continue;
+            const len = Math.max(0.01, Math.hypot(b.x - a.x, b.z - a.z));
+            if (ba - bb > fs * len) drawFall(a, b);
+          }
+        }
+        // source / mouth markers and links
+        const vp = pts.filter(validPt);
+        if (vp.length) {
+          const f = w2s(vp[0].x, vp[0].z), l = w2s(vp[vp.length - 1].x, vp[vp.length - 1].z);
+          if (isSel || view.mpp < 80) {
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.sx, f.sy, isSel ? 8 : 5, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = '#f472b6'; ctx.beginPath(); ctx.rect(l.sx - 5, l.sy - 5, 10, 10); ctx.stroke();
+          }
+          drawLink(r.source, f, '#34d399'); drawLink(r.mouth, l, '#f472b6');
+          if (isSel || view.mpp < 60) { ctx.fillStyle = '#e1e9f0'; ctx.font = '10px monospace'; ctx.fillText(String(r.name || r.id || ''), f.sx + 10, f.sy - 8); }
+        }
+      });
+      // points
+      rs.forEach((r, ri) => {
+        const pts = pointsOf(r), isSel = ri === sel;
+        if (!isSel && view.mpp > 60) return;
+        pts.forEach((p, pi) => {
+          if (!validPt(p)) return;
+          const s = w2s(p.x, p.z);
+          if (s.sx < -10 || s.sx > CW + 10 || s.sy < -10 || s.sy > CH + 10) return;
+          const picked = isSel && pi === selPt;
+          ctx.fillStyle = picked ? '#fbbf24' : (isSel ? '#ffffff' : 'rgba(255,255,255,0.55)');
+          ctx.strokeStyle = '#081119'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(s.sx, s.sy, picked ? 6 : (isSel ? 4 : 2.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+      });
+    }
+    function drawFall(a, b) {
+      const sa = w2s(a.x, a.z), sb = w2s(b.x, b.z);
+      const mx = (sa.sx + sb.sx) / 2, my = (sa.sy + sb.sy) / 2;
+      const ang = Math.atan2(sb.sy - sa.sy, sb.sx - sa.sx);
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(ang);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-5, -5); ctx.lineTo(-5, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    function drawLink(ref, from, color) {
+      if (typeof ref !== 'string') return;
+      let target = null;
+      if (ref.startsWith('lake:')) { const id = ref.slice(5); const l = lakeList().find((x) => x.Id === id); if (l) target = w2s(l.Center.x, l.Center.z); }
+      else if (ref.startsWith('river:')) { const id = ref.slice(6); const r2 = list().find((x) => x.id === id); const pp = pointsOf(r2).filter(validPt); if (pp.length) { const q = nearestOnPolyline(pp, s2w(from.sx, from.sy)); target = w2s(q.x, q.z); } }
+      if (!target) return;
+      ctx.strokeStyle = color; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(from.sx, from.sy); ctx.lineTo(target.sx, target.sy); ctx.stroke(); ctx.setLineDash([]);
+    }
+    function nearestOnPolyline(pts, w) {
+      let best = null, bd = Infinity;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], abx = b.x - a.x, abz = b.z - a.z, l2 = abx * abx + abz * abz;
+        const t = l2 > 0 ? clamp(((w.wx - a.x) * abx + (w.wz - a.z) * abz) / l2, 0, 1) : 0;
+        const x = a.x + t * abx, z = a.z + t * abz, d = Math.hypot(w.wx - x, w.wz - z);
+        if (d < bd) { bd = d; best = { x, z, d, seg: i - 1, t }; }
+      }
+      return best || { x: pts[0].x, z: pts[0].z, d: 0, seg: 0, t: 0 };
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Editing
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function commit() { ProjectStore.save(); }                 // persists and notifies (the listener re-renders the panels)
+    function status(msg, bad) { const s = $('status'); s.textContent = msg || ''; s.classList.toggle('err', !!bad); }
+    function uniqueId(base) {
+      const ids = new Set(list().map((r) => r.id));
+      let n = 1, id;
+      do { id = base + '-' + n++; } while (ids.has(id));
+      return id;
+    }
+    function newRiver(kind) {
+      ProjectStore.snapshot();
+      const id = uniqueId(kind), r = { id, name: '', kind, source: null, mouth: null, points: [] };
+      r.name = (kind === 'river' ? 'River ' : 'Stream ') + id.split('-').pop();
+      list().push(r); sel = list().length - 1; selPt = -1;
+      commit(); status('New ' + kind + ' "' + id + '": click the map to add points from the source to the mouth.');
+      $('chk-plot').classList.add('active'); $('chk-plot').textContent = 'Plot mode: on';
+      return r;
+    }
+    function deleteRiver() {
+      if (!cur()) return;
+      ProjectStore.snapshot();
+      list().splice(sel, 1); sel = Math.min(sel, list().length - 1); selPt = -1; commit();
+    }
+    function duplicateRiver() {
+      const r = cur(); if (!r) return;
+      ProjectStore.snapshot();
+      const copy = JSON.parse(JSON.stringify(r));
+      copy.id = uniqueId(String(r.id || 'river').replace(/-\d+$/, '').slice(0, 34) || 'river');
+      copy.name = (r.name || r.id || '') + ' (copy)';
+      for (const p of pointsOf(copy)) { if (validPt(p)) { p.x = r1(p.x + 40); p.z = r1(p.z - 40); } }
+      list().splice(sel + 1, 0, copy); sel += 1; selPt = -1; commit();
+    }
+    function reverseRiver() {
+      const r = cur(); if (!r) return;
+      ProjectStore.snapshot();
+      if (Array.isArray(r.points)) r.points.reverse();
+      // the old source (a lake) becomes the mouth and the old mouth, when it is a lake, the source; a sea / river mouth cannot be a source
+      const oldS = r.source, oldM = r.mouth;
+      r.mouth = (typeof oldS === 'string' && oldS.startsWith('lake:')) ? oldS : null;
+      r.source = (typeof oldM === 'string' && oldM.startsWith('lake:')) ? oldM : null;
+      selPt = selPt >= 0 ? pointsOf(r).length - 1 - selPt : -1;
+      commit(); status('Reversed "' + r.id + '". A stream must not climb: use Fit bedY if its bed now rises.');
+    }
+    function autoBed(r, i, p) {              // a new stream point's bedY: ground - 0.4, never above the point before, never under the point after
+      const pts = pointsOf(r);
+      let prev = Infinity, next = -Infinity;
+      for (let k = i - 1; k >= 0; k--) if (isNum(pts[k].bedY)) { prev = pts[k].bedY; break; }
+      for (let k = i + 1; k < pts.length; k++) if (isNum(pts[k].bedY)) { next = pts[k].bedY; break; }
+      const g = ground(p.x, p.z) - 0.4;
+      return r3(Math.max(-29, Math.max(next, Math.min(prev, g))));
+    }
+    function addPoint(wx, wz, atIndex) {
+      const r = cur();
+      if (!r) { status('Select a river or stream first (or press New river / New stream).', true); return false; }
+      ProjectStore.snapshot();
+      if (!Array.isArray(r.points)) r.points = [];
+      const i = atIndex === undefined ? r.points.length : atIndex;
+      const p = { x: r1(wx), z: r1(wz) };
+      r.points.splice(i, 0, p);
+      if (kindOf(r) === 'stream') p.bedY = autoBed(r, i, p);
+      selPt = i; commit(); return true;
+    }
+    function deletePoint(ri, pi) {
+      const r = list()[ri]; if (!r || !Array.isArray(r.points) || pi < 0 || pi >= r.points.length) return;
+      ProjectStore.snapshot();
+      r.points.splice(pi, 1);
+      sel = ri; selPt = Math.min(pi, r.points.length - 1); commit();
+    }
+    function fitBed() {
+      const r = cur(); if (!r) return;
+      const pts = pointsOf(r); if (!pts.length) return;
+      ProjectStore.snapshot();
+      if (kindOf(r) === 'river') {
+        for (const p of pts) if (validPt(p)) p.bedY = r3(-effDepth(r));
+        status('Fit bedY: every river point now has bedY = 30 - depth (' + r3(30 - effDepth(r)) + ' m in the file).');
+      } else {
+        const vp = pts.filter(validPt);
+        const beds = RT.fitBeds(vp, groundMany(vp), 0.4, -29);
+        vp.forEach((p, i) => { p.bedY = r3(beds[i]); });
+        status('Fit bedY: running minimum of the ground minus 0.4 m, never climbing (' + vp.length + ' points).');
+      }
+      commit();
+    }
+
+    // ---- trace downhill ----
+    function lakeTargets() { return lakeList().map((l) => { const b = lakeBox(l); return { id: l.Id, minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ, level: lakeLevel(l) }; }); }
+    function traceFrom(wx, wz) {
+      const lakes = lakeTargets();
+      const g0 = ground(wx, wz);
+      const home = lakes.find((l) => wx >= l.minX && wx <= l.maxX && wz >= l.minZ && wz <= l.maxZ && g0 < l.level);
+      const res = inNatural(() => RT.walk({ ground: groundRaw, x: wx, z: wz, sea: 0, maxLength: 3000, lakes, fromLake: home ? home.id : undefined }));
+      if (res.points.length < 3) { status('Nothing downhill from there (' + res.end + ').', true); return null; }
+      const thin = RT.thin(res.points, 8);
+      const extend = $('chk-trace-extend').checked && cur() && kindOf(cur()) === 'stream';
+      ProjectStore.snapshot();
+      const beds = RT.fitBeds(thin, thin.map((q) => q.h), 0.4, -29);
+      let r;
+      if (extend) {
+        r = cur();
+        const prevBed = [...pointsOf(r)].reverse().find((p) => isNum(p.bedY));
+        const cap = prevBed ? prevBed.bedY : Infinity;
+        thin.slice(1).forEach((q, i) => { r.points.push({ x: r1(q.x), z: r1(q.z), bedY: r3(Math.min(cap, beds[i + 1])) }); });
+        selPt = r.points.length - 1;
+      } else {
+        const id = uniqueId('trace');
+        r = { id, name: 'Trace ' + id.split('-').pop(), kind: 'stream', source: home ? 'lake:' + home.id : null, mouth: null, points: thin.map((q, i) => ({ x: r1(q.x), z: r1(q.z), bedY: r3(beds[i]) })) };
+        list().push(r); sel = list().length - 1; selPt = r.points.length - 1;
+      }
+      if (res.end === 'sea') r.mouth = 'sea'; else if (res.end.startsWith('lake:')) r.mouth = res.end;
+      commit();
+      const endText = res.end === 'sea' ? 'the sea' : (res.end.startsWith('lake:') ? 'lake "' + res.end.slice(5) + '"' : (res.end === 'hollow' ? 'a hollow (the water would pool there)' : 'the maximum length of 3000 m'));
+      status('Traced ' + Math.round(res.length) + ' m downhill, ' + thin.length + ' points; it ends in ' + endText + '.');
+      return r;
+    }
+    function setTraceMode(on) {
+      traceMode = !!on;
+      $('btn-trace').classList.toggle('active', traceMode);
+      canvas.style.cursor = traceMode ? 'cell' : 'crosshair';
+      requestRender();
+    }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Mouse
+    // ------------------------------------------------------------------------------------------------------------------------------
+    let drag = null, pan = null, spaceDown = false;
+    function hitPoint(sx, sy) {
+      const rs = list();
+      const order = rs.map((_, i) => i).sort((a, b) => (a === sel ? -1 : (b === sel ? 1 : 0)));
+      for (const ri of order) {
+        if (ri !== sel && view.mpp > 60) continue;
+        const pts = pointsOf(rs[ri]);
+        for (let pi = pts.length - 1; pi >= 0; pi--) {
+          if (!validPt(pts[pi])) continue;
+          const s = w2s(pts[pi].x, pts[pi].z);
+          if (Math.hypot(s.sx - sx, s.sy - sy) <= 9) return { ri, pi };
+        }
+      }
+      return null;
+    }
+    function hitLine(sx, sy) {
+      const rs = list(); let best = null, bd = 7;
+      rs.forEach((r, ri) => {
+        const pts = pointsOf(r);
+        for (let i = 1; i < pts.length; i++) {
+          if (!validPt(pts[i - 1]) || !validPt(pts[i])) continue;
+          const a = w2s(pts[i - 1].x, pts[i - 1].z), b = w2s(pts[i].x, pts[i].z);
+          const abx = b.sx - a.sx, aby = b.sy - a.sy, l2 = abx * abx + aby * aby;
+          const t = l2 > 0 ? clamp(((sx - a.sx) * abx + (sy - a.sy) * aby) / l2, 0, 1) : 0;
+          const d = Math.hypot(sx - (a.sx + t * abx), sy - (a.sy + t * aby));
+          if (d < bd) { bd = d; best = ri; }
+        }
+      });
+      return best;
+    }
+    canvas.addEventListener('mousedown', (e) => {
+      const c = evToCanvas(e);
+      if (e.button === 1 || (e.button === 0 && (e.altKey || spaceDown))) {
+        pan = { sx: c.sx, sy: c.sy, cx: view.cx, cz: view.cz }; canvas.style.cursor = 'grabbing'; e.preventDefault(); return;
+      }
+      const w = s2w(c.sx, c.sy);
+      if (e.button === 2) {
+        const h = hitPoint(c.sx, c.sy);
+        if (h) deletePoint(h.ri, h.pi);
+        return;
+      }
+      if (e.button !== 0) return;
+      if (traceMode) { setTraceMode(false); traceFrom(w.wx, w.wz); return; }
+      const h = hitPoint(c.sx, c.sy);
+      if (h) {
+        sel = h.ri; selPt = h.pi;
+        ProjectStore.snapshot();
+        drag = { ri: h.ri, pi: h.pi, moved: false };
+        refreshPanels(); requestRender(); return;
+      }
+      if (e.ctrlKey || e.metaKey) {
+        const ri = hitLine(c.sx, c.sy);
+        if (ri !== null) { sel = ri; selPt = -1; refreshPanels(); requestRender(); }
+        return;
+      }
+      const r = cur();
+      if (e.shiftKey && r) {
+        const pts = pointsOf(r).filter(validPt);
+        if (pts.length >= 2) {
+          const q = nearestOnPolyline(pts, w);
+          const realIndex = pointsOf(r).indexOf(pts[q.seg]) + 1;
+          addPoint(q.x, q.z, realIndex); return;
+        }
+      }
+      if ($('chk-plot').classList.contains('active')) addPoint(w.wx, w.wz);
+    });
+    window.addEventListener('mousemove', (e) => {
+      const c = evToCanvas(e);
+      if (pan) {
+        view.cx = pan.cx - (c.sx - pan.sx) * view.mpp; view.cz = pan.cz + (c.sy - pan.sy) * view.mpp; clampView(); viewChanged(); return;
+      }
+      const w = s2w(c.sx, c.sy);
+      const inside = c.sx >= 0 && c.sx <= CW && c.sy >= 0 && c.sy <= CH;
+      if (inside) { $('hud-coord').textContent = Math.round(w.wx) + ', ' + Math.round(w.wz); scheduleGroundHud(w.wx, w.wz); }
+      if (drag) {
+        const r = list()[drag.ri]; const p = r && r.points && r.points[drag.pi];
+        if (p) { p.x = r1(w.wx); p.z = r1(w.wz); drag.moved = true; ProjectStore.touch(); requestRender(); fillPointFields(); scheduleProfile(); scheduleValidation(); }
+      }
+    });
+    window.addEventListener('mouseup', () => {
+      if (pan) { pan = null; canvas.style.cursor = traceMode ? 'cell' : 'crosshair'; }
+      if (drag) { const moved = drag.moved; drag = null; if (moved) commit(); }
+    });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const c = evToCanvas(e);
+      zoomAt(c.sx, c.sy, Math.exp(clamp(e.deltaY, -300, 300) * 0.0015));
+    }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !isTyping()) { spaceDown = true; if (e.target === document.body) e.preventDefault(); }
+      if (isTyping()) return;
+      if (e.key === 'Escape') { if (traceMode) setTraceMode(false); else { selPt = -1; refreshPanels(); requestRender(); } }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && cur() && selPt >= 0) { deletePoint(sel, selPt); e.preventDefault(); }
+    });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
+    function isTyping() { const a = document.activeElement; return !!a && (['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName) && a.type !== 'checkbox' || a.isContentEditable); }
+    let groundHudTimer = 0;
+    function scheduleGroundHud(x, z) {
+      clearTimeout(groundHudTimer);
+      groundHudTimer = setTimeout(() => { const h = ground(x, z); $('hud-ground').textContent = (Math.round(h * 10) / 10) + ' m (Y ' + (Math.round((h + SEA_Y) * 10) / 10) + ')'; }, 60);
+    }
+    function updateHud() { $('hud-scale').textContent = (Math.round(view.mpp * 100) / 100) + ' m/px' + (detail.rect ? ' (detail)' : ''); }
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Panels
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function pathLength(r) { let L = 0; const p = pointsOf(r).filter(validPt); for (let i = 1; i < p.length; i++) L += Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z); return L; }
+    let lastIssues = null;
+    function renderList() {
+      const box = $('riverList');
+      const issuesBy = {};
+      if (lastIssues) for (const it of lastIssues.issues) if (it.index !== undefined && it.index !== null) { const o = issuesBy[it.index] || (issuesBy[it.index] = { e: 0, w: 0 }); if (it.severity === 'error') o.e++; else o.w++; }
+      box.innerHTML = list().map((r, i) => {
+        const k = kindOf(r), n = pointsOf(r).length, L = pathLength(r);
+        const iss = issuesBy[i] || { e: 0, w: 0 };
+        return '<div class="river-item' + (i === sel ? ' active' : '') + (r.enabled === false ? ' disabled' : '') + '" data-i="' + i + '" title="' + esc(r.id) + '">' +
+          '<span class="nm">' + esc(r.name || r.id || '(no id)') + ' <span class="hint">' + esc(r.id) + '</span></span><span>' +
+          (iss.e ? '<span class="badge err">' + iss.e + ' err</span> ' : '') + (iss.w ? '<span class="badge warn">' + iss.w + ' warn</span> ' : '') +
+          '<span class="badge ' + k + '">' + k + ' ' + n + ' pts ' + (L >= 1000 ? (L / 1000).toFixed(1) + ' km' : Math.round(L) + ' m') + '</span></span></div>';
+      }).join('') || '<div class="hint" style="text-align:center;padding:8px">No rivers yet. Press New river or New stream, then click the map.</div>';
+      box.querySelectorAll('.river-item').forEach((el) => el.addEventListener('click', () => { sel = +el.dataset.i; selPt = -1; refreshPanels(); requestRender(); }));
+    }
+    function setIf(el, v) { if (document.activeElement !== el) el.value = v; }
+    function fillLinkSelects(r) {
+      const s = $('f-source'), m = $('f-mouth');
+      const lakes = lakeList();
+      const mk = (cur2, options) => {
+        const have = options.some((o) => o[0] === (cur2 || ''));
+        if (cur2 && !have) options = options.concat([[cur2, cur2 + ' (not found)']]);
+        return options.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === (cur2 || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+      };
+      const lakeOpts = lakes.map((l) => ['lake:' + l.Id, 'lake: ' + (l.Name || l.Id)]);
+      const srcCur = r && typeof r.source === 'string' ? r.source : '', mCur = r && typeof r.mouth === 'string' ? r.mouth : '';
+      s.innerHTML = mk(srcCur, [['', '(none)']].concat(lakeOpts));
+      m.innerHTML = mk(mCur, [['', '(it just ends)'], ['sea', 'sea']].concat(list().filter((x, i) => i !== sel && x.id).map((x) => ['river:' + x.id, 'river: ' + (x.name || x.id)])).concat(lakeOpts));
+    }
+    function renderRiverFields() {
+      const r = cur(), dis = !r;
+      ['f-id', 'f-name', 'f-kind', 'f-enabled', 'f-source', 'f-mouth', 'f-depth', 'f-clear', 'btn-trace', 'btn-fit', 'btn-del', 'btn-dup', 'btn-rev'].forEach((id) => { $(id).disabled = dis; });
+      $('btn-trace').disabled = false;
+      fillLinkSelects(r);
+      if (!r) { $('f-id').value = ''; $('f-name').value = ''; $('riverInfo').textContent = 'No river selected.'; $('hud-sel').textContent = 'none'; return; }
+      setIf($('f-id'), r.id == null ? '' : r.id); setIf($('f-name'), r.name == null ? '' : r.name);
+      $('f-id').classList.toggle('bad', !/^[A-Za-z0-9._-]{1,40}$/.test(String(r.id == null ? '' : r.id)));
+      $('f-kind').value = kindOf(r);
+      $('f-enabled').checked = r.enabled !== false;
+      setIf($('f-depth'), isNum(r.depth) ? r.depth : ''); $('f-depth').placeholder = 'default ' + effDepthDefault(r);
+      setIf($('f-clear'), isNum(r.clear) ? r.clear : ''); $('f-clear').placeholder = 'default ' + (kindOf(r) === 'stream' ? setting('BedShore') : 0);
+      const L = pathLength(r);
+      $('riverInfo').textContent = pointsOf(r).length + ' points, ' + (L >= 1000 ? (L / 1000).toFixed(2) + ' km' : Math.round(L) + ' m') + '. ' +
+        (kindOf(r) === 'river' ? 'River: carved to 30 - depth, the sea fills it.' : 'Stream: groove to bedY, water = bedY + depth; falls where the bed drops faster than FallSlope.');
+      $('hud-sel').textContent = String(r.id || '') + ' (' + kindOf(r) + ', ' + pointsOf(r).length + ' pts)';
+    }
+    const effDepthDefault = (r) => (kindOf(r) === 'river' ? setting('RiverDepth') : setting('StreamDepth'));
+    function fillPointFields() {
+      const r = cur(), p = r && pointsOf(r)[selPt];
+      const ids = ['p-x', 'p-z', 'p-width', 'p-bed', 'btn-prev-pt', 'btn-next-pt', 'btn-del-point'];
+      ids.forEach((id) => { $(id).disabled = !p; });
+      if (!p) { ['p-x', 'p-z', 'p-width', 'p-bed'].forEach((id) => { $(id).value = ''; }); return; }
+      setIf($('p-x'), isNum(p.x) ? p.x : ''); setIf($('p-z'), isNum(p.z) ? p.z : '');
+      setIf($('p-width'), isNum(p.width) ? p.width : ''); $('p-width').placeholder = 'default ' + defWidth(r);
+      setIf($('p-bed'), isNum(p.bedY) ? p.bedY : ''); $('p-bed').placeholder = kindOf(r) === 'river' ? 'default ' + r3(-effDepth(r)) : 'none (no groove)';
+    }
+    function renderSettings() {
+      const box = $('settingsBox');
+      if (box.dataset.built !== '1') {
+        box.innerHTML = SETTING_LIST.map(([key, type, d, lo, hi]) => type === 'bool'
+          ? '<div class="row"><label for="s-' + key + '">' + key + '</label><input type="checkbox" id="s-' + key + '" data-key="' + key + '" style="flex:none;width:auto"><span class="hint">default ' + d + '</span></div>'
+          : '<div class="row"><label for="s-' + key + '">' + key + '</label><input type="number" id="s-' + key + '" data-key="' + key + '" step="0.1" min="' + lo + '" max="' + hi + '"><span class="hint">' + lo + '..' + hi + '</span></div>').join('');
+        box.dataset.built = '1';
+        box.querySelectorAll('input').forEach((el) => el.addEventListener('change', () => {
+          const key = el.dataset.key, spec = SETTING_LIST.find((s) => s[0] === key);
+          ProjectStore.snapshot();
+          const S = data().Settings;
+          if (spec[1] === 'bool') { if (el.checked === spec[2]) delete S[key]; else S[key] = el.checked; }
+          else {
+            const v = el.value === '' ? NaN : parseFloat(el.value);
+            if (!Number.isFinite(v)) delete S[key]; else { const c = clamp(v, spec[3], spec[4]); if (c === spec[2]) delete S[key]; else S[key] = c; }
+          }
+          commit();
+        }));
+      }
+      for (const [key, type, d] of SETTING_LIST) {
+        const el = $('s-' + key); if (!el) continue;
+        if (type === 'bool') el.checked = setting(key); else setIf(el, setting(key));
+        el.classList.toggle('given', Object.prototype.hasOwnProperty.call(data().Settings, key));
+      }
+    }
+
+    // ---- validation ----
+    let valTimer = 0, issueTab = 'live', lastImport = null;
+    function scheduleValidation() { clearTimeout(valTimer); valTimer = setTimeout(runValidation, 250); }
+    function totalPoints() { return list().reduce((n, r) => n + pointsOf(r).length, 0); }
+    function lakesForValidation() {
+      const ls = lakeList(); if (!ls.length) return null;
+      const m = Object.create(null); for (const l of ls) if (typeof l.Id === 'string' && isNum(l.Radius)) m[l.Id] = [l.Center.x, l.Center.z, l.Radius];
+      return m;
+    }
+    function runValidation() {
+      const withGround = totalPoints() <= 5000;
+      const R = data();
+      let res;
+      try {
+        res = inNatural(() => RV.validate(R, { seaRelative: true, worldTotalRadius: worldTotal(), lakes: lakesForValidation(), ground: withGround ? groundRaw : null }));
+      } catch (e) { $('issues').innerHTML = '<div class="issue error"><span class="sev"></span><span>The validation failed: ' + esc(e.message) + '</span></div>'; return; }
+      lastIssues = res;
+      $('validationNote').textContent = (withGround ? 'Ground checks use this Studio\'s terrain (the preview, before the game\'s own Lands profile and mountains).' : 'More than 5000 points: the ground checks (bed above ground, canyon, overhang, mouth not sea) are skipped; the other checks ran.') +
+        (lakesForValidation() ? '' : ' No lakes in this project: lake links are not checked.');
+      renderIssues(); renderList();
+    }
+    function renderIssues() {
+      const src = issueTab === 'import' ? lastImport : lastIssues;
+      const box = $('issues');
+      if (!src) { box.innerHTML = '<div class="hint">' + (issueTab === 'import' ? 'Nothing imported yet.' : 'Checking...') + '</div>'; $('issueSummary').textContent = ''; return; }
+      const issues = src.issues;
+      const errs = issues.filter((i) => i.severity === 'error'), warns = issues.filter((i) => i.severity !== 'error');
+      $('issueSummary').textContent = (issueTab === 'import' ? 'File ' + (lastImport.name || '') + ' as read (game datum, before conversion): ' : '') + errs.length + ' error(s) (the river is dropped), ' + warns.length + ' warning(s)';
+      box.innerHTML = errs.concat(warns).map((it, k) => {
+        const where = (it.river ? '[' + esc(it.river) + ']' : '') + (it.point !== null && it.point !== undefined ? ' point ' + it.point : '');
+        return '<div class="issue ' + it.severity + '" data-k="' + k + '" data-code="' + esc(it.code) + '"><span class="sev"></span><span><span class="code">' + esc(it.code) + '</span> <span class="where">' + where + '</span><br><span class="msg">' + esc(it.message) + '</span></span></div>';
+      }).join('') || '<div class="hint">No issues.</div>';
+      const ordered = errs.concat(warns);
+      box.querySelectorAll('.issue').forEach((el) => el.addEventListener('click', () => {
+        const it = ordered[+el.dataset.k]; if (!it) return;
+        let idx = -1;
+        if (it.index !== undefined && it.index !== null && issueTab === 'live') idx = it.index;
+        else if (it.river) idx = list().findIndex((r) => r.id === it.river);
+        if (idx >= 0 && idx < list().length) { sel = idx; selPt = (it.point !== null && it.point !== undefined && it.point < pointsOf(list()[idx]).length) ? it.point : -1; refreshPanels(); requestRender(); focusPoint(); }
+      }));
+    }
+    function focusPoint() {
+      const r = cur(), p = r && pointsOf(r)[selPt];
+      if (p && validPt(p) && !inView(p.x, p.z, -40)) { view.cx = p.x; view.cz = p.z; viewChanged(); }
+    }
+    $('tab-live').addEventListener('click', () => { issueTab = 'live'; $('tab-live').classList.add('active'); $('tab-import').classList.remove('active'); renderIssues(); });
+    $('tab-import').addEventListener('click', () => { issueTab = 'import'; $('tab-import').classList.add('active'); $('tab-live').classList.remove('active'); renderIssues(); });
+
+    // ---- profile chart ----
+    const pc = $('profileCanvas'), pctx = pc.getContext('2d');
+    let profile = null, profTimer = 0;
+    function scheduleProfile() { clearTimeout(profTimer); profTimer = setTimeout(computeProfile, 120); }
+    function computeProfile() {
+      const r = cur();
+      const pts = pointsOf(r).filter(validPt);
+      if (!r || pts.length < 2) { profile = null; drawProfile(); return; }
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+      const total = cum[cum.length - 1];
+      if (total <= 0) { profile = null; drawProfile(); return; }
+      const n = clamp(Math.round(total / Math.max(2, total / 700)), 2, 900);
+      const isRiver = kindOf(r) === 'river', depth = effDepth(r), maxCut = setting('MaxCut');
+      const ds = [], xs = [], zs = [], bed = [], surf = [];
+      let seg = 0;
+      for (let k = 0; k <= n; k++) {
+        const d = total * k / n;
+        while (seg < pts.length - 2 && cum[seg + 1] < d) seg++;
+        const len = cum[seg + 1] - cum[seg], t = len > 0 ? (d - cum[seg]) / len : 0;
+        const a = pts[seg], b = pts[seg + 1];
+        ds.push(d); xs.push(a.x + (b.x - a.x) * t); zs.push(a.z + (b.z - a.z) * t);
+        const ba = ptBed(r, a), bb = ptBed(r, b);
+        const bv = (ba === null || bb === null) ? null : ba + (bb - ba) * t;
+        bed.push(bv); surf.push(isRiver ? 0 : (bv === null ? null : bv + depth));
+      }
+      const gr = groundMany(xs.map((x, i) => ({ x, z: zs[i] })));
+      const red = gr.map((g, i) => (isRiver ? (g > maxCut) : (bed[i] !== null && bed[i] > g + 0.05)));
+      profile = { r, ds, xs, zs, gr, bed, surf, red, total, cum, pts, redCount: red.filter(Boolean).length };
+      drawProfile();
+    }
+    function drawProfile() {
+      const W = pc.width, H = pc.height;
+      pctx.clearRect(0, 0, W, H); pctx.fillStyle = '#081119'; pctx.fillRect(0, 0, W, H);
+      const info = $('profileInfo');
+      if (!profile) { pctx.fillStyle = '#8094a5'; pctx.font = '12px sans-serif'; pctx.fillText('Select a river with two or more points to see its profile.', 14, 24); info.textContent = ''; return; }
+      const P = profile, L = 52, Rm = 12, T = 12, B = 24, iw = W - L - Rm, ih = H - T - B;
+      let lo = Math.min(0, ...P.gr, ...P.bed.filter((v) => v !== null)), hi = Math.max(0, ...P.gr, ...P.surf.filter((v) => v !== null));
+      const pad = Math.max(2, (hi - lo) * 0.06); lo -= pad; hi += pad;
+      const X = (d) => L + (d / P.total) * iw, Y = (h) => T + (1 - (h - lo) / (hi - lo)) * ih;
+      // grid + axes
+      pctx.strokeStyle = 'rgba(255,255,255,0.08)'; pctx.fillStyle = '#8094a5'; pctx.font = '10px monospace'; pctx.lineWidth = 1;
+      const stepH = niceStep((hi - lo) / 4);
+      for (let h = Math.ceil(lo / stepH) * stepH; h <= hi; h += stepH) { const y = Y(h); pctx.beginPath(); pctx.moveTo(L, y); pctx.lineTo(W - Rm, y); pctx.stroke(); pctx.fillText(String(Math.round(h * 10) / 10), 4, y + 3); }
+      const stepD = niceStep(P.total / 6);
+      for (let d = 0; d <= P.total; d += stepD) { const x = X(d); pctx.beginPath(); pctx.moveTo(x, T); pctx.lineTo(x, T + ih); pctx.stroke(); pctx.fillText(d >= 1000 ? (d / 1000) + ' km' : d + ' m', x - 8, H - 8); }
+      // ground (area + line)
+      pctx.fillStyle = 'rgba(120,150,100,0.35)'; pctx.beginPath(); pctx.moveTo(X(0), T + ih);
+      P.ds.forEach((d, i) => pctx.lineTo(X(d), Y(P.gr[i]))); pctx.lineTo(X(P.total), T + ih); pctx.closePath(); pctx.fill();
+      pctx.strokeStyle = '#9bbf7a'; pctx.lineWidth = 1.6; pctx.beginPath(); P.ds.forEach((d, i) => (i ? pctx.lineTo(X(d), Y(P.gr[i])) : pctx.moveTo(X(d), Y(P.gr[i])))); pctx.stroke();
+      // sea level
+      pctx.setLineDash([5, 4]); pctx.strokeStyle = '#38bdf8'; pctx.lineWidth = 1; pctx.beginPath(); pctx.moveTo(L, Y(0)); pctx.lineTo(W - Rm, Y(0)); pctx.stroke(); pctx.setLineDash([]);
+      pctx.fillStyle = '#38bdf8'; pctx.fillText('sea', L + 4, Y(0) - 3);
+      // water surface and bed
+      const line = (arr, color, w) => { pctx.strokeStyle = color; pctx.lineWidth = w; pctx.beginPath(); let pen = false; arr.forEach((v, i) => { if (v === null) { pen = false; return; } if (!pen) { pctx.moveTo(X(P.ds[i]), Y(v)); pen = true; } else pctx.lineTo(X(P.ds[i]), Y(v)); }); pctx.stroke(); };
+      line(P.surf, '#3aa0ff', 2); line(P.bed, '#d9a066', 1.8);
+      // red: a river cut that passes MaxCut (on the ground line), a stream bed above the ground (on the bed line)
+      pctx.strokeStyle = '#ef4444'; pctx.lineWidth = 3.2;
+      const isRiver = kindOf(P.r) === 'river';
+      for (let i = 1; i < P.ds.length; i++) if (P.red[i] && P.red[i - 1]) { const arr = isRiver ? P.gr : P.bed; pctx.beginPath(); pctx.moveTo(X(P.ds[i - 1]), Y(arr[i - 1])); pctx.lineTo(X(P.ds[i]), Y(arr[i])); pctx.stroke(); }
+      // vertices and the selected one
+      P.pts.forEach((p, i) => { const x = X(P.cum[i]); pctx.fillStyle = (pointsOf(P.r)[selPt] === p) ? '#fbbf24' : 'rgba(255,255,255,0.5)'; pctx.fillRect(x - 1.5, T + ih - 4, 3, 4); });
+      const sp = pointsOf(P.r)[selPt]; const si = P.pts.indexOf(sp);
+      if (si >= 0) { pctx.strokeStyle = '#fbbf24'; pctx.lineWidth = 1; pctx.beginPath(); pctx.moveTo(X(P.cum[si]), T); pctx.lineTo(X(P.cum[si]), T + ih); pctx.stroke(); }
+      info.textContent = 'ground (green), bed (brown), water surface (blue), sea 0. Red: ' + (isRiver ? 'ground above the MaxCut of ' + setting('MaxCut') + ' m (a canyon)' : 'bed above the ground (the water would hover)') + (P.redCount ? ' - ' + P.redCount + ' sample(s) flagged' : ' - none') + '. Heights are metres above the sea; the file gets +30.';
+    }
+    function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1e-9)))); const f = raw / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+    pc.addEventListener('mousemove', (e) => {
+      if (!profile) return;
+      const rect = pc.getBoundingClientRect(), x = (e.clientX - rect.left) * (pc.width / rect.width);
+      const d = clamp((x - 52) / (pc.width - 52 - 12), 0, 1) * profile.total;
+      const k = clamp(Math.round(d / profile.total * (profile.ds.length - 1)), 0, profile.ds.length - 1);
+      hover = { wx: profile.xs[k], wz: profile.zs[k] };
+      $('profileInfo').textContent = 'at ' + Math.round(profile.ds[k]) + ' m: ground ' + r3(profile.gr[k]) + ', bed ' + (profile.bed[k] === null ? 'none' : r3(profile.bed[k])) + ', water ' + (profile.surf[k] === null ? 'none' : r3(profile.surf[k])) + ' (Y +30)';
+      requestRender();
+    });
+    pc.addEventListener('mouseleave', () => { hover = null; requestRender(); if (profile) drawProfile(); });
+    pc.addEventListener('click', (e) => {
+      if (!profile) return;
+      const rect = pc.getBoundingClientRect(), x = (e.clientX - rect.left) * (pc.width / rect.width);
+      const d = clamp((x - 52) / (pc.width - 52 - 12), 0, 1) * profile.total;
+      let best = 0, bd = Infinity; profile.cum.forEach((c, i) => { if (Math.abs(c - d) < bd) { bd = Math.abs(c - d); best = i; } });
+      selPt = pointsOf(profile.r).indexOf(profile.pts[best]); refreshPanels(); requestRender(); drawProfile();
+    });
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Fields
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function edit(fn, typing) {
+      const r = cur(); if (!r) return;
+      if (!typing || !typing._snapped) { ProjectStore.snapshot(); if (typing) typing._snapped = true; }      // typing: one undo step per visit to the field, not per key
+      fn(r); commit();
+    }
+    ['f-id', 'f-name'].forEach((id) => $(id).addEventListener('focus', (e) => { e.target._snapped = false; }));
+    $('f-id').addEventListener('input', (e) => edit((r) => { r.id = e.target.value; }, e.target));
+    $('f-name').addEventListener('input', (e) => edit((r) => { r.name = e.target.value; }, e.target));
+    $('f-kind').addEventListener('change', (e) => edit((r) => {
+      r.kind = e.target.value;
+      if (r.kind === 'stream') { const pts = pointsOf(r); pts.forEach((p, i) => { if (validPt(p) && !isNum(p.bedY)) p.bedY = autoBed(r, i, p); }); }
+    }));
+    $('f-enabled').addEventListener('change', (e) => edit((r) => { if (e.target.checked) delete r.enabled; else r.enabled = false; }));
+    $('f-source').addEventListener('change', (e) => edit((r) => { r.source = e.target.value || null; }));
+    $('f-mouth').addEventListener('change', (e) => edit((r) => { r.mouth = e.target.value || null; }));
+    $('f-depth').addEventListener('change', (e) => edit((r) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) r.depth = v; else delete r.depth; }));
+    $('f-clear').addEventListener('change', (e) => edit((r) => { const v = parseFloat(e.target.value); if (Number.isFinite(v)) r.clear = v; else delete r.clear; }));
+    function pointEdit(key, parse) {
+      $(key).addEventListener('change', (e) => {
+        const r = cur(), p = r && pointsOf(r)[selPt]; if (!p) return;
+        ProjectStore.snapshot(); parse(p, e.target.value); commit();
+      });
+    }
+    pointEdit('p-x', (p, v) => { const n = parseFloat(v); if (Number.isFinite(n)) p.x = n; });
+    pointEdit('p-z', (p, v) => { const n = parseFloat(v); if (Number.isFinite(n)) p.z = n; });
+    pointEdit('p-width', (p, v) => { const n = parseFloat(v); if (Number.isFinite(n)) p.width = n; else delete p.width; });
+    pointEdit('p-bed', (p, v) => { const n = parseFloat(v); if (Number.isFinite(n)) p.bedY = n; else delete p.bedY; });
+    $('btn-prev-pt').addEventListener('click', () => { if (cur() && selPt > 0) { selPt--; refreshPanels(); requestRender(); focusPoint(); } });
+    $('btn-next-pt').addEventListener('click', () => { if (cur() && selPt < pointsOf(cur()).length - 1) { selPt++; refreshPanels(); requestRender(); focusPoint(); } });
+    $('btn-del-point').addEventListener('click', () => { if (cur() && selPt >= 0) deletePoint(sel, selPt); });
+    $('btn-new-river').addEventListener('click', () => newRiver('river'));
+    $('btn-new-stream').addEventListener('click', () => newRiver('stream'));
+    $('btn-del').addEventListener('click', deleteRiver);
+    $('btn-dup').addEventListener('click', duplicateRiver);
+    $('btn-rev').addEventListener('click', reverseRiver);
+    $('btn-fit').addEventListener('click', fitBed);
+    $('btn-trace').addEventListener('click', () => setTraceMode(!traceMode));
+    $('btn-undo').addEventListener('click', () => { if (!ProjectStore.undo()) status('Nothing to undo.'); });
+    $('btn-redo').addEventListener('click', () => { if (!ProjectStore.redo()) status('Nothing to redo.'); });
+    $('chk-plot').addEventListener('click', () => { const on = !$('chk-plot').classList.contains('active'); $('chk-plot').classList.toggle('active', on); $('chk-plot').textContent = 'Plot mode: ' + (on ? 'on' : 'off'); });
+    $('btn-zoom-in').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 0.7));
+    $('btn-zoom-out').addEventListener('click', () => zoomAt(CW / 2, CH / 2, 1 / 0.7));
+    $('btn-zoom-fit').addEventListener('click', () => { fitWorld(); viewChanged(); });
+    $('btn-zoom-river').addEventListener('click', zoomToRiver);
+
+    // detail / carve toggles live in the HUD area; created here so the markup stays short
+    (function addToggles() {
+      const d = document.createElement('div');
+      d.style.cssText = 'position:absolute;left:10px;top:174px;background:rgba(17,29,38,0.9);border:1px solid var(--border);border-radius:8px;padding:5px 9px;font-size:0.72rem;color:var(--muted);z-index:5;display:flex;flex-direction:column;gap:3px';
+      d.innerHTML = '<label><input type="checkbox" id="chk-detail" checked> terrain detail when zoomed in (under 8 km)</label><label><input type="checkbox" id="chk-carve" checked> show the carved channel (preview)</label>';
+      $('mapWrap').appendChild(d);
+      d.querySelectorAll('input').forEach((el) => el.addEventListener('change', () => { scheduleDetail(); requestRender(); }));
+    })();
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Export / import
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function buildExport() {
+      const R = data();
+      const S = {};
+      for (const [key, type] of SETTING_LIST) {
+        const v = R.Settings[key];
+        if (type === 'bool' ? typeof v === 'boolean' : isNum(v)) S[key] = v;
+      }
+      const rivers = list().map((r) => {
+        const o = { id: r.id == null ? '' : r.id };
+        if (typeof r.name === 'string' && r.name !== '' && r.name !== r.id) o.name = r.name;
+        o.kind = typeof r.kind === 'string' ? r.kind : 'river';
+        o.source = typeof r.source === 'string' && r.source ? r.source : null;
+        o.mouth = typeof r.mouth === 'string' && r.mouth ? r.mouth : null;
+        if (r.enabled === false) o.enabled = false;
+        if (isNum(r.depth)) o.depth = r.depth;
+        if (isNum(r.clear)) o.clear = r.clear;
+        o.points = pointsOf(r).filter(validPt).map((p) => {
+          const q = { x: r3(p.x), z: r3(p.z) };
+          if (isNum(p.width)) q.width = r3(p.width);
+          if (isNum(p.bedY)) q.bedY = r3(p.bedY + SEA_Y);
+          return q;
+        });
+        return o;
+      });
+      return { Version: 1, Settings: S, Rivers: rivers };
+    }
+    $('btn-export').addEventListener('click', () => {
+      const out = buildExport();
+      const issues = lastIssues ? lastIssues.errors : 0;
+      const blob = new Blob([JSON.stringify(out, null, 2) + '\n'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'rivers.json'; a.click();
+      status('Exported rivers.json (' + out.Rivers.length + ' rivers, bedY + 30)' + (issues ? '. ' + issues + ' error(s) in the validation: the game would drop those rivers.' : '.'), !!issues);
+    });
+    $('btn-import').addEventListener('click', () => $('file-input').click());
+    $('file-input').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => importText(String(ev.target.result), f.name);
+      reader.readAsText(f);
+      e.target.value = '';
+    });
+    const ciGet = (o, name) => { if (!RC._h.isObj(o)) return undefined; const ln = RC._h.fold(name); for (const [k, v] of RC._h.pairsOf(o)) if (RC._h.fold(k) === ln) return v; return undefined; };
+    function convertImport(parsed) {
+      const out = { Version: 1, Settings: {}, Rivers: [] };
+      const S = ciGet(parsed, 'Settings');
+      if (RC._h.isObj(S)) for (const [key, type, d, lo, hi] of SETTING_LIST) {
+        const v = ciGet(S, key);
+        if (type === 'bool') { if (typeof v === 'boolean') out.Settings[key] = v; }
+        else if (isNum(v)) out.Settings[key] = clamp(v, lo, hi);
+      }
+      const rs = ciGet(parsed, 'Rivers');
+      if (!Array.isArray(rs)) return out;
+      for (const e of rs) {
+        if (!RC._h.isObj(e)) continue;
+        const g = (k) => ciGet(e, k);
+        const r = { id: typeof g('id') === 'string' ? g('id') : '', name: typeof g('name') === 'string' ? g('name') : '', kind: typeof g('kind') === 'string' ? g('kind') : 'river',
+          source: typeof g('source') === 'string' ? g('source') : null, mouth: typeof g('mouth') === 'string' ? g('mouth') : null, points: [] };
+        if (g('enabled') === false) r.enabled = false;
+        if (isNum(g('depth'))) r.depth = g('depth');
+        if (isNum(g('clear'))) r.clear = g('clear');
+        const pts = g('points');
+        if (Array.isArray(pts)) for (const q of pts) {
+          let x, z, w, b;
+          if (Array.isArray(q)) { x = q[0]; z = q[1]; w = q[2]; b = q[3]; }
+          else if (RC._h.isObj(q)) { x = ciGet(q, 'x'); z = ciGet(q, 'z'); w = ciGet(q, 'width'); b = ciGet(q, 'bedY'); }
+          else continue;
+          if (!isNum(x) || !isNum(z)) continue;
+          const p = { x, z };
+          if (isNum(w)) p.width = w;
+          if (isNum(b)) p.bedY = r3(b - SEA_Y);
+          r.points.push(p);
+        }
+        out.Rivers.push(r);
+      }
+      return out;
+    }
+    function importText(text, name) {
+      let parsed;
+      try { parsed = RV.parseText(text); } catch (err) { status('Could not read ' + (name || 'the file') + ': ' + err.message, true); lastImport = { name, issues: [{ severity: 'error', code: 'bad-file', river: null, point: null, message: 'not valid JSON: ' + err.message }] }; issueTab = 'import'; syncTabs(); renderIssues(); return false; }
+      // the report: the file exactly as read, in the game's datum (what river_cli.py validate says about it)
+      const rep = RV.validate(parsed, { worldTotalRadius: worldTotal(), lakes: lakesForValidation() });
+      lastImport = { name, issues: rep.issues, fatal: rep.fatal };
+      if (rep.fatal) { issueTab = 'import'; syncTabs(); renderIssues(); status('Not imported: ' + rep.issues.map((i) => i.message).join('; '), true); return false; }
+      ProjectStore.snapshot();
+      const conv = convertImport(parsed);
+      const p = ProjectStore.get(); p.rivers = conv;
+      sel = conv.Rivers.length ? 0 : -1; selPt = -1;
+      groundCache.clear();
+      commit();
+      issueTab = 'import'; syncTabs(); renderIssues();
+      status('Imported ' + conv.Rivers.length + ' river(s) from ' + (name || 'the file') + ' (bedY - 30). The panel lists what the file contains; "This project" shows the live check.');
+      fitToAll();
+      return true;
+    }
+    function syncTabs() { $('tab-import').classList.toggle('active', issueTab === 'import'); $('tab-live').classList.toggle('active', issueTab !== 'import'); }
+    function fitToAll() {
+      const pts = []; list().forEach((r) => pointsOf(r).forEach((p) => { if (validPt(p)) pts.push(p); }));
+      if (!pts.length) return;
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const p of pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+      view.cx = (x0 + x1) / 2; view.cz = (z0 + z1) / 2; view.mpp = Math.max(1.5, Math.max(x1 - x0, z1 - z0) * 1.3 / CW); clampView(); viewChanged();
+    }
+    $('btn-send').addEventListener('click', () => {
+      const L = BetterWorldsEngine.Launcher;
+      if (L && typeof L.openModal === 'function') L.openModal(); else status('Send to Game is not available in this build; use Export rivers.json.', true);
+    });
+    (function sendNote() {
+      const L = BetterWorldsEngine.Launcher, GE = BetterWorldsEngine.GameExport;
+      if (!L || typeof L.openModal !== 'function') { $('btn-send').style.display = 'none'; $('sendNote').textContent = 'This build has no live-bridge panel: use Export rivers.json and put the file in the BetterWorlds config folder.'; return; }
+      let carries = false;
+      try {
+        // the hub's export leaves rivers.json out when there are no rivers: ask with one river in place
+        const probe = Object.assign({}, ProjectStore.get(), { rivers: { Version: 1, Settings: {}, Rivers: [{ id: 'probe', kind: 'river', source: null, mouth: null, points: [{ x: 0, z: 0 }, { x: 100, z: 0 }] }] } });
+        carries = !!(GE && typeof GE.jsonFiles === 'function' && Object.prototype.hasOwnProperty.call(GE.jsonFiles(probe, WorldState.get(), { sampleTerrain: false }), 'rivers.json'));
+      } catch (e) { carries = false; }
+      $('sendNote').textContent = carries ? 'Send to Game opens the Studio panel; rivers.json travels with the module files (a worldgen file: new worlds, or design mode).'
+        : 'Note: the Studio\'s Send to Game in this build does not carry rivers.json yet; use Export rivers.json.';
+    })();
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Refresh plumbing
+    // ------------------------------------------------------------------------------------------------------------------------------
+    function refreshPanels() { renderList(); renderRiverFields(); fillPointFields(); renderSettings(); scheduleProfile(); scheduleValidation(); updateUndoButtons(); }
+    function updateUndoButtons() { $('btn-undo').disabled = !(ProjectStore.undoStack && ProjectStore.undoStack.length); $('btn-redo').disabled = !(ProjectStore.redoStack && ProjectStore.redoStack.length); }
+    function afterStoreChange() {
+      if (sel >= list().length) sel = list().length - 1;
+      if (sel < 0 && list().length) sel = 0;
+      if (selPt >= pointsOf(cur()).length) selPt = pointsOf(cur()).length - 1;
+      if (checkTerrainChanged()) { scheduleDetail(); }
+      refreshPanels(); requestRender();
+      if ($('chk-carve') && $('chk-carve').checked) scheduleDetail();
+    }
+    ProjectStore.addListener(afterStoreChange);
+    WorldState.addListener(() => { clampView(); groundCache.clear(); scheduleDetail(); requestRender(); scheduleValidation(); scheduleProfile(); });
+
+    // the shared chrome: backdrop controls and the selection overlay (items = river points)
+    chrome = WorldBackdrop.attachControls($('mapWrap'), {
+      canvas,
+      onNewItem: () => newRiver('stream'),
+      onWorldSizeChange: () => { fitWorld(); viewChanged(); scheduleValidation(); },
+      onModeChange: () => requestRender(),
+      onOpacityChange: () => requestRender(),
+      onRefresh: () => { afterStoreChange(); },
+      screenToWorld: s2w,
+      worldToScreen: w2s,
+      getItems: () => {
+        const items = [];
+        list().forEach((r) => {
+          pointsOf(r).forEach((p) => {
+            if (!validPt(p)) return;
+            items.push({ kind: 'river_point', data: p, getPos: () => ({ wx: p.x, wz: p.z }), setPos: (nx, nz) => { p.x = r1(nx); p.z = r1(nz); },
+              remove: () => { const i = r.points.indexOf(p); if (i >= 0) r.points.splice(i, 1); },
+              clone: (dx, dz) => { const q = Object.assign({}, p, { x: r1(p.x + dx), z: r1(p.z + dz) }); r.points.push(q); } });
+          });
+        });
+        return items;
+      }
+    });
+
+    // ------------------------------------------------------------------------------------------------------------------------------
+    //  Test and scripting hooks (no UI)
+    // ------------------------------------------------------------------------------------------------------------------------------
+    window.RB = {
+      data, list, cur, select(i, pi) { sel = i; selPt = pi === undefined ? -1 : pi; refreshPanels(); requestRender(); },
+      get sel() { return sel; }, get selPt() { return selPt; }, view, fitWorld, viewChanged, zoomToRiver, fitToAll,
+      w2s, s2w, worldToClient(wx, wz) { const s = w2s(wx, wz), r = canvas.getBoundingClientRect(); return { x: r.left + s.sx * (r.width / CW), y: r.top + s.sy * (r.height / CH) }; },
+      clientToWorld(x, y) { const r = canvas.getBoundingClientRect(); return s2w((x - r.left) * (CW / r.width), (y - r.top) * (CH / r.height)); },
+      buildExport, importText, runValidation, computeProfile, get issues() { return lastIssues; }, get importReport() { return lastImport; }, get profile() { return profile; },
+      traceFrom, fitBed, ground, groundRaw, inNatural, setTraceMode, newRiver, addPoint, deletePoint, deleteRiver, duplicateRiver, reverseRiver, convertImport, render, renderIssues,
+      get detail() { return detail; }, startDetail, kindOf
+    };
+
+    // ---- start ----
+    fitWorld(); clampView();
+    if (list().length && sel < 0) sel = 0;
+    terrainSigLast = terrainSig();
+    refreshPanels(); render(); scheduleDetail(); updateHud();
+    window.addEventListener('resize', requestRender);
+  })();
+  </script>
+</body>
+</html>

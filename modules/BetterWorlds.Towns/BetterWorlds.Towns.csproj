@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BetterWorlds.Towns</RootNamespace>
+    <AssemblyName>BetterWorlds.Towns</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.11.0</Version>
+    <Company>Wubarrk</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterWorlds.Director\BetterWorlds.Director.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>BWAutoTest</AssemblyName>
+    <RootNamespace>BWAutoTest</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>false</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Deterministic>true</Deterministic>
+    <DebugType>portable</DebugType>
+    <OutputPath>bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>$(NoWarn);CS0618;CS0649;CS8632;CS0436;MSB3277;CS1701;CS1702</NoWarn>
+    <LibsTools Condition="'$(LibsTools)' == ''">$(MSBuildProjectDirectory)/../../../libs-Tools</LibsTools>
+    <BwRoot Condition="'$(BwRoot)' == ''">$(MSBuildProjectDirectory)/../..</BwRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BetterWorlds.Director"><HintPath>$(BwRoot)/modules/BetterWorlds.Director/bin/Release/net4.8/BetterWorlds.Director.dll</HintPath><Publicize>true</Publicize><Private>false</Private></Reference>
+    <Reference Include="BetterWorlds.Mountains"><HintPath>$(BwRoot)/modules/BetterWorlds.Mountains/bin/Release/net4.8/BetterWorlds.Mountains.dll</HintPath><Publicize>true</Publicize><Private>false</Private></Reference>
+    <Reference Include="BetterWorlds.Lakes"><HintPath>$(BwRoot)/modules/BetterWorlds.Lakes/bin/Release/net4.8/BetterWorlds.Lakes.dll</HintPath><Publicize>true</Publicize><Private>false</Private></Reference>
+    <Reference Include="BetterWorlds.Lands"><HintPath>$(BwRoot)/modules/BetterWorlds.Lands/bin/Release/net4.8/BetterWorlds.Lands.dll</HintPath><Publicize>true</Publicize><Private>false</Private></Reference>
+    <Reference Include="assembly_valheim"><HintPath>$(LibsTools)/assembly_valheim.dll</HintPath><Publicize>true</Publicize><Private>false</Private></Reference>
+    <Reference Include="assembly_utils"><HintPath>$(LibsTools)/assembly_utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="assembly_guiutils"><HintPath>$(LibsTools)/assembly_guiutils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="gui_framework"><HintPath>$(LibsTools)/gui_framework.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Splatform"><HintPath>$(LibsTools)/Splatform.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx"><HintPath>$(LibsTools)/BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(LibsTools)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(LibsTools)/netstandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(LibsTools)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(LibsTools)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(LibsTools)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(LibsTools)/UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(LibsTools)/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(LibsTools)/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(LibsTools)/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(LibsTools)/Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

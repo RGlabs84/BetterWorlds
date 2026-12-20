@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BetterTowns — Blueprint Fitter & Frontier Studio</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg-dark: #090d13;
+      --panel-bg: rgba(16, 22, 31, 0.95);
+      --border: #213246;
+      --accent: #fbbf24;
+      --accent-glow: rgba(251, 191, 36, 0.35);
+      --frontier: #34d399;
+      --street: #94a3b8;
+      --lot: #60a5fa;
+      --smellatory: #f43f5e;
+      --text: #e6edf3;
+      --text-muted: #8ca0b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, sans-serif; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 400px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      gap: 14px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: 4px 0 28px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      background: #2f230d;
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+    }
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .control-group {
+      background: rgba(10, 15, 22, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    input[type="text"], input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      background: #111a26;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    input[type="range"] {
+      padding: 0;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .blueprint-list {
+      max-height: 140px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(8, 12, 18, 0.7);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bp-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .bp-item:hover {
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 9px 12px;
+      background: #1b2838;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #24374e;
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      border: none;
+      color: #111;
+      font-weight: 700;
+    }
+    button.primary:hover {
+      box-shadow: 0 0 14px var(--accent-glow);
+      filter: brightness(1.1);
+    }
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #101826 0%, #06090f 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      cursor: crosshair;
+    }
+    #hud-overlay {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+    .banner-preview {
+      background: linear-gradient(90deg, rgba(244,63,94,0.1), rgba(244,63,94,0.3), rgba(244,63,94,0.1));
+      border-top: 1px solid var(--smellatory);
+      border-bottom: 1px solid var(--smellatory);
+      padding: 8px;
+      text-align: center;
+      font-family: serif;
+      font-size: 0.95rem;
+      color: #ff99aa;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <h1>
+      <span>BetterTowns</span>
+      <span class="badge">Frontier Studio</span>
+    </h1>
+
+    <!-- 1. Mark Settlement Area -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--accent);">1. Town Selection & Placement</div>
+      
+      <div class="btn-row">
+        <button id="btnNewTown" class="primary" onclick="addNewTown()">➕ New Town</button>
+        <button id="btnToggleView" onclick="toggleViewMode()">View: Town Layout</button>
+      </div>
+
+      <div class="row">
+        <span>Active Town:</span>
+        <select id="selTown" style="background:#111a26; color:var(--text); border:1px solid var(--border); border-radius:4px; padding:4px 8px; font-size:0.8rem;" onchange="switchTown(this.value)">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+
+      <div class="row">
+        <span>Town Name:</span>
+      </div>
+      <input type="text" id="txtTownName" value="Valgard Frontier" oninput="updateActiveTownName()">
+
+      <div class="row">
+        <span>Settlement Radius:</span>
+        <span id="valRadius">70 m</span>
+      </div>
+      <input type="range" id="rngRadius" min="30" max="150" step="5" value="70" oninput="updateActiveTownRadius()">
+
+      <div class="row">
+        <span>Center Coordinates:</span>
+        <span id="valCoords">X: 0, Z: 0</span>
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-muted);">
+        Click map in World View to move town center.
+      </div>
+    </div>
+
+    <!-- 2. Blueprint Multi-Select & Placement -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--lot);">2. Blueprints & Lots (preview only - not exported)</div>
+      <div class="btn-row">
+        <button id="btnPlaceLot" class="primary" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color:#fff;" onclick="placeNewLot()">➕ Place Lot</button>
+        <button onclick="rerollLayout()">Auto Arrange</button>
+      </div>
+
+      <div class="row">
+        <span>Blueprint Library:</span>
+        <button onclick="toggleAllBps()" style="flex: 0; padding: 3px 8px; font-size: 0.72rem;">Toggle All</button>
+      </div>
+
+      <div class="blueprint-list" id="bpContainer">
+        <!-- populated by js -->
+      </div>
+      <div style="font-size:0.75rem; color:var(--text-muted);">
+        Drag lots on canvas to position. Right-click lot to rotate 90°.
+        <strong>Preview only:</strong> lots and rotations are not exported; the game lays out two rows of lots along a street itself.
+      </div>
+    </div>
+
+    <!-- 3. Town flags (these are what towns.json carries) -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--smellatory);">3. Town Flags (exported)</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkSpawnNpcs" checked onchange="updateSim()">
+        <span>Spawn civilians / guards (SpawnNPCs)</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkLiberated" onchange="updateSim()">
+        <span>Already liberated (IsLiberated)</span>
+      </label>
+      <div class="row">
+        <span>Stronghold garrison</span>
+        <select id="selFaction" onchange="updateSim()" style="padding:4px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+          <option value="Greydwarf">Greydwarf</option>
+          <option value="Fuling">Fuling</option>
+          <option value="Bandit">Bandit</option>
+        </select>
+      </div>
+      <div style="font-size:0.72rem; color:var(--text-muted); line-height:1.35;">
+        The town's circle, name and these flags are what the game loads. Registering the territory with TerroritySmellatory happens in-game when a stronghold is liberated, or with <code>town_cli.py smellatory-sync</code>.
+        <strong>Building lots are a layout preview only</strong> - they are not exported, and the game lays out its own two rows of lots along a street.
+      </div>
+
+      <div class="banner-preview" id="bannerPreview">
+        ✦ Valgard Frontier ✦
+      </div>
+    </div>
+
+    <!-- 4. Dynamics -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--frontier);">4. Dynamics & NPCs</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkStronghold" onchange="updateSim()">
+        <span>Spawn as Hostile Stronghold (Liberatable)</span>
+      </label>
+    </div>
+
+    <!-- 5. Actions -->
+    <div class="btn-row" style="margin-top: auto;">
+      <button onclick="rerollLayout()">♻️ Re-roll</button>
+      <button onclick="document.getElementById('fileInput').click()">📂 Import</button>
+      <button class="primary" onclick="exportConfig()">💾 Export JSON</button>
+    </div>
+    <input type="file" id="fileInput" style="display:none;" accept=".json" onchange="importConfig(event)">
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="townCanvas" width="700" height="700"></canvas>
+    <div id="hud-overlay">
+      <div><strong>BetterTowns Frontier Layout</strong></div>
+      <div>Center: <span id="hudCenter">0, 0</span></div>
+      <div>Fitted Buildings: <span id="hudBuildings" style="color: var(--lot);">6</span></div>
+      <div>Frontier Defense: <span style="color: var(--frontier);">Open (No Outer Walls)</span></div>
+      <div>Status: <span id="hudSmellatory" style="color: var(--smellatory);">Sanctuary Active</span></div>
+    </div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop } = BetterWorldsEngine;
+    const canvas = document.getElementById('townCanvas');
+    const ctx = canvas.getContext('2d');
+    const CENTER = canvas.width / 2;
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Studio datum is sea = 0; towns.json carries absolute world Y (sea = 30).
+    function terrainY(wx, wz) {
+      try {
+        const TG = window.TerrainGenerator;
+        if (TG && typeof TG.sampleElevation === 'function') {
+          const v = TG.sampleElevation(wx, wz, WorldState.get());
+          if (Number.isFinite(v)) return v;
+        }
+      } catch (e) { /* preview terrain unavailable */ }
+      return null;
+    }
+    function absoluteY(wx, wz) {
+      // No real height raster: the studio terrain is only a procedural preview, so export 0 (= the game snaps to its terrain).
+      if (!(window.TerrainGenerator && window.TerrainGenerator.importedMaps && window.TerrainGenerator.importedMaps.hasHeight)) return 0;
+      const e = terrainY(wx, wz);
+      return e == null ? 0 : Math.round(Math.max(e, 0) + 30);    // 0 = unknown -> the game uses the terrain height
+    }
+
+    const BLUEPRINTS = [
+      { name: "builder-tavern-001.blueprint", type: "tavern", w: 16, d: 20, color: "#f59e0b" },
+      { name: "village-blackforge.blueprint", type: "smithy", w: 14, d: 16, color: "#ef4444" },
+      { name: "crimsonchaostownhall.blueprint", type: "hall", w: 22, d: 24, color: "#ec4899" },
+      { name: "boom-bakery.blueprint", type: "bakery", w: 12, d: 12, color: "#10b981" },
+      { name: "salty-dick-cottage.blueprint", type: "house", w: 10, d: 14, color: "#3b82f6" },
+      { name: "small-house-wow.blueprint", type: "house", w: 10, d: 10, color: "#60a5fa" },
+      { name: "shop.blueprint", type: "shop", w: 12, d: 14, color: "#a855f7" }
+    ];
+
+    let selectedBps = new Set(BLUEPRINTS.map(b => b.name));
+    let currentViewMode = 'layout'; // 'layout' or 'world'
+    let townsList = [];
+    let activeTownIdx = 0;
+    let selectedLotIdx = -1;
+    let isDraggingLot = false;
+    let dragLotOffset = { x: 0, z: 0 };
+
+    window.fittedLots = [];
+    let fittedLots = window.fittedLots;
+
+    // Initialize towns from ProjectStore
+    function normalizeTown(t) {
+      const hostile = !!t.IsHostileStronghold;
+      return {
+        TownName: t.TownName || t.Name || "Frontier Town",
+        Center: t.Center || { x: 0, y: 35, z: 0 },
+        Radius: t.Radius || 70,
+        IsHostileStronghold: hostile,
+        IsLiberated: t.IsLiberated !== undefined ? !!t.IsLiberated : !hostile,
+        SpawnNPCs: t.SpawnNPCs !== false,
+        StrongholdFaction: t.StrongholdFaction || "Greydwarf",
+        Buildings: Array.isArray(t.Buildings) ? t.Buildings : []
+      };
+    }
+
+    function loadTownsFromStore() {
+      const p = ProjectStore.get();
+      const list = p.towns && (Array.isArray(p.towns.Towns) ? p.towns.Towns : (Array.isArray(p.towns.towns) ? p.towns.towns : null));
+      // An empty list is a valid state (blank world, everything deleted); the demo town only comes from a brand-new store.
+      townsList = list ? list.map(normalizeTown) : [];
+      activeTownIdx = Math.min(activeTownIdx, townsList.length - 1);
+      if (activeTownIdx < 0) activeTownIdx = 0;
+    }
+
+    let isSyncingFromStore = false;
+
+    function syncProjectStore() {
+      if (isSyncingFromStore) return;
+      const p = ProjectStore.get();
+      if (!p.towns) p.towns = {};
+      p.towns.Towns = townsList;
+      p.towns.townName = getActiveTown().TownName;
+      p.towns.center = getActiveTown().Center;
+      p.towns.radius = getActiveTown().Radius;
+
+      // Update window.fittedLots for overlay
+      window.fittedLots = [];
+      townsList.forEach(town => {
+        (town.Buildings || []).forEach(b => {
+          const bpName = b.BlueprintName || b.blueprint || "shop.blueprint";
+          const bpObj = BLUEPRINTS.find(x => x.name === bpName) || { name: bpName, type: "lot", w: 12, d: 12, color: "#3b82f6" };
+          const off = b.Offset || b.worldOffset || { x: 0, z: 0 };
+          window.fittedLots.push({
+            bp: bpObj,
+            x: (town.Center.x || 0) + (off.x || 0),
+            z: (town.Center.z || 0) + (off.z || 0),
+            rot: b.RotationY ?? b.rotationY ?? 0
+          });
+        });
+      });
+      fittedLots = window.fittedLots;
+      ProjectStore.save();
+    }
+
+    function getActiveTown() {
+      if (!townsList[activeTownIdx]) {
+        // No towns: a detached placeholder (never part of the project) so drawing/UI code cannot crash.
+        return normalizeTown({ TownName: "(no town)", Center: { x: 0, y: 0, z: 0 }, Radius: 70 });
+      }
+      return townsList[activeTownIdx];
+    }
+
+    function addNewTown(customWx, customWz) {
+      const idx = townsList.length + 1;
+      let wx = typeof customWx === 'number' ? customWx : Math.round((Math.random() - 0.5) * WORLD_RADIUS * 0.7);
+      let wz = typeof customWz === 'number' ? customWz : Math.round((Math.random() - 0.5) * WORLD_RADIUS * 0.7);
+
+      const newTown = normalizeTown({ TownName: `Frontier Hold #${idx}`, Center: { x: wx, y: 35, z: wz }, Radius: 75 });
+      townsList.push(newTown);
+      activeTownIdx = townsList.length - 1;
+      autoFitTownLots(newTown);
+      syncProjectStore();
+      updateSidebarUI();
+      redrawOnly();
+    }
+    window.onBwNewItem = () => addNewTown();
+
+    function updateSidebarUI() {
+      const sel = document.getElementById('selTown');
+      sel.innerHTML = '';
+      townsList.forEach((t, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${i + 1}. ${t.TownName}`;
+        if (i === activeTownIdx) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const t = getActiveTown();
+      ['selTown', 'txtTownName', 'rngRadius', 'chkStronghold', 'chkSpawnNpcs', 'chkLiberated', 'selFaction', 'btnPlaceLot']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.disabled = townsList.length === 0; });
+      document.getElementById('txtTownName').value = townsList.length ? t.TownName : '';
+      if (!townsList.length) {
+        const opt = document.createElement('option');
+        opt.textContent = 'No towns - click the World Map view to add one';
+        sel.appendChild(opt);
+      }
+      document.getElementById('rngRadius').value = t.Radius;
+      document.getElementById('valRadius').textContent = t.Radius + ' m';
+      document.getElementById('valCoords').textContent = `X: ${t.Center.x}, Z: ${t.Center.z}`;
+      document.getElementById('chkStronghold').checked = t.IsHostileStronghold;
+      document.getElementById('chkSpawnNpcs').checked = t.SpawnNPCs !== false;
+      document.getElementById('chkLiberated').checked = !!t.IsLiberated;
+      document.getElementById('selFaction').value = t.StrongholdFaction || 'Greydwarf';
+      document.getElementById('bannerPreview').textContent = `✦ ${t.TownName} ✦`;
+    }
+
+    function switchTown(idxStr) {
+      activeTownIdx = parseInt(idxStr);
+      selectedLotIdx = -1;
+      updateSidebarUI();
+      redrawOnly();
+    }
+
+    function updateActiveTownName() {
+      const t = getActiveTown();
+      t.TownName = document.getElementById('txtTownName').value || "Valgard Frontier";
+      document.getElementById('bannerPreview').textContent = `✦ ${t.TownName} ✦`;
+      syncProjectStore();
+      updateSidebarUI();
+    }
+
+    function updateActiveTownRadius() {
+      const t = getActiveTown();
+      t.Radius = parseInt(document.getElementById('rngRadius').value);
+      document.getElementById('valRadius').textContent = t.Radius + ' m';
+      syncProjectStore();
+      redrawOnly();
+    }
+
+    function toggleViewMode() {
+      currentViewMode = currentViewMode === 'layout' ? 'world' : 'layout';
+      const btn = document.getElementById('btnToggleView');
+      btn.textContent = currentViewMode === 'layout' ? 'View: Town Layout' : 'View: World Map';
+      btn.style.borderColor = currentViewMode === 'world' ? 'var(--accent)' : 'var(--border)';
+      redrawOnly();
+    }
+
+    // Real towns (not the derived lot previews) are what the shared selection overlay selects, moves, copies and deletes.
+    // Buildings are stored as offsets from Center, so moving a town only changes Center.
+    function overlayTownItems() {
+      return townsList.map((tw, idx) => ({
+        kind: 'town',
+        index: idx,
+        data: tw,
+        getPos: () => ({ wx: tw.Center.x || 0, wz: tw.Center.z || 0 }),
+        setPos: (nx, nz) => { tw.Center.x = Math.round(nx); tw.Center.z = Math.round(nz); },
+        remove: () => { const i = townsList.indexOf(tw); if (i >= 0) { townsList.splice(i, 1); if (activeTownIdx >= townsList.length) activeTownIdx = Math.max(0, townsList.length - 1); } },
+        clone: (dx, dz) => {
+          const c = normalizeTown(JSON.parse(JSON.stringify(tw)));
+          c.TownName = (tw.TownName || 'Town') + ' (Copy)';
+          c.Center = { x: Math.round((tw.Center.x || 0) + dx), y: tw.Center.y ?? 35, z: Math.round((tw.Center.z || 0) + dz) };
+          townsList.push(c);
+        }
+      }));
+    }
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('canvas-container'), {
+      getItems: overlayTownItems,
+      onRefresh: () => { syncProjectStore(); updateSidebarUI(); redrawOnly(); },
+      onNewItem: () => addNewTown(),
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+        redrawOnly();
+      },
+      onModeChange: () => redrawOnly(),
+      onOpacityChange: () => redrawOnly()
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      redrawOnly();
+    });
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        // Our own echo (same array we just saved): reloading would replace the town objects the overlay is dragging.
+        const st = ProjectStore.get().towns;
+        if (st && st.Towns === townsList) return;
+        loadTownsFromStore();
+        updateSidebarUI();
+        redrawOnly();
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    function initBlueprintList() {
+      const container = document.getElementById('bpContainer');
+      container.innerHTML = '';
+      BLUEPRINTS.forEach(bp => {
+        const item = document.createElement('label');
+        item.className = 'bp-item';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = selectedBps.has(bp.name);
+        chk.onchange = () => {
+          if (chk.checked) selectedBps.add(bp.name);
+          else selectedBps.delete(bp.name);
+        };
+        const span = document.createElement('span');
+        span.textContent = `${bp.name} (${bp.w}x${bp.d}m)`;
+        item.appendChild(chk);
+        item.appendChild(span);
+        container.appendChild(item);
+      });
+    }
+
+    function toggleAllBps() {
+      if (selectedBps.size === BLUEPRINTS.length) {
+        selectedBps.clear();
+      } else {
+        selectedBps = new Set(BLUEPRINTS.map(b => b.name));
+      }
+      initBlueprintList();
+    }
+
+    function placeNewLot() {
+      const t = getActiveTown();
+      if (!t.Buildings) t.Buildings = [];
+      const activeBpNames = BLUEPRINTS.filter(b => selectedBps.has(b.name));
+      const chosen = activeBpNames.length > 0 ? activeBpNames[t.Buildings.length % activeBpNames.length] : BLUEPRINTS[0];
+
+      // Place along street with offset
+      const count = t.Buildings.length;
+      const side = (count % 2 === 0) ? 1 : -1;
+      const streetDist = 8 + (chosen.d / 2);
+      const streetX = -t.Radius * 0.6 + (Math.floor(count / 2) * 22);
+
+      const newLot = {
+        BlueprintName: chosen.name,
+        blueprint: chosen.name,
+        Offset: { x: streetX, y: 0, z: side * streetDist },
+        worldOffset: { x: streetX, y: 0, z: side * streetDist },
+        RotationY: side > 0 ? 180 : 0,
+        rotationY: side > 0 ? 180 : 0
+      };
+
+      t.Buildings.push(newLot);
+      selectedLotIdx = t.Buildings.length - 1;
+      syncProjectStore();
+      redrawOnly();
+    }
+
+    function autoFitTownLots(town) {
+      town.Buildings = [];
+      const active = BLUEPRINTS.filter(b => selectedBps.has(b.name));
+      if (active.length === 0) return;
+
+      const halfLength = town.Radius * 0.8;
+      const streetWidth = 7;
+      let currentX = -halfLength + 6;
+
+      let idx = 0;
+      while (currentX < halfLength - 6 && idx < active.length) {
+        const bp = active[idx % active.length];
+        const lx = currentX + bp.w / 2;
+        const lz = (streetWidth / 2) + (bp.d / 2) + 2;
+        town.Buildings.push({
+          BlueprintName: bp.name,
+          Offset: { x: lx, y: 0, z: lz },
+          RotationY: 180
+        });
+        currentX += bp.w + 6;
+        idx++;
+      }
+
+      currentX = -halfLength + 10;
+      while (currentX < halfLength - 10 && idx < active.length * 2) {
+        const bp = active[idx % active.length];
+        const lx = currentX + bp.w / 2;
+        const lz = -(streetWidth / 2) - (bp.d / 2) - 2;
+        town.Buildings.push({
+          BlueprintName: bp.name,
+          Offset: { x: lx, y: 0, z: lz },
+          RotationY: 0
+        });
+        currentX += bp.w + 6;
+        idx++;
+      }
+    }
+
+    function redrawOnly() {
+      const town = getActiveTown();
+      document.getElementById('hudCenter').textContent = `${town.Center.x}, ${town.Center.z}`;
+      document.getElementById('hudBuildings').textContent = (town.Buildings || []).length;
+      document.getElementById('hudSmellatory').textContent = (town.IsHostileStronghold && !town.IsLiberated) ? "Hostile stronghold" : (town.IsLiberated ? "Liberated" : "Not liberated");
+      document.getElementById('hudSmellatory').style.color = (town.IsHostileStronghold && !town.IsLiberated) ? "var(--smellatory)" : "var(--frontier)";
+
+      if (currentViewMode === 'world') {
+        drawWorldOverview();
+      } else {
+        drawTownLayout(town);
+      }
+    }
+
+    function updateSim() {
+      const t = getActiveTown();
+      t.IsHostileStronghold = document.getElementById('chkStronghold').checked;
+      t.SpawnNPCs = document.getElementById('chkSpawnNpcs').checked;
+      t.IsLiberated = document.getElementById('chkLiberated').checked;
+      t.StrongholdFaction = document.getElementById('selFaction').value;
+      syncProjectStore();
+      redrawOnly();
+    }
+
+    function drawTownLayout(town) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const radius = town.Radius || 70;
+      const scale = (canvas.width * 0.42) / radius;
+
+      // 1. Synchronized World Backdrop behind the town
+      WorldBackdrop.draw(ctx, CENTER, CENTER, canvas.width / 2 - 2, false);
+
+      // Frontier ground sanctuary circle
+      ctx.strokeStyle = town.IsHostileStronghold ? 'rgba(244, 63, 94, 0.7)' : 'rgba(52, 211, 153, 0.6)';
+      ctx.fillStyle = town.IsHostileStronghold ? 'rgba(244, 63, 94, 0.08)' : 'rgba(16, 24, 34, 0.7)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.arc(CENTER, CENTER, radius * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Main curved frontier street corridor
+      ctx.strokeStyle = '#33475f';
+      ctx.lineWidth = 14 * scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const halfLength = radius * 0.85;
+      ctx.moveTo(CENTER - halfLength * scale, CENTER);
+      ctx.quadraticCurveTo(CENTER, CENTER + 6 * scale, CENTER + halfLength * scale, CENTER);
+      ctx.stroke();
+
+      // Street center cobble track
+      ctx.strokeStyle = '#475d79';
+      ctx.lineWidth = 4 * scale;
+      ctx.stroke();
+
+      // Draw building lots
+      const buildings = town.Buildings || [];
+      buildings.forEach((lot, idx) => {
+        const bpName = lot.BlueprintName || lot.blueprint || "shop.blueprint";
+        const bpObj = BLUEPRINTS.find(b => b.name === bpName) || { name: bpName, type: "lot", w: 12, d: 12, color: "#3b82f6" };
+        const off = lot.Offset || lot.worldOffset || { x: 0, z: 0 };
+        const lx = off.x;
+        const lz = off.z;
+        const rot = lot.RotationY ?? lot.rotationY ?? 0;
+
+        const px = CENTER + lx * scale;
+        const py = CENTER - lz * scale;
+        const bw = bpObj.w * scale;
+        const bd = bpObj.d * scale;
+        const isSel = (idx === selectedLotIdx);
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate((rot * Math.PI) / 180);
+
+        ctx.fillStyle = bpObj.color || '#3b82f6';
+        ctx.shadowColor = bpObj.color;
+        ctx.shadowBlur = isSel ? 16 : 6;
+        ctx.fillRect(-bw / 2, -bd / 2, bw, bd);
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = isSel ? '#ffffff' : '#94a3b8';
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.strokeRect(-bw / 2, -bd / 2, bw, bd);
+
+        // Door marker
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-3, bd / 2 - 4, 6, 4);
+
+        // Direction arrow for front face
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(0, bd / 2 + 5);
+        ctx.lineTo(-4, bd / 2);
+        ctx.lineTo(4, bd / 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#e6edf3';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText((bpObj.type || 'LOT').toUpperCase(), 0, 3);
+
+        ctx.restore();
+      });
+
+      // Street lamps
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 8;
+      for (let x = -halfLength + 15; x <= halfLength - 15; x += 30) {
+        ctx.beginPath();
+        ctx.arc(CENTER + x * scale, CENTER - 4 * scale, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(CENTER + x * scale, CENTER + 4 * scale, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function drawWorldOverview() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+
+      // Draw synchronized backdrop
+      WorldBackdrop.draw(ctx, CENTER, CENTER, canvas.width / 2 - 2, true);
+
+      // Draw grid circles
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      // Grid rings follow the project's radius (up to 100 km), about four of them.
+      const ringStep = [250, 500, 1000, 2500, 5000, 10000, 20000, 25000, 50000].reduce((a, b) => Math.abs(b - WORLD_RADIUS / 4) < Math.abs(a - WORLD_RADIUS / 4) ? b : a);
+      for (let r = ringStep; r <= WORLD_RADIUS; r += ringStep) {
+        ctx.beginPath();
+        ctx.arc(CENTER, CENTER, r * scale, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Draw all towns
+      townsList.forEach((t, i) => {
+        const tx = CENTER + (t.Center.x || 0) * scale;
+        const ty = CENTER - (t.Center.z || 0) * scale;
+        const radPx = Math.max(14, (t.Radius || 70) * scale);
+        const isCurrent = (i === activeTownIdx);
+
+        ctx.strokeStyle = isCurrent ? '#fbbf24' : (t.IsHostileStronghold ? '#f43f5e' : '#34d399');
+        ctx.fillStyle = isCurrent ? 'rgba(251, 191, 36, 0.2)' : 'rgba(52, 211, 153, 0.12)';
+        ctx.lineWidth = isCurrent ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.arc(tx, ty, radPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Building dots
+        (t.Buildings || []).forEach(b => {
+          const off = b.Offset || b.worldOffset || { x: 0, z: 0 };
+          const bx = tx + off.x * scale;
+          const by = ty - off.z * scale;
+          ctx.fillStyle = '#60a5fa';
+          ctx.fillRect(bx - 2, by - 2, 4, 4);
+        });
+
+        // Label
+        ctx.fillStyle = isCurrent ? '#fbbf24' : '#e6edf3';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t.TownName || `Town #${i + 1}`, tx, ty - radPx - 6);
+      });
+    }
+
+    function rerollLayout() {
+      const town = getActiveTown();
+      autoFitTownLots(town);
+      syncProjectStore();
+      redrawOnly();
+    }
+
+    // Export: {towns:[...]} with the exact TownState fields. Buildings are a preview and are not exported.
+    function exportConfig() {
+      syncProjectStore();
+      const cfg = {
+        towns: townsList.map(t => ({
+          Name: t.TownName,
+          Center: { x: Math.round(t.Center.x), y: absoluteY(t.Center.x, t.Center.z), z: Math.round(t.Center.z) },
+          Radius: t.Radius,
+          SpawnNPCs: t.SpawnNPCs !== false,
+          IsHostileStronghold: !!t.IsHostileStronghold,
+          IsLiberated: !!t.IsLiberated,
+          StrongholdFaction: t.StrongholdFaction || 'Greydwarf'
+        }))
+      };
+      const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'towns.json';
+      a.click();
+    }
+
+    function importConfig(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const list = Array.isArray(data.towns) ? data.towns : (Array.isArray(data.Towns) ? data.Towns : (data.TownName || data.Name ? [data] : null));
+          if (!list || list.length === 0) throw new Error('no "towns" array in this file');
+          townsList = list.map(t => {
+            const n = normalizeTown(t);
+            const c = n.Center || {};
+            n.Center = { x: c.x || 0, y: (c.y || 0) > 0 ? c.y - 30 : 5, z: c.z || 0 };   // game Y -> sea-0 datum
+            return n;
+          });
+          activeTownIdx = 0;
+          selectedLotIdx = -1;
+          syncProjectStore();
+          updateSidebarUI();
+          redrawOnly();
+        } catch (err) {
+          alert('Failed to import Town JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function getLotAtScreen(clientX, clientY) {
+      if (currentViewMode !== 'layout') return -1;
+      const town = getActiveTown();
+      const radius = town.Radius || 70;
+      const scale = (canvas.width * 0.42) / radius;
+
+      const rect = canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (clientY - rect.top) * (canvas.height / rect.height);
+      const clickX = (sx - CENTER) / scale;
+      const clickZ = -(sy - CENTER) / scale;
+
+      const buildings = town.Buildings || [];
+      for (let i = buildings.length - 1; i >= 0; i--) {
+        const lot = buildings[i];
+        const off = lot.Offset || lot.worldOffset || { x: 0, z: 0 };
+        const bpName = lot.BlueprintName || lot.blueprint || "shop.blueprint";
+        const bpObj = BLUEPRINTS.find(b => b.name === bpName) || { w: 12, d: 12 };
+
+        if (Math.abs(clickX - off.x) <= bpObj.w / 2 && Math.abs(clickZ - off.z) <= bpObj.d / 2) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      if (currentViewMode === 'world') {
+        const scale = (canvas.width / 2) / WORLD_RADIUS;
+        const wx = Math.round((sx - CENTER) / scale);
+        const wz = Math.round(-(sy - CENTER) / scale);
+
+        // Check if clicking existing town
+        for (let i = 0; i < townsList.length; i++) {
+          const t = townsList[i];
+          if (Math.hypot((t.Center.x || 0) - wx, (t.Center.z || 0) - wz) <= Math.max(150, t.Radius || 70)) {
+            activeTownIdx = i;
+            updateSidebarUI();
+            redrawOnly();
+            return;
+          }
+        }
+        // Reposition active town center (or start the first town on an empty project)
+        if (townsList.length === 0) { addNewTown(wx, wz); return; }
+        const t = getActiveTown();
+        t.Center.x = wx;
+        t.Center.z = wz;
+        syncProjectStore();
+        updateSidebarUI();
+        redrawOnly();
+        return;
+      }
+
+      // In Town Layout View
+      const hit = getLotAtScreen(e.clientX, e.clientY);
+      if (e.button === 2) {
+        // Right-click rotates lot 90 degrees
+        e.preventDefault();
+        if (hit !== -1) {
+          const t = getActiveTown();
+          const lot = t.Buildings[hit];
+          lot.RotationY = ((lot.RotationY || 0) + 90) % 360;
+          lot.rotationY = lot.RotationY;
+          syncProjectStore();
+          redrawOnly();
+        }
+        return;
+      }
+
+      if (hit !== -1) {
+        selectedLotIdx = hit;
+        isDraggingLot = true;
+        const town = getActiveTown();
+        const scale = (canvas.width * 0.42) / (town.Radius || 70);
+        const clickX = (sx - CENTER) / scale;
+        const clickZ = -(sy - CENTER) / scale;
+        const off = town.Buildings[hit].Offset || { x: 0, z: 0 };
+        dragLotOffset = { x: clickX - off.x, z: clickZ - off.z };
+        redrawOnly();
+      } else {
+        selectedLotIdx = -1;
+        redrawOnly();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingLot = false;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      if (isDraggingLot && selectedLotIdx !== -1 && currentViewMode === 'layout') {
+        const town = getActiveTown();
+        const radius = town.Radius || 70;
+        const scale = (canvas.width * 0.42) / radius;
+        const curX = (sx - CENTER) / scale;
+        const curZ = -(sy - CENTER) / scale;
+
+        const lot = town.Buildings[selectedLotIdx];
+        if (lot) {
+          const newX = Math.round(curX - dragLotOffset.x);
+          const newZ = Math.round(curZ - dragLotOffset.z);
+          lot.Offset = { x: newX, y: 0, z: newZ };
+          lot.worldOffset = { x: newX, y: 0, z: newZ };
+          syncProjectStore();
+          redrawOnly();
+        }
+      }
+    });
+
+    loadTownsFromStore();
+    initBlueprintList();
+    updateSidebarUI();
+    redrawOnly();
+  </script>
+</body>
+</html>

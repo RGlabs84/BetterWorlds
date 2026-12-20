@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- BetterDungeons (CONTRACT A5.5, DUNGEONS-DESIGN.md). Its own version (A5.6): <Version>, ModVersion and the [BepInPlugin] literal agree (0.11.0 at launch).
+       Needs the Director (WorldConfigStore.RegisterSyncedFile / ReadText, ZoneRegenerator, MapsConsole) and Locations (LocationApi: the keep decision for the game's own dungeons).
+       Minimum versions are checked at run time by DungeonSelfCheck (the members it needs), not assumed to move in lock-step with the Director. -->
+  <PropertyGroup>
+    <RootNamespace>BetterWorlds.Dungeons</RootNamespace>
+    <AssemblyName>BetterWorlds.Dungeons</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.11.2</Version>
+    <Company>Wubarrk</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The offline test harness (scratch fix/dungeons/harness) compiles Rules/*.cs itself; this is for the internal types of the module that it may link later. Inert at runtime. -->
+    <InternalsVisibleTo Include="Harness" />
+    <InternalsVisibleTo Include="DgReal" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The default betterdungeons.json (a world with no table of its own): embedded, written to the global template folder when it is missing. -->
+    <EmbeddedResource Include="betterdungeons.json" LogicalName="betterdungeons.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- SoftReference<T> (the alias ZoneLocation's prefab reference): DungeonSites.EnsureAlias builds one, as Locations' own code does. -->
+    <Reference Include="SoftReferenceableAssets">
+      <HintPath>$(LibsToolsDir)/SoftReferenceableAssets.dll</HintPath>
+      <Publicize>true</Publicize>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterWorlds.Director\BetterWorlds.Director.csproj" />
+    <ProjectReference Include="..\BetterWorlds.Locations\BetterWorlds.Locations.csproj" />
+  </ItemGroup>
+</Project>

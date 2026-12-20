@@ -1,0 +1,245 @@
+{
+  "schema": 1,
+  "repo": "https://github.com/RGlabs84/BetterWorlds",
+  "plan": {
+    "new_in": [
+      {
+        "id": "alpine-mountains",
+        "claim": "Realistic 5-octave alpine mountains",
+        "visible": true
+      },
+      {
+        "id": "closed-basin-lakes",
+        "claim": "Closed alpine lakes",
+        "visible": true
+      },
+      {
+        "id": "real-waterfalls",
+        "claim": "Animated waterfalls and plunge pools",
+        "visible": true
+      },
+      {
+        "id": "ashlands-anywhere",
+        "claim": "Ashlands Anywhere",
+        "visible": true
+      },
+      {
+        "id": "deepnorth-anywhere",
+        "claim": "Deep North Anywhere",
+        "visible": true
+      },
+      {
+        "id": "bc-parity-compat",
+        "claim": "Better Continents parity and Valheim 1.0.32 stability",
+        "visible": false,
+        "why": "Preloader compat shim (BetterWorlds.Compat.dll), Expand World Data 1.86 stability fixes, ServerSync config locking, and WorldApi/BiomeApi are runtime systems with no standalone screen."
+      }
+    ],
+    "windows": [
+      {
+        "id": "f7-studio",
+        "claim": "Press F7 in-game to open the BetterWorlds Studio window",
+        "visible": true
+      }
+    ]
+  },
+  "shots": [
+    {
+      "file": "screenshots/01-frostspire-alps-hero.jpg",
+      "kind": "hero",
+      "covers": "hero",
+      "claim": "sculpted alpine mountain ranges, elevated mountain lakes, animated waterfalls, and painted Ashlands or Deep North anywhere on the map",
+      "shows": "Wide aerial panorama over Frostspire Alps in Valheim showing 5-octave snow ridges, pine forests, and Skyglass Falls cascading into the bay below.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "c026e449121c7804a9e70ee4693662ee9b68627924e4562d21edac6370841d14"
+    },
+    {
+      "file": "screenshots/02-alpine-ridge-tarn.jpg",
+      "kind": "new-in",
+      "covers": "alpine-mountains",
+      "claim": "Realistic 5-octave alpine mountains",
+      "shows": "Close alpine vista of the Frostspire Alps craggy snow ridge with pine timberline, a Mountain Cave entrance, and Skyglass Tarn tucked below.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "783a47ae192241d727f87e060fe609125e7f7eec3c51a1622b4d373b2d88eef7"
+    },
+    {
+      "file": "screenshots/03-skyglass-tarn.jpg",
+      "kind": "new-in",
+      "covers": "closed-basin-lakes",
+      "claim": "Closed alpine lakes",
+      "shows": "Skyglass Tarn sitting at Y108 inside a closed CarveBasin rock bowl ringed by cliffs and snow-dusted mountain pines.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "b0a306d643a9524a0b50be9ef0805685017ceadb3e67fbe60a0469fdfc9e7dda"
+    },
+    {
+      "file": "screenshots/04-skyglass-waterfall.jpg",
+      "kind": "new-in",
+      "covers": "real-waterfalls",
+      "claim": "Animated waterfalls and plunge pools",
+      "shows": "Skyglass Falls dropping 38 metres from the alpine ridge past tall pines into a foaming plunge pool in the gorge below.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "ebdea3454cb8c9e0ffafe86ff6d907b1593aea550da75916f7e3b855c3235ca3"
+    },
+    {
+      "file": "screenshots/05-ashlands-anywhere.jpg",
+      "kind": "new-in",
+      "covers": "ashlands-anywhere",
+      "claim": "Ashlands Anywhere",
+      "shows": "Painted Ashlands region in the northwest quadrant at (-2400, +1600) with a Charred Fortress, green sky beacon, ash atmosphere, and patched GPU shaders.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "d955fd581b921142fa4c18b65a9aa658202fbc221897f97beeb19d591d9924d5"
+    },
+    {
+      "file": "screenshots/06-deepnorth-anywhere.jpg",
+      "kind": "new-in",
+      "covers": "deepnorth-anywhere",
+      "claim": "Deep North Anywhere",
+      "shows": "Painted Deep North region in the southeast quadrant at (+2400, -1600) with snow pines, cabin, dungeon, arctic atmosphere, and patched GPU shaders.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "8f7885ac06cb1e9e2363a3c1781f3e53b2451f8ace62fc67aa52c257a673a436"
+    },
+    {
+      "file": "screenshots/07-studio-overview.png",
+      "kind": "feature",
+      "covers": "studio-overview",
+      "claim": "Open the Studio, shape your world, click Send to Game",
+      "shows": "BetterWorlds Web Studio main hub displaying the circular world disc, biome atlas, mountain ranges, lakes, ocean currents, and world size controls.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "hand",
+      "sha256": "c6c454138b51bf69fd62a2273372a7dbb7d3a7fac12ec867163e3156765ee1c3"
+    },
+    {
+      "file": "screenshots/08-ingame-f7-studio.jpg",
+      "kind": "window",
+      "covers": "f7-studio",
+      "claim": "Press F7 in-game to open the BetterWorlds Studio window",
+      "shows": "In-game F7 BetterWorlds Studio window open over a snowy Deep North landscape showing world coordinates, profile status, and sculpting tabs.",
+      "frame": {
+        "overlay": "subject",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "autotest",
+      "rig": "tools/bw-autotest/run-autotest.ps1",
+      "sha256": "06ece39f73803a00edd04d9f3adfffc29c03692545654a593a1e1b7a2d6aa9db"
+    },
+    {
+      "file": "screenshots/09-studio-mountains.jpg",
+      "kind": "feature",
+      "covers": "studio-mountains",
+      "claim": "BetterMountains",
+      "shows": "BetterMountains Spine Studio editing Frostspire Alps with 8 spine nodes, corridor width, ridge sharpness, rock cragginess, and 3D elevation inspector.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "hand",
+      "sha256": "a1f09290f795cf08f8d170c40eb08174675829e323a755bf0be80abc8c12f91f"
+    },
+    {
+      "file": "screenshots/10-studio-lakes.jpg",
+      "kind": "feature",
+      "covers": "studio-lakes",
+      "claim": "BetterLakes",
+      "shows": "BetterLakes Studio editing Skyglass Tarn at 78 m above sea level with Carve closed natural basin at worldgen and river/waterfall outlet enabled.",
+      "frame": {
+        "overlay": "none",
+        "names": "none",
+        "paths": "none"
+      },
+      "mod_version": "0.12.0",
+      "game_version": "1.0.32",
+      "date": "2026-12-19",
+      "resolution": "1920x1080",
+      "dll_sha256": "c716b9b6094b0d042cbe4a2fdc94f43718d6bcb73c4bbaa5e5b44e8b765886e1",
+      "method": "hand",
+      "sha256": "10f5adb2776a217e23c3372209379998c2f0191f98d02cf276cbfc84bbc22851"
+    }
+  ]
+}

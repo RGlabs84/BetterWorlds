@@ -1,0 +1,54 @@
+<!-- Offline checks of the BiomeUpgrade host adapter of BetterWorlds (0.11.5): the adoption decision, the state file, name-based Expand World Data biomes, the order of the GetBiome patches, the join sync and
+     the pin on painted biomes. Runs the real Director and Lands code (their built DLLs) against the game's assemblies from libs-Tools; nothing here patches the game.
+     BiomeUpgrade itself is the STAND-IN of contract-stub/ (its UpgradeState codec is the core's own source), or any BiomeUpgrade.dll you point -p:BiomeUpgradeDir at.
+     Run through run.sh (heavy.sh, a scratch folder outside the repo). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Harness</AssemblyName>
+    <RootNamespace>BuHarness</RootNamespace>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);MSB3277;CS8632;NU1701;MSB3243;CS1701;CS1702;CS0618;CS0436</NoWarn>
+    <LibsTools>$(MSBuildThisFileDirectory)../../../../libs-Tools/</LibsTools>
+    <ModulesDir>$(MSBuildThisFileDirectory)../../../modules/</ModulesDir>
+    <DirectorDir Condition="'$(DirectorDir)' == ''">$(ModulesDir)BetterWorlds.Director/bin/Release/net4.8/</DirectorDir>
+    <LandsDir Condition="'$(LandsDir)' == ''">$(ModulesDir)BetterWorlds.Lands/bin/Release/net4.8/</LandsDir>
+    <MountainsDir Condition="'$(MountainsDir)' == ''">$(ModulesDir)BetterWorlds.Mountains/bin/Release/net4.8/</MountainsDir>
+    <OceansDir Condition="'$(OceansDir)' == ''">$(ModulesDir)BetterWorlds.Oceans/bin/Release/net4.8/</OceansDir>
+    <BiomeUpgradeDir Condition="'$(BiomeUpgradeDir)' == ''">$(MSBuildThisFileDirectory)contract-stub/bin/Release/net48/</BiomeUpgradeDir>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);contract-stub/**;old-director-check/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Lib.Harmony has the assembly name 0Harmony the plugins ask for and runs on .NET 8 (HarmonyX does not). -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="BetterWorlds.Director"><HintPath>$(DirectorDir)BetterWorlds.Director.dll</HintPath></Reference>
+    <Reference Include="BetterWorlds.Lands"><HintPath>$(LandsDir)BetterWorlds.Lands.dll</HintPath></Reference>
+    <Reference Include="BetterWorlds.Mountains"><HintPath>$(MountainsDir)BetterWorlds.Mountains.dll</HintPath></Reference>
+    <Reference Include="BetterWorlds.Oceans"><HintPath>$(OceansDir)BetterWorlds.Oceans.dll</HintPath></Reference>
+    <Reference Include="BiomeUpgrade"><HintPath>$(BiomeUpgradeDir)BiomeUpgrade.dll</HintPath></Reference>
+    <Reference Include="assembly_valheim"><HintPath>$(LibsTools)1.0/client/assembly_valheim.dll</HintPath></Reference>
+    <Reference Include="assembly_utils"><HintPath>$(LibsTools)1.0/client/assembly_utils.dll</HintPath></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(LibsTools)1.0/client/UnityEngine.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(LibsTools)1.0/client/UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(LibsTools)1.0/client/UnityEngine.PhysicsModule.dll</HintPath></Reference>
+    <Reference Include="BepInEx"><HintPath>$(LibsTools)BepInEx.dll</HintPath></Reference>
+    <!-- The net6.0 build of Newtonsoft (the game's own targets .NET Framework). -->
+    <Reference Include="Newtonsoft.Json"><HintPath>$(HOME)/.nuget/packages/newtonsoft.json/13.0.3/lib/net6.0/Newtonsoft.Json.dll</HintPath></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RepoDir</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../'))</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>LibsTools</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(LibsTools)'))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

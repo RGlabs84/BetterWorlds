@@ -1,0 +1,33 @@
+<!-- "An older BetterWorlds ignores biomeupgrade_state.json": runs the Director of the LAST COMMIT (git HEAD, 0.11.3 code, built by run-old.sh into a scratch folder) against a profile folder that holds the
+     state file, and checks the file survives BeginWorld, "Reset world to vanilla" and "Adopt global templates" untouched and is never offered to a client. Not part of the shipped build. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>Harness</AssemblyName>   <!-- the Director declares InternalsVisibleTo("Harness") -->
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>$(NoWarn);MSB3277;CS8632;NU1701;MSB3243;CS1701;CS1702;CS0618;CS0436</NoWarn>
+    <LibsTools>$(MSBuildThisFileDirectory)../../../../../libs-Tools/</LibsTools>
+    <OldDirectorDir Condition="'$(OldDirectorDir)' == ''">$(MSBuildThisFileDirectory)../../../../modules/BetterWorlds.Director/bin/Release/net4.8/</OldDirectorDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="BetterWorlds.Director"><HintPath>$(OldDirectorDir)BetterWorlds.Director.dll</HintPath></Reference>
+    <Reference Include="assembly_valheim"><HintPath>$(LibsTools)1.0/client/assembly_valheim.dll</HintPath></Reference>
+    <Reference Include="assembly_utils"><HintPath>$(LibsTools)1.0/client/assembly_utils.dll</HintPath></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(LibsTools)1.0/client/UnityEngine.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(LibsTools)1.0/client/UnityEngine.CoreModule.dll</HintPath></Reference>
+    <Reference Include="BepInEx"><HintPath>$(LibsTools)BepInEx.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(HOME)/.nuget/packages/newtonsoft.json/13.0.3/lib/net6.0/Newtonsoft.Json.dll</HintPath></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>LibsTools</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(LibsTools)'))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

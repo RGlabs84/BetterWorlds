@@ -1,0 +1,6866 @@
+{
+"about": "ClassifyPixel vectors (BetterWorlds.Lands BiomeMapData.ClassifyPixel): base = base biome id or null (black), alt = canonical alt id or null. Generated from an independent transcription of the C# source (oracle_classify.py).",
+"baseOrder": [
+"meadows",
+"blackForest",
+"swamp",
+"mountain",
+"plains",
+"mistlands",
+"ashlands",
+"deepNorth",
+"ocean"
+],
+"vectors": [
+{
+"tag": "base exact meadows",
+"rgb": [
+0,
+255,
+0
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "base exact blackForest",
+"rgb": [
+0,
+127,
+0
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "base exact swamp",
+"rgb": [
+127,
+127,
+0
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "base exact mountain",
+"rgb": [
+255,
+255,
+255
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "base exact plains",
+"rgb": [
+255,
+255,
+0
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "base exact mistlands",
+"rgb": [
+127,
+127,
+127
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "base exact ashlands",
+"rgb": [
+255,
+0,
+0
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "base exact deepNorth",
+"rgb": [
+0,
+255,
+255
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "base exact ocean",
+"rgb": [
+0,
+0,
+255
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "alt exact Mushroom",
+"rgb": [
+255,
+150,
+156
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt exact Lantern",
+"rgb": [
+242,
+163,
+0
+],
+"base": "meadows",
+"alt": "lantern"
+},
+{
+"tag": "alt exact Bones",
+"rgb": [
+248,
+225,
+182
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt exact Menhir",
+"rgb": [
+221,
+167,
+118
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "alt exact Dark Meadows",
+"rgb": [
+45,
+70,
+19
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "alt exact Peaceful Meadows",
+"rgb": [
+173,
+255,
+218
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt exact Dandelion Meadows",
+"rgb": [
+229,
+197,
+75
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "alt exact Raspberry Meadows",
+"rgb": [
+194,
+24,
+91
+],
+"base": "meadows",
+"alt": "raspberryMeadows"
+},
+{
+"tag": "alt exact Smalltree Meadows",
+"rgb": [
+110,
+192,
+61
+],
+"base": "meadows",
+"alt": "smalltreeMeadows"
+},
+{
+"tag": "alt exact Birch Meadows",
+"rgb": [
+204,
+255,
+172
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt exact Troll Black Forest",
+"rgb": [
+44,
+123,
+118
+],
+"base": "blackForest",
+"alt": "trollBlackForest"
+},
+{
+"tag": "alt exact Root Black Forest",
+"rgb": [
+111,
+94,
+50
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "alt exact Ruin Black Forest",
+"rgb": [
+157,
+108,
+75
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "alt exact Rock Black Forest",
+"rgb": [
+90,
+82,
+100
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "alt exact Pinetree Black Forest",
+"rgb": [
+0,
+71,
+84
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "alt exact Blueberry Black Forest",
+"rgb": [
+74,
+92,
+182
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "alt exact Hut Swamp",
+"rgb": [
+177,
+51,
+45
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "alt exact Bog Swamp",
+"rgb": [
+110,
+33,
+67
+],
+"base": "swamp",
+"alt": "bogSwamp"
+},
+{
+"tag": "alt exact Bat Swamp",
+"rgb": [
+56,
+43,
+65
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "alt exact Abomination Swamp",
+"rgb": [
+149,
+177,
+126
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "alt exact Wolf Mountain",
+"rgb": [
+147,
+199,
+188
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "alt exact Drake Mountain",
+"rgb": [
+90,
+170,
+194
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "alt exact Fortress Mountain",
+"rgb": [
+182,
+151,
+175
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "alt exact Lox Plains",
+"rgb": [
+204,
+96,
+95
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "alt exact Goblin Plains",
+"rgb": [
+255,
+118,
+34
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt exact Death Plains",
+"rgb": [
+103,
+30,
+7
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "alt exact Kalhygge Black Forest",
+"rgb": [
+169,
+174,
+52
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "alt exact Rockless Mistlands",
+"rgb": [
+217,
+159,
+232
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "alt exact Trees Mistlands",
+"rgb": [
+71,
+37,
+119
+],
+"base": "mistlands",
+"alt": "treesMistlands"
+},
+{
+"tag": "alt exact Swords Mistlands",
+"rgb": [
+138,
+127,
+219
+],
+"base": "mistlands",
+"alt": "swordsMistlands"
+},
+{
+"tag": "alt exact Hare Mistlands",
+"rgb": [
+213,
+110,
+187
+],
+"base": "mistlands",
+"alt": "hareMistlands"
+},
+{
+"tag": "alt exact BroodSwarm Mistlands",
+"rgb": [
+142,
+47,
+142
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "black",
+"rgb": [
+0,
+0,
+0
+],
+"base": null,
+"alt": null
+},
+{
+"tag": "black 7",
+"rgb": [
+7,
+7,
+7
+],
+"base": null,
+"alt": null
+},
+{
+"tag": "near-black 8",
+"rgb": [
+8,
+8,
+8
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "near-black 20",
+"rgb": [
+20,
+20,
+20
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "dark blue 5/5/30",
+"rgb": [
+5,
+5,
+30
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "alt Mushroom jitter <=11 each",
+"rgb": [
+250,
+149,
+147
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt Mushroom jitter <=11 each",
+"rgb": [
+255,
+155,
+162
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt Mushroom jitter <=11 each",
+"rgb": [
+247,
+146,
+146
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt Mushroom +-11 all",
+"rgb": [
+255,
+161,
+167
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt Mushroom +-11 all",
+"rgb": [
+244,
+139,
+145
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt Mushroom +12 all (~20.8)",
+"rgb": [
+255,
+162,
+168
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "alt Lantern jitter <=11 each",
+"rgb": [
+250,
+160,
+0
+],
+"base": "meadows",
+"alt": "lantern"
+},
+{
+"tag": "alt Lantern jitter <=11 each",
+"rgb": [
+249,
+157,
+6
+],
+"base": "meadows",
+"alt": "lantern"
+},
+{
+"tag": "alt Lantern jitter <=11 each",
+"rgb": [
+247,
+153,
+0
+],
+"base": "meadows",
+"alt": "lantern"
+},
+{
+"tag": "alt Lantern +-11 all",
+"rgb": [
+253,
+174,
+11
+],
+"base": "meadows",
+"alt": "lantern"
+},
+{
+"tag": "alt Lantern +-11 all",
+"rgb": [
+231,
+152,
+0
+],
+"base": "meadows",
+"alt": "lantern"
+},
+{
+"tag": "alt Lantern +12 all (~20.8)",
+"rgb": [
+254,
+175,
+12
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "alt Bones jitter <=11 each",
+"rgb": [
+241,
+234,
+174
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt Bones jitter <=11 each",
+"rgb": [
+239,
+232,
+178
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt Bones jitter <=11 each",
+"rgb": [
+255,
+220,
+188
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt Bones +-11 all",
+"rgb": [
+255,
+236,
+193
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt Bones +-11 all",
+"rgb": [
+237,
+214,
+171
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt Bones +12 all (~20.8)",
+"rgb": [
+255,
+237,
+194
+],
+"base": "swamp",
+"alt": "bones"
+},
+{
+"tag": "alt Menhir jitter <=11 each",
+"rgb": [
+226,
+158,
+110
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "alt Menhir jitter <=11 each",
+"rgb": [
+231,
+177,
+122
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "alt Menhir jitter <=11 each",
+"rgb": [
+210,
+158,
+124
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "alt Menhir +-11 all",
+"rgb": [
+232,
+178,
+129
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "alt Menhir +-11 all",
+"rgb": [
+210,
+156,
+107
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "alt Menhir +12 all (~20.8)",
+"rgb": [
+233,
+179,
+130
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Dark Meadows jitter <=11 each",
+"rgb": [
+37,
+81,
+13
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "alt Dark Meadows jitter <=11 each",
+"rgb": [
+36,
+79,
+26
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "alt Dark Meadows jitter <=11 each",
+"rgb": [
+35,
+77,
+9
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "alt Dark Meadows +-11 all",
+"rgb": [
+56,
+81,
+30
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "alt Dark Meadows +-11 all",
+"rgb": [
+34,
+59,
+8
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "alt Dark Meadows +12 all (~20.8)",
+"rgb": [
+57,
+82,
+31
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "alt Peaceful Meadows jitter <=11 each",
+"rgb": [
+172,
+255,
+229
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt Peaceful Meadows jitter <=11 each",
+"rgb": [
+165,
+253,
+210
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt Peaceful Meadows jitter <=11 each",
+"rgb": [
+180,
+245,
+209
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt Peaceful Meadows +-11 all",
+"rgb": [
+184,
+255,
+229
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt Peaceful Meadows +-11 all",
+"rgb": [
+162,
+244,
+207
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt Peaceful Meadows +12 all (~20.8)",
+"rgb": [
+185,
+255,
+230
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "alt Dandelion Meadows jitter <=11 each",
+"rgb": [
+240,
+200,
+80
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "alt Dandelion Meadows jitter <=11 each",
+"rgb": [
+225,
+201,
+79
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "alt Dandelion Meadows jitter <=11 each",
+"rgb": [
+234,
+199,
+80
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "alt Dandelion Meadows +-11 all",
+"rgb": [
+240,
+208,
+86
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "alt Dandelion Meadows +-11 all",
+"rgb": [
+218,
+186,
+64
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "alt Dandelion Meadows +12 all (~20.8)",
+"rgb": [
+241,
+209,
+87
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "alt Raspberry Meadows jitter <=11 each",
+"rgb": [
+189,
+13,
+102
+],
+"base": "meadows",
+"alt": "raspberryMeadows"
+},
+{
+"tag": "alt Raspberry Meadows jitter <=11 each",
+"rgb": [
+198,
+31,
+101
+],
+"base": "meadows",
+"alt": "raspberryMeadows"
+},
+{
+"tag": "alt Raspberry Meadows jitter <=11 each",
+"rgb": [
+189,
+19,
+80
+],
+"base": "meadows",
+"alt": "raspberryMeadows"
+},
+{
+"tag": "alt Raspberry Meadows +-11 all",
+"rgb": [
+205,
+35,
+102
+],
+"base": "meadows",
+"alt": "raspberryMeadows"
+},
+{
+"tag": "alt Raspberry Meadows +-11 all",
+"rgb": [
+183,
+13,
+80
+],
+"base": "meadows",
+"alt": "raspberryMeadows"
+},
+{
+"tag": "alt Raspberry Meadows +12 all (~20.8)",
+"rgb": [
+206,
+36,
+103
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "alt Smalltree Meadows jitter <=11 each",
+"rgb": [
+103,
+197,
+53
+],
+"base": "meadows",
+"alt": "smalltreeMeadows"
+},
+{
+"tag": "alt Smalltree Meadows jitter <=11 each",
+"rgb": [
+108,
+193,
+56
+],
+"base": "meadows",
+"alt": "smalltreeMeadows"
+},
+{
+"tag": "alt Smalltree Meadows jitter <=11 each",
+"rgb": [
+100,
+181,
+61
+],
+"base": "meadows",
+"alt": "smalltreeMeadows"
+},
+{
+"tag": "alt Smalltree Meadows +-11 all",
+"rgb": [
+121,
+203,
+72
+],
+"base": "meadows",
+"alt": "smalltreeMeadows"
+},
+{
+"tag": "alt Smalltree Meadows +-11 all",
+"rgb": [
+99,
+181,
+50
+],
+"base": "meadows",
+"alt": "smalltreeMeadows"
+},
+{
+"tag": "alt Smalltree Meadows +12 all (~20.8)",
+"rgb": [
+122,
+204,
+73
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Birch Meadows jitter <=11 each",
+"rgb": [
+204,
+255,
+175
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt Birch Meadows jitter <=11 each",
+"rgb": [
+199,
+247,
+179
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt Birch Meadows jitter <=11 each",
+"rgb": [
+195,
+255,
+168
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt Birch Meadows +-11 all",
+"rgb": [
+215,
+255,
+183
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt Birch Meadows +-11 all",
+"rgb": [
+193,
+244,
+161
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt Birch Meadows +12 all (~20.8)",
+"rgb": [
+216,
+255,
+184
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "alt Troll Black Forest jitter <=11 each",
+"rgb": [
+37,
+118,
+123
+],
+"base": "blackForest",
+"alt": "trollBlackForest"
+},
+{
+"tag": "alt Troll Black Forest jitter <=11 each",
+"rgb": [
+52,
+114,
+123
+],
+"base": "blackForest",
+"alt": "trollBlackForest"
+},
+{
+"tag": "alt Troll Black Forest jitter <=11 each",
+"rgb": [
+54,
+123,
+125
+],
+"base": "blackForest",
+"alt": "trollBlackForest"
+},
+{
+"tag": "alt Troll Black Forest +-11 all",
+"rgb": [
+55,
+134,
+129
+],
+"base": "blackForest",
+"alt": "trollBlackForest"
+},
+{
+"tag": "alt Troll Black Forest +-11 all",
+"rgb": [
+33,
+112,
+107
+],
+"base": "blackForest",
+"alt": "trollBlackForest"
+},
+{
+"tag": "alt Troll Black Forest +12 all (~20.8)",
+"rgb": [
+56,
+135,
+130
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Root Black Forest jitter <=11 each",
+"rgb": [
+121,
+89,
+52
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "alt Root Black Forest jitter <=11 each",
+"rgb": [
+116,
+95,
+44
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "alt Root Black Forest jitter <=11 each",
+"rgb": [
+119,
+97,
+53
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "alt Root Black Forest +-11 all",
+"rgb": [
+122,
+105,
+61
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "alt Root Black Forest +-11 all",
+"rgb": [
+100,
+83,
+39
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "alt Root Black Forest +12 all (~20.8)",
+"rgb": [
+123,
+106,
+62
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "alt Ruin Black Forest jitter <=11 each",
+"rgb": [
+152,
+114,
+72
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "alt Ruin Black Forest jitter <=11 each",
+"rgb": [
+166,
+109,
+79
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "alt Ruin Black Forest jitter <=11 each",
+"rgb": [
+156,
+99,
+64
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "alt Ruin Black Forest +-11 all",
+"rgb": [
+168,
+119,
+86
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "alt Ruin Black Forest +-11 all",
+"rgb": [
+146,
+97,
+64
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "alt Ruin Black Forest +12 all (~20.8)",
+"rgb": [
+169,
+120,
+87
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Rock Black Forest jitter <=11 each",
+"rgb": [
+86,
+78,
+90
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "alt Rock Black Forest jitter <=11 each",
+"rgb": [
+95,
+89,
+106
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "alt Rock Black Forest jitter <=11 each",
+"rgb": [
+89,
+75,
+97
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "alt Rock Black Forest +-11 all",
+"rgb": [
+101,
+93,
+111
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "alt Rock Black Forest +-11 all",
+"rgb": [
+79,
+71,
+89
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "alt Rock Black Forest +12 all (~20.8)",
+"rgb": [
+102,
+94,
+112
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Pinetree Black Forest jitter <=11 each",
+"rgb": [
+1,
+61,
+88
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "alt Pinetree Black Forest jitter <=11 each",
+"rgb": [
+6,
+72,
+90
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "alt Pinetree Black Forest jitter <=11 each",
+"rgb": [
+2,
+72,
+89
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "alt Pinetree Black Forest +-11 all",
+"rgb": [
+11,
+82,
+95
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "alt Pinetree Black Forest +-11 all",
+"rgb": [
+0,
+60,
+73
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "alt Pinetree Black Forest +12 all (~20.8)",
+"rgb": [
+12,
+83,
+96
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "alt Blueberry Black Forest jitter <=11 each",
+"rgb": [
+70,
+92,
+174
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "alt Blueberry Black Forest jitter <=11 each",
+"rgb": [
+80,
+95,
+178
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "alt Blueberry Black Forest jitter <=11 each",
+"rgb": [
+67,
+85,
+174
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "alt Blueberry Black Forest +-11 all",
+"rgb": [
+85,
+103,
+193
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "alt Blueberry Black Forest +-11 all",
+"rgb": [
+63,
+81,
+171
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "alt Blueberry Black Forest +12 all (~20.8)",
+"rgb": [
+86,
+104,
+194
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Hut Swamp jitter <=11 each",
+"rgb": [
+179,
+46,
+38
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "alt Hut Swamp jitter <=11 each",
+"rgb": [
+171,
+59,
+35
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "alt Hut Swamp jitter <=11 each",
+"rgb": [
+184,
+41,
+53
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "alt Hut Swamp +-11 all",
+"rgb": [
+188,
+62,
+56
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "alt Hut Swamp +-11 all",
+"rgb": [
+166,
+40,
+34
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "alt Hut Swamp +12 all (~20.8)",
+"rgb": [
+189,
+63,
+57
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "alt Bog Swamp jitter <=11 each",
+"rgb": [
+121,
+34,
+61
+],
+"base": "swamp",
+"alt": "bogSwamp"
+},
+{
+"tag": "alt Bog Swamp jitter <=11 each",
+"rgb": [
+107,
+41,
+75
+],
+"base": "swamp",
+"alt": "bogSwamp"
+},
+{
+"tag": "alt Bog Swamp jitter <=11 each",
+"rgb": [
+107,
+41,
+68
+],
+"base": "swamp",
+"alt": "bogSwamp"
+},
+{
+"tag": "alt Bog Swamp +-11 all",
+"rgb": [
+121,
+44,
+78
+],
+"base": "swamp",
+"alt": "bogSwamp"
+},
+{
+"tag": "alt Bog Swamp +-11 all",
+"rgb": [
+99,
+22,
+56
+],
+"base": "swamp",
+"alt": "bogSwamp"
+},
+{
+"tag": "alt Bog Swamp +12 all (~20.8)",
+"rgb": [
+122,
+45,
+79
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Bat Swamp jitter <=11 each",
+"rgb": [
+53,
+44,
+64
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "alt Bat Swamp jitter <=11 each",
+"rgb": [
+62,
+50,
+66
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "alt Bat Swamp jitter <=11 each",
+"rgb": [
+51,
+33,
+72
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "alt Bat Swamp +-11 all",
+"rgb": [
+67,
+54,
+76
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "alt Bat Swamp +-11 all",
+"rgb": [
+45,
+32,
+54
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "alt Bat Swamp +12 all (~20.8)",
+"rgb": [
+68,
+55,
+77
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Abomination Swamp jitter <=11 each",
+"rgb": [
+143,
+184,
+136
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "alt Abomination Swamp jitter <=11 each",
+"rgb": [
+157,
+176,
+134
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "alt Abomination Swamp jitter <=11 each",
+"rgb": [
+147,
+167,
+136
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "alt Abomination Swamp +-11 all",
+"rgb": [
+160,
+188,
+137
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "alt Abomination Swamp +-11 all",
+"rgb": [
+138,
+166,
+115
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "alt Abomination Swamp +12 all (~20.8)",
+"rgb": [
+161,
+189,
+138
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Wolf Mountain jitter <=11 each",
+"rgb": [
+152,
+198,
+178
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "alt Wolf Mountain jitter <=11 each",
+"rgb": [
+150,
+210,
+183
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "alt Wolf Mountain jitter <=11 each",
+"rgb": [
+142,
+192,
+184
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "alt Wolf Mountain +-11 all",
+"rgb": [
+158,
+210,
+199
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "alt Wolf Mountain +-11 all",
+"rgb": [
+136,
+188,
+177
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "alt Wolf Mountain +12 all (~20.8)",
+"rgb": [
+159,
+211,
+200
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Drake Mountain jitter <=11 each",
+"rgb": [
+101,
+179,
+205
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "alt Drake Mountain jitter <=11 each",
+"rgb": [
+97,
+170,
+203
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "alt Drake Mountain jitter <=11 each",
+"rgb": [
+91,
+160,
+187
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "alt Drake Mountain +-11 all",
+"rgb": [
+101,
+181,
+205
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "alt Drake Mountain +-11 all",
+"rgb": [
+79,
+159,
+183
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "alt Drake Mountain +12 all (~20.8)",
+"rgb": [
+102,
+182,
+206
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Fortress Mountain jitter <=11 each",
+"rgb": [
+179,
+148,
+174
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "alt Fortress Mountain jitter <=11 each",
+"rgb": [
+180,
+154,
+165
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "alt Fortress Mountain jitter <=11 each",
+"rgb": [
+179,
+157,
+181
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "alt Fortress Mountain +-11 all",
+"rgb": [
+193,
+162,
+186
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "alt Fortress Mountain +-11 all",
+"rgb": [
+171,
+140,
+164
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "alt Fortress Mountain +12 all (~20.8)",
+"rgb": [
+194,
+163,
+187
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Lox Plains jitter <=11 each",
+"rgb": [
+193,
+92,
+88
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "alt Lox Plains jitter <=11 each",
+"rgb": [
+209,
+104,
+105
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "alt Lox Plains jitter <=11 each",
+"rgb": [
+194,
+86,
+102
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "alt Lox Plains +-11 all",
+"rgb": [
+215,
+107,
+106
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "alt Lox Plains +-11 all",
+"rgb": [
+193,
+85,
+84
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "alt Lox Plains +12 all (~20.8)",
+"rgb": [
+216,
+108,
+107
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Goblin Plains jitter <=11 each",
+"rgb": [
+255,
+109,
+23
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt Goblin Plains jitter <=11 each",
+"rgb": [
+255,
+126,
+39
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt Goblin Plains jitter <=11 each",
+"rgb": [
+252,
+115,
+27
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt Goblin Plains +-11 all",
+"rgb": [
+255,
+129,
+45
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt Goblin Plains +-11 all",
+"rgb": [
+244,
+107,
+23
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt Goblin Plains +12 all (~20.8)",
+"rgb": [
+255,
+130,
+46
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "alt Death Plains jitter <=11 each",
+"rgb": [
+95,
+31,
+15
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "alt Death Plains jitter <=11 each",
+"rgb": [
+104,
+31,
+15
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "alt Death Plains jitter <=11 each",
+"rgb": [
+97,
+40,
+0
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "alt Death Plains +-11 all",
+"rgb": [
+114,
+41,
+18
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "alt Death Plains +-11 all",
+"rgb": [
+92,
+19,
+0
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "alt Death Plains +12 all (~20.8)",
+"rgb": [
+115,
+42,
+19
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "alt Kalhygge Black Forest jitter <=11 each",
+"rgb": [
+164,
+180,
+53
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "alt Kalhygge Black Forest jitter <=11 each",
+"rgb": [
+163,
+180,
+61
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "alt Kalhygge Black Forest jitter <=11 each",
+"rgb": [
+180,
+167,
+60
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "alt Kalhygge Black Forest +-11 all",
+"rgb": [
+180,
+185,
+63
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "alt Kalhygge Black Forest +-11 all",
+"rgb": [
+158,
+163,
+41
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "alt Kalhygge Black Forest +12 all (~20.8)",
+"rgb": [
+181,
+186,
+64
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Rockless Mistlands jitter <=11 each",
+"rgb": [
+210,
+166,
+241
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "alt Rockless Mistlands jitter <=11 each",
+"rgb": [
+206,
+162,
+224
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "alt Rockless Mistlands jitter <=11 each",
+"rgb": [
+226,
+163,
+222
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "alt Rockless Mistlands +-11 all",
+"rgb": [
+228,
+170,
+243
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "alt Rockless Mistlands +-11 all",
+"rgb": [
+206,
+148,
+221
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "alt Rockless Mistlands +12 all (~20.8)",
+"rgb": [
+229,
+171,
+244
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "alt Trees Mistlands jitter <=11 each",
+"rgb": [
+63,
+37,
+124
+],
+"base": "mistlands",
+"alt": "treesMistlands"
+},
+{
+"tag": "alt Trees Mistlands jitter <=11 each",
+"rgb": [
+65,
+29,
+119
+],
+"base": "mistlands",
+"alt": "treesMistlands"
+},
+{
+"tag": "alt Trees Mistlands jitter <=11 each",
+"rgb": [
+78,
+35,
+115
+],
+"base": "mistlands",
+"alt": "treesMistlands"
+},
+{
+"tag": "alt Trees Mistlands +-11 all",
+"rgb": [
+82,
+48,
+130
+],
+"base": "mistlands",
+"alt": "treesMistlands"
+},
+{
+"tag": "alt Trees Mistlands +-11 all",
+"rgb": [
+60,
+26,
+108
+],
+"base": "mistlands",
+"alt": "treesMistlands"
+},
+{
+"tag": "alt Trees Mistlands +12 all (~20.8)",
+"rgb": [
+83,
+49,
+131
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Swords Mistlands jitter <=11 each",
+"rgb": [
+130,
+132,
+219
+],
+"base": "mistlands",
+"alt": "swordsMistlands"
+},
+{
+"tag": "alt Swords Mistlands jitter <=11 each",
+"rgb": [
+130,
+136,
+222
+],
+"base": "mistlands",
+"alt": "swordsMistlands"
+},
+{
+"tag": "alt Swords Mistlands jitter <=11 each",
+"rgb": [
+140,
+116,
+223
+],
+"base": "mistlands",
+"alt": "swordsMistlands"
+},
+{
+"tag": "alt Swords Mistlands +-11 all",
+"rgb": [
+149,
+138,
+230
+],
+"base": "mistlands",
+"alt": "swordsMistlands"
+},
+{
+"tag": "alt Swords Mistlands +-11 all",
+"rgb": [
+127,
+116,
+208
+],
+"base": "mistlands",
+"alt": "swordsMistlands"
+},
+{
+"tag": "alt Swords Mistlands +12 all (~20.8)",
+"rgb": [
+150,
+139,
+231
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt Hare Mistlands jitter <=11 each",
+"rgb": [
+220,
+120,
+182
+],
+"base": "mistlands",
+"alt": "hareMistlands"
+},
+{
+"tag": "alt Hare Mistlands jitter <=11 each",
+"rgb": [
+223,
+104,
+184
+],
+"base": "mistlands",
+"alt": "hareMistlands"
+},
+{
+"tag": "alt Hare Mistlands jitter <=11 each",
+"rgb": [
+205,
+118,
+180
+],
+"base": "mistlands",
+"alt": "hareMistlands"
+},
+{
+"tag": "alt Hare Mistlands +-11 all",
+"rgb": [
+224,
+121,
+198
+],
+"base": "mistlands",
+"alt": "hareMistlands"
+},
+{
+"tag": "alt Hare Mistlands +-11 all",
+"rgb": [
+202,
+99,
+176
+],
+"base": "mistlands",
+"alt": "hareMistlands"
+},
+{
+"tag": "alt Hare Mistlands +12 all (~20.8)",
+"rgb": [
+225,
+122,
+199
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "alt BroodSwarm Mistlands jitter <=11 each",
+"rgb": [
+140,
+46,
+152
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "alt BroodSwarm Mistlands jitter <=11 each",
+"rgb": [
+150,
+37,
+136
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "alt BroodSwarm Mistlands jitter <=11 each",
+"rgb": [
+136,
+36,
+134
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "alt BroodSwarm Mistlands +-11 all",
+"rgb": [
+153,
+58,
+153
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "alt BroodSwarm Mistlands +-11 all",
+"rgb": [
+131,
+36,
+131
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "alt BroodSwarm Mistlands +12 all (~20.8)",
+"rgb": [
+154,
+59,
+154
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "base meadows jitter",
+"rgb": [
+25,
+254,
+14
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "base meadows jitter",
+"rgb": [
+20,
+255,
+0
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "base meadows jitter",
+"rgb": [
+0,
+247,
+0
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "base blackForest jitter",
+"rgb": [
+9,
+146,
+21
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "base blackForest jitter",
+"rgb": [
+3,
+108,
+20
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "base blackForest jitter",
+"rgb": [
+0,
+116,
+0
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "base swamp jitter",
+"rgb": [
+108,
+103,
+8
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "base swamp jitter",
+"rgb": [
+125,
+152,
+25
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "base swamp jitter",
+"rgb": [
+115,
+102,
+22
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "base mountain jitter",
+"rgb": [
+231,
+249,
+255
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "base mountain jitter",
+"rgb": [
+231,
+255,
+255
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "base mountain jitter",
+"rgb": [
+255,
+255,
+230
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "base plains jitter",
+"rgb": [
+239,
+255,
+9
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "base plains jitter",
+"rgb": [
+255,
+252,
+0
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "base plains jitter",
+"rgb": [
+255,
+231,
+0
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "base mistlands jitter",
+"rgb": [
+120,
+104,
+130
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "base mistlands jitter",
+"rgb": [
+119,
+126,
+105
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "base mistlands jitter",
+"rgb": [
+146,
+149,
+126
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "base ashlands jitter",
+"rgb": [
+249,
+0,
+1
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "base ashlands jitter",
+"rgb": [
+249,
+0,
+5
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "base ashlands jitter",
+"rgb": [
+255,
+0,
+21
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "base deepNorth jitter",
+"rgb": [
+0,
+239,
+255
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "base deepNorth jitter",
+"rgb": [
+25,
+246,
+251
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "base deepNorth jitter",
+"rgb": [
+0,
+243,
+255
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "base ocean jitter",
+"rgb": [
+24,
+15,
+255
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "base ocean jitter",
+"rgb": [
+0,
+0,
+255
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "base ocean jitter",
+"rgb": [
+15,
+0,
+255
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+224,
+107,
+36
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+255,
+194,
+115
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+242,
+215,
+146
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+74,
+223,
+95
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+119,
+228,
+167
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+186,
+152,
+120
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+20,
+9,
+211
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+66,
+201
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+239,
+95,
+137
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+183,
+1,
+255
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+106,
+109,
+74
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+125,
+130,
+6
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+34,
+52,
+191
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+12,
+94,
+161
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+168,
+164,
+112
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+200,
+13,
+5
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+1,
+57,
+123
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+10,
+37,
+68
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+135,
+206,
+165
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+191,
+124,
+224
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+156,
+80,
+99
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+4,
+103,
+229
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+255,
+192,
+160
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+158,
+101,
+68
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "random",
+"rgb": [
+109,
+251,
+71
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+18,
+83,
+2
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+5,
+52,
+124
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+41,
+216,
+172
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+10,
+186,
+17
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+37,
+180,
+83
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+167,
+227,
+78
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+227,
+40,
+46
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+17,
+7,
+113
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+112,
+15,
+106
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+237,
+139,
+237
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+164,
+164,
+20
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+163,
+48,
+55
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "random",
+"rgb": [
+126,
+205,
+241
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+136,
+233,
+196
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+70,
+245,
+191
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+4,
+55,
+154
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+59,
+9,
+85
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+115,
+60,
+78
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+101,
+234,
+187
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+149,
+233,
+150
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+101,
+248,
+231
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+39,
+205,
+100
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+6,
+41,
+61
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+229,
+168,
+235
+],
+"base": "mistlands",
+"alt": "rocklessMistlands"
+},
+{
+"tag": "random",
+"rgb": [
+3,
+40,
+29
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+42,
+66,
+130
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+107,
+216,
+29
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+236,
+194,
+241
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+114,
+235,
+54
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+95,
+130,
+195
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+204,
+183,
+83
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+185,
+92,
+163
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+106,
+23,
+20
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "random",
+"rgb": [
+44,
+111,
+26
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+78,
+140,
+31
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+184,
+191,
+7
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+215,
+183,
+233
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+201,
+1,
+47
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+88,
+112,
+56
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+158,
+242,
+18
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+228,
+225,
+250
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+167,
+190,
+153
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+84,
+32,
+187
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+58,
+5,
+155
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+29,
+106,
+216
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+213,
+221,
+136
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+194,
+91,
+78
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+76,
+63,
+198
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+209,
+121,
+40
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+173,
+155,
+40
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+90,
+169,
+8
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+149,
+131,
+0
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+245,
+252,
+33
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+0,
+149,
+237
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+31,
+33,
+120
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+221,
+85,
+203
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+69,
+173,
+20
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+202,
+21,
+4
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+36,
+242,
+254
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+235,
+163,
+245
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+230,
+255,
+112
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+140,
+144,
+48
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+177,
+45,
+90
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+51,
+64,
+49
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+225,
+206,
+239
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+38,
+163,
+126
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+230,
+100,
+12
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+101,
+148,
+44
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+168,
+220,
+177
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+75,
+85,
+128
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+95,
+184,
+72
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+225,
+46,
+213
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+232,
+62,
+92
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+243,
+41,
+7
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+76,
+186,
+63
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+42,
+157,
+79
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+237,
+5,
+101
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+60,
+82,
+94
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+21,
+127,
+73
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+126,
+245,
+6
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+123,
+42,
+105
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+108,
+112,
+22
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+170,
+202,
+90
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+247,
+167,
+254
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+88,
+150,
+180
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+26,
+249,
+241
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+97,
+117,
+85
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+200,
+158,
+144
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+205,
+65,
+253
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+115,
+200,
+156
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+103,
+194,
+209
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+70,
+123,
+211
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+30,
+28,
+226
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+173,
+86,
+210
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+214,
+72,
+231
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+110,
+98,
+47
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "random",
+"rgb": [
+15,
+14,
+20
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+58,
+62,
+213
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+209,
+230,
+38
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+109,
+194,
+33
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+139,
+210,
+24
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+205,
+252,
+85
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+137,
+241,
+213
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+250,
+129,
+150
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+134,
+161,
+232
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+193,
+54,
+148
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+109,
+129,
+6
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+204,
+73,
+63
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+174,
+74,
+145
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+30,
+13,
+62
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+85,
+145,
+228
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+65,
+214,
+80
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+7,
+104,
+204
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+145,
+207,
+28
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+222,
+135,
+176
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+209,
+130,
+27
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+184,
+1,
+71
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+214,
+213,
+85
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+27,
+187,
+51
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+162,
+182,
+154
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+27,
+197,
+86
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+23,
+165,
+206
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+152,
+8,
+249
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+255,
+23,
+1
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+138,
+43,
+103
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+211,
+246,
+222
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+131,
+192,
+87
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+73,
+103,
+193
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "random",
+"rgb": [
+36,
+136,
+80
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+187,
+32,
+183
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+205,
+200,
+206
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+132,
+67,
+111
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+19,
+97,
+99
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+54,
+55,
+64
+],
+"base": "swamp",
+"alt": "batSwamp"
+},
+{
+"tag": "random",
+"rgb": [
+169,
+7,
+13
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+97,
+92,
+197
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+144,
+255,
+27
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+221,
+12,
+184
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+231,
+248,
+35
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+159,
+81,
+215
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+68,
+133,
+103
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+43,
+46,
+137
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+35,
+1,
+131
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+255,
+109,
+13
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+140,
+60,
+28
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+232,
+8,
+69
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+26,
+52,
+70
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+157,
+102,
+36
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+205,
+112,
+10
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+79,
+166,
+209
+],
+"base": "mountain",
+"alt": "drakeMountain"
+},
+{
+"tag": "random",
+"rgb": [
+91,
+135,
+110
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+117,
+87,
+200
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+189,
+23,
+207
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+86,
+0,
+169
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+19,
+165
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+5,
+188,
+133
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+78,
+80,
+125
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+50,
+164,
+17
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+170,
+159,
+85
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+31,
+149,
+44
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+243,
+128,
+9
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+198,
+119
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+49,
+176,
+44
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+208,
+51,
+122
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+224,
+32,
+243
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+30,
+155,
+196
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+161,
+69,
+23
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+248,
+92,
+93
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+242,
+83,
+142
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+165,
+50,
+19
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+230,
+155,
+148
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+129,
+35,
+249
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+210,
+88,
+216
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+53,
+86,
+238
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+244,
+142,
+151
+],
+"base": "meadows",
+"alt": "mushroom"
+},
+{
+"tag": "random",
+"rgb": [
+123,
+102,
+129
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+197,
+82,
+78
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+24,
+228,
+188
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+81,
+31,
+58
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+95,
+118,
+34
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+191,
+19,
+26
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+70,
+239,
+146
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+149,
+192,
+183
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "random",
+"rgb": [
+88,
+168,
+235
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+205,
+173,
+244
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+218,
+248,
+131
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+87,
+39,
+1
+],
+"base": "plains",
+"alt": "deathPlains"
+},
+{
+"tag": "random",
+"rgb": [
+26,
+215,
+75
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+223,
+237,
+183
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+207,
+99,
+224
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+83,
+58,
+176
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+11,
+93,
+142
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+158,
+170,
+46
+],
+"base": "blackForest",
+"alt": "kalhyggeBlackForest"
+},
+{
+"tag": "random",
+"rgb": [
+45,
+253,
+55
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+178,
+106,
+97
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+66,
+158,
+175
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+172,
+117,
+231
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+86,
+38,
+86
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+53,
+97,
+226
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+253,
+37,
+141
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+56,
+99
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+84,
+56,
+253
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+239,
+11,
+147
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+95,
+245,
+183
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+130,
+154
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+70,
+77
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+120,
+117,
+105
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+27,
+108,
+219
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+187,
+119,
+245
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+189,
+68,
+74
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+179,
+247,
+7
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+62,
+185,
+68
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+244,
+71,
+175
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+254,
+37,
+255
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+3,
+36,
+221
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+112,
+136,
+250
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+39,
+170,
+70
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+100,
+139,
+98
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+104,
+60,
+18
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+8,
+211,
+166
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+230,
+141,
+48
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+58,
+132,
+139
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+12,
+0,
+62
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+154,
+219,
+104
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+190,
+106,
+124
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+251,
+224,
+79
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+160,
+163,
+143
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+102,
+57,
+141
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+95,
+19,
+227
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+150,
+141,
+233
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+2,
+94,
+44
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+44,
+15,
+94
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+147,
+72,
+248
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+6,
+14,
+172
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+4,
+193,
+141
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+39,
+15,
+249
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+114,
+5,
+21
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+233,
+51,
+152
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+76,
+66,
+63
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+196,
+236,
+178
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+102,
+249,
+138
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+240,
+194,
+74
+],
+"base": "meadows",
+"alt": "dandelionMeadows"
+},
+{
+"tag": "random",
+"rgb": [
+126,
+111,
+250
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+234,
+53,
+116
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+56,
+19,
+243
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+28,
+153,
+173
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+172,
+146,
+199
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+242,
+108,
+217
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+50,
+22,
+157
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+182,
+207,
+207
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+247,
+138,
+242
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+145,
+184,
+106
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+58,
+240,
+30
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+77,
+82,
+40
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+5,
+122,
+96
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+253,
+30,
+30
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+25,
+31,
+193
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+46,
+229,
+105
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+181,
+165,
+70
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+153,
+208,
+165
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+242,
+134,
+30
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+22,
+100,
+203
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+69,
+22,
+20
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+149,
+126,
+149
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+55,
+203,
+33
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+49,
+44,
+99
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+61,
+104,
+129
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+216,
+59,
+218
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+214,
+79,
+81
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+177,
+230,
+86
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+30,
+254,
+108
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+84,
+18,
+253
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+231,
+226,
+100
+],
+"base": "plains",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+39,
+218,
+113
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "random",
+"rgb": [
+237,
+79,
+123
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+167,
+111,
+71
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+108,
+77,
+47
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+4,
+72,
+86
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+214,
+235,
+169
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+157,
+90,
+135
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+149,
+71,
+105
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+145,
+136,
+169
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+113,
+97,
+45
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+147,
+147,
+130
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+0,
+54,
+124
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+157,
+157,
+0
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+134,
+255,
+255
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+112,
+86,
+149
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+252,
+180,
+166
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+0,
+89,
+57
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+138,
+211,
+94
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+96,
+46,
+25
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+97,
+64,
+132
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+135,
+76,
+47
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+62,
+48,
+85
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+79,
+180,
+171
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+79,
+69,
+107
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+157,
+126,
+136
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+77,
+108,
+184
+],
+"base": "blackForest",
+"alt": "blueberryBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+255,
+37,
+37
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+201,
+141,
+208
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+178,
+142,
+134
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+89,
+81,
+99
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+86,
+107,
+15
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+134,
+135,
+114
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+123,
+150,
+151
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+52,
+225,
+29
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+131,
+66,
+95
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+134,
+129,
+0
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+0,
+71,
+84
+],
+"base": "blackForest",
+"alt": "pinetreeBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+222,
+127,
+128
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+123,
+218,
+156
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+139,
+32,
+81
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+63,
+40,
+91
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+185,
+144,
+165
+],
+"base": "mountain",
+"alt": "fortressMountain"
+},
+{
+"tag": "blend",
+"rgb": [
+195,
+172,
+218
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+130,
+150,
+124
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+203,
+163,
+210
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+208,
+176,
+120
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "blend",
+"rgb": [
+157,
+195,
+179
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "blend",
+"rgb": [
+147,
+198,
+187
+],
+"base": "mountain",
+"alt": "wolfMountain"
+},
+{
+"tag": "blend",
+"rgb": [
+178,
+82,
+101
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+195,
+163,
+28
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+184,
+104,
+78
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+93,
+85,
+107
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+157,
+108,
+75
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+232,
+130,
+54
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+230,
+128,
+23
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+163,
+76,
+113
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+162,
+125,
+174
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+155,
+137,
+138
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+106,
+93,
+44
+],
+"base": "blackForest",
+"alt": "rootBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+115,
+56,
+99
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+21,
+213,
+219
+],
+"base": "deepNorth",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+90,
+152,
+28
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+255,
+118,
+34
+],
+"base": "plains",
+"alt": "goblinPlains"
+},
+{
+"tag": "blend",
+"rgb": [
+162,
+179,
+188
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+157,
+176,
+96
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+52,
+68,
+27
+],
+"base": "meadows",
+"alt": "darkMeadows"
+},
+{
+"tag": "blend",
+"rgb": [
+109,
+82,
+94
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+182,
+255,
+182
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+162,
+235,
+119
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+198,
+95,
+95
+],
+"base": "plains",
+"alt": "loxPlains"
+},
+{
+"tag": "blend",
+"rgb": [
+142,
+128,
+39
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+52,
+121,
+25
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+124,
+121,
+169
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+200,
+132,
+29
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+33,
+238,
+28
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+231,
+157,
+127
+],
+"base": "meadows",
+"alt": "menhir"
+},
+{
+"tag": "blend",
+"rgb": [
+165,
+121,
+129
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+155,
+155,
+155
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+203,
+58,
+78
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+174,
+249,
+215
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "blend",
+"rgb": [
+115,
+174,
+44
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+0,
+140,
+52
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+122,
+88,
+96
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+0,
+0,
+255
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+118,
+160,
+93
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+254,
+13,
+0
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+238,
+115,
+96
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+0,
+31,
+224
+],
+"base": "ocean",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+127,
+155,
+104
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+169,
+212,
+169
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+79,
+137,
+76
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+151,
+99,
+74
+],
+"base": "blackForest",
+"alt": "ruinBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+120,
+62,
+155
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+166,
+52,
+47
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "blend",
+"rgb": [
+150,
+54,
+147
+],
+"base": "mistlands",
+"alt": "broodSwarmMistlands"
+},
+{
+"tag": "blend",
+"rgb": [
+101,
+128,
+77
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+158,
+140,
+127
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+202,
+119,
+162
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+163,
+129,
+115
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+177,
+51,
+45
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "blend",
+"rgb": [
+179,
+249,
+204
+],
+"base": "meadows",
+"alt": "peacefulMeadows"
+},
+{
+"tag": "blend",
+"rgb": [
+136,
+121,
+23
+],
+"base": "swamp",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+77,
+81,
+144
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+3,
+128,
+3
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+222,
+243,
+176
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+95,
+74,
+95
+],
+"base": "blackForest",
+"alt": "rockBlackForest"
+},
+{
+"tag": "blend",
+"rgb": [
+133,
+52,
+81
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+199,
+252,
+168
+],
+"base": "meadows",
+"alt": "birchMeadows"
+},
+{
+"tag": "blend",
+"rgb": [
+226,
+157,
+213
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+205,
+184,
+228
+],
+"base": "mountain",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+170,
+117,
+117
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+7,
+251,
+2
+],
+"base": "meadows",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+217,
+138,
+70
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+182,
+135,
+149
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+180,
+58,
+46
+],
+"base": "swamp",
+"alt": "hutSwamp"
+},
+{
+"tag": "blend",
+"rgb": [
+154,
+184,
+130
+],
+"base": "swamp",
+"alt": "abominationSwamp"
+},
+{
+"tag": "blend",
+"rgb": [
+238,
+115,
+98
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+48,
+143,
+40
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+255,
+0,
+0
+],
+"base": "ashlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+160,
+114,
+118
+],
+"base": "mistlands",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+39,
+95,
+77
+],
+"base": "blackForest",
+"alt": null
+},
+{
+"tag": "blend",
+"rgb": [
+181,
+152,
+168
+],
+"base": "mountain",
+"alt": "fortressMountain"
+}
+]
+}

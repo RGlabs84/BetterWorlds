@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BetterWorlds.Bakes</RootNamespace>
+    <AssemblyName>BetterWorlds.Bakes</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.11.0</Version>
+    <Company>Wubarrk</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The offline test harness (tools/test-harness/bakes) sees the internal types of the layer, the commands and the storage. Inert at runtime. -->
+    <InternalsVisibleTo Include="Harness" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterWorlds.Director\BetterWorlds.Director.csproj" />
+  </ItemGroup>
+</Project>

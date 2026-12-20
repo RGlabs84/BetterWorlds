@@ -1,0 +1,15 @@
+# Legend of a location map (locationmap.png). One "Name: colour" per line; the name is a location's prefab name (or a mod's own location),
+# the colour is r,g,b (0-255) or hex RRGGBB. Black (0,0,0) and transparent pixels are the background. Lines starting with # are notes.
+# Put locationmap.png and this file (as locationmap.txt) next to heightmap.png in the BetterWorlds config folder, or into a world's folder.
+# Each pin is a block of ONE colour (3 x 3 pixels is plenty; its middle pixel is the pin), at pixel / (size - 1) across the map's square.
+# Check it with:  python3 tools/location-studio/locations_cli.py pins locationmap.png
+StartTemple: 255,0,0
+Eikthyrnir: 255,153,0
+GDKing: 0,255,0
+Bonemass: 0,255,255
+Dragonqueen: 74,134,232
+GoblinKing: 255,255,0
+Vendor_BlackForest: 0,0,255
+# One vanilla crypt on purpose, e.g. in a graveyard town, while "skipDefaultLocations" switches the game's own placement off for everything else
+# (or keep the game's crypts and caves with "keepDefaultLocations": ["@dungeons"]).
+Crypt3: 255,242,204

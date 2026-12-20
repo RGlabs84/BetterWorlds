@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterVegetation Studio | Forest Canopy & Flora Heatmap</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg: #09120e;
+      --panel: #111e17;
+      --border: #1a3024;
+      --accent-green: #2ecc71;
+      --accent-tree: #27ae60;
+      --accent-gold: #f1c40f;
+      --text: #e1ede5;
+      --muted: #7ca38c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 360px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    h1 { font-size: 1.15rem; color: var(--accent-green); }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .hint-text { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-green);
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .slider-val { font-family: monospace; color: var(--accent-green); font-weight: bold; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-green); margin-top: 4px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 4px; }
+    button {
+      flex: 1;
+      padding: 8px 12px;
+      background: #172920;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    button:hover { background: #203a2c; border-color: var(--accent-green); }
+    button.primary { background: #1e824c; color: #fff; border-color: var(--accent-green); }
+    button.primary:hover { background: #27ae60; }
+    #viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #0d1a13 0%, #050a07 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: #08110b;
+      box-shadow: 0 0 50px rgba(46, 204, 113, 0.08);
+      cursor: crosshair;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(17, 30, 23, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .hud-overlay span { color: var(--accent-green); }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>BetterVegetation Studio</h1>
+      <div class="subtitle">Canopy Density & Alpine Treeline Planner</div>
+    </div>
+
+    <!-- Global Flora -->
+    <div class="section">
+      <div class="section-title">1. Flora Presets & Global Density</div>
+
+      <!-- Quick 1-Click Presets -->
+      <div style="background:rgba(46,204,113,0.06); border:1px solid rgba(46,204,113,0.25); border-radius:6px; padding:8px;">
+        <div style="font-size:0.75rem; color:#85e3a7; margin-bottom:6px; font-weight:700;">⚡ 1-Click Flora Presets</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+          <button type="button" onclick="applyFloraPreset('denseTaiga')" title="More trees overall, Black Forest very dense, higher treeline (density multipliers only)">🌲 Dense Taiga</button>
+          <button type="button" onclick="applyFloraPreset('blossomMeadows')" title="Denser Meadows and Plains vegetation, lower treeline (density multipliers only)">🌸 Blossom Meadows</button>
+          <button type="button" onclick="applyFloraPreset('ancientFungal')" title="Swamp twice as dense, larger tree-scale variance (density multipliers only)">🍄 Ancient Fungal</button>
+          <button type="button" onclick="applyFloraPreset('sparsePristine')" title="Fewer trees everywhere for easy building (density multipliers only)">🌾 Sparsely Cleared</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="control-row">
+          <span>Global Density</span>
+          <span class="slider-val" id="val-global-density">1.00x</span>
+        </div>
+        <input type="range" id="slider-global-density" min="0.2" max="3.0" step="0.05" value="1.0">
+        <div class="hint-text">Overall vegetation multiplier across the world (1.0x = Vanilla default).</div>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Tree Age / Scale Variance</span>
+          <span class="slider-val" id="val-scale-var">1.00x</span>
+        </div>
+        <input type="range" id="slider-scale-var" min="0.5" max="2.5" step="0.05" value="1.0">
+        <div class="hint-text">Random height & width variance. Higher creates majestic giant ancient trees.</div>
+      </div>
+      <div class="control-row" style="flex-direction:column; align-items:flex-start; gap:2px;">
+        <label style="cursor:pointer;"><input type="checkbox" id="chk-dedup" checked> Twin Tree Deduplication <em style="color:var(--muted);">(not implemented in game)</em></label>
+        <div class="hint-text">Kept in the file for compatibility only; the game has no hook for it, so this switch changes nothing.</div>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Alpine Treeline Elevation (m above sea level)</span>
+          <span class="slider-val" id="val-treeline">180 m</span>
+        </div>
+        <input type="range" id="slider-treeline" min="80" max="350" step="5" value="180">
+        <div class="hint-text">Metres above sea level (the same datum as vanilla vegetation altitudes; it is NOT converted to world Y). Only used when the treeline switch below is on.</div>
+        <label style="cursor:pointer; font-size:0.8rem;"><input type="checkbox" id="chk-treeline-fade"> Enable treeline (trees stop above this elevation)</label>
+        <div class="hint-text">Off by default so an export leaves vanilla tree altitudes untouched.</div>
+      </div>
+    </div>
+
+    <!-- Biome Modifiers -->
+    <div class="section">
+      <div class="section-title">2. Biome Density Modifiers</div>
+      <div class="hint-text" style="margin-top:-4px; margin-bottom:4px;">Fine-tune vegetation thickness individually per biome:</div>
+      <div>
+        <div class="control-row">
+          <span>Meadows</span>
+          <span class="slider-val" id="val-meadows">1.00x</span>
+        </div>
+        <input type="range" id="slider-meadows" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Black Forest</span>
+          <span class="slider-val" id="val-blackforest">1.00x</span>
+        </div>
+        <input type="range" id="slider-blackforest" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Swamp</span>
+          <span class="slider-val" id="val-swamp">1.00x</span>
+        </div>
+        <input type="range" id="slider-swamp" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Plains</span>
+          <span class="slider-val" id="val-plains">1.00x</span>
+        </div>
+        <input type="range" id="slider-plains" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Mountain</span>
+          <span class="slider-val" id="val-mountain">1.00x</span>
+        </div>
+        <input type="range" id="slider-mountain" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Mistlands</span>
+          <span class="slider-val" id="val-mistlands">1.00x</span>
+        </div>
+        <input type="range" id="slider-mistlands" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Ashlands</span>
+          <span class="slider-val" id="val-ashlands">1.00x</span>
+        </div>
+        <input type="range" id="slider-ashlands" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Deep North</span>
+          <span class="slider-val" id="val-deepnorth">1.00x</span>
+        </div>
+        <input type="range" id="slider-deepnorth" min="0.1" max="2.5" step="0.05" value="1.0">
+      </div>
+    </div>
+
+    <!-- Visual Canopy Legend -->
+    <div class="section">
+      <div class="section-title">3. Canopy Radar Legend (illustrative colours)</div>
+      <div style="display:flex; flex-direction:column; gap:6px; font-size:0.75rem;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#27ae60; border:1px solid #2ecc71;"></span>
+          <span><strong>Thick Canopy:</strong> Dense Old-Growth Conifer / Pine</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#f1c40f; border:1px solid #ffd700;"></span>
+          <span><strong>Meadow Canopy:</strong> Sunlit Birch & Oak Glades</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#1b3d2b; border:1px solid #2e593f;"></span>
+          <span><strong>Swamp Canopy:</strong> Mossy Guck Roots & Ancient Bark</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#4a5568; border:1px solid #718096;"></span>
+          <span><strong>Alpine Barren:</strong> Above Treeline (Tundra Rock)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Flora Zones & Groves -->
+    <div class="section">
+      <div class="section-title">4. Custom Flora Zones & Ancient Groves</div>
+      <div class="btn-row">
+        <button id="btnNewFloraZone" class="primary" onclick="addNewFloraZone()">➕ New Flora Zone</button>
+        <button id="btnToggleFloraMode" onclick="toggleFloraInteractionMode()">Mode: Place</button>
+      </div>
+
+      <div style="font-size:0.75rem; color:var(--muted);">
+        Click map to place or drag groves. Right-click to delete.
+      </div>
+
+      <div id="floraListContainer" style="max-height: 140px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: rgba(0, 0, 0, 0.4); padding: 6px; display: flex; flex-direction: column; gap: 4px;">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- 5. Better Continents' vegetation map (vegetationmap.png + vegetationmap.txt; bc_maps.js) -->
+    <div class="section">
+      <div class="section-title">5. Vegetation Map (Better Continents)</div>
+      <div style="font-size:0.75rem; color:var(--muted);">Paint areas in colours; the legend (vegetationmap.txt) says what grows there: +Pine, -Beech*, none. Export ALL and Send to Game (Terrain maps) carry it; Load from Game reads it back. The forest map (forestmap.png) is in the Painter.</div>
+      <div id="bcVegMapHost"></div>
+    </div>
+
+    <!-- Export & Import -->
+    <div class="section">
+      <div class="section-title">Import / Export</div>
+      <div class="btn-row">
+        <button class="primary" id="btn-export">Export vegetation.json</button>
+        <button id="btn-import">Import JSON</button>
+      </div>
+      <input type="file" id="file-input" style="display:none;" accept=".json">
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div class="hud-overlay">
+      Cursor: <span id="hud-coord">X: 0 m, Z: 0 m</span><br>
+      Canopy preview: <span id="hud-canopy">decorative only - not game data</span>
+    </div>
+    <canvas id="floraCanvas" width="700" height="700"></canvas>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop } = BetterWorldsEngine;
+    const canvas = document.getElementById('floraCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+    // Large worlds (up to a 100 km radius): a grove may be bigger than 3.5 km; the game accepts up to 20000 m x max(1, (radius + edge) / 10500).
+    const zoneRadiusMax = () => Math.min(20000 * Math.max(1, (WORLD_RADIUS + (WorldState.get().edgeSize != null ? WorldState.get().edgeSize : 500)) / 10500), Math.max(3500, Math.round(WORLD_RADIUS * 0.35 / 50) * 50));
+
+    let customFloraZones = [];
+    // The shared overlay selects this page's zones through window.floraZones; a live accessor keeps it current from page load on.
+    Object.defineProperty(window, 'floraZones', { get: () => customFloraZones, set: v => { customFloraZones = v; }, configurable: true });
+    let selectedFloraIdx = -1;
+    let isDraggingFloraCenter = false;
+    let isResizingFlora = false;
+    let floraInteractionMode = 'place'; // 'place' or 'select'
+    let isSyncingFromStore = false;
+
+    // The Overview hub keeps its own zone list (flora.zones, different field names). The studio keeps customZones
+    // (the exported shape) and mirrors it into flora.zones; if the hub changed flora.zones since the last mirror, the
+    // hub's version is adopted.
+    const hubZoneSig = zs => JSON.stringify((zs || []).map(z => [z.name, z.x, z.z, z.radius, z.type, z.densityMult]));
+    const toHubZones = zs => zs.map((z, i) => ({ id: `fl_${i + 1}`, name: z.name, x: z.x, z: z.z, radius: z.radius,
+                                                  type: z.category, densityMult: z.density, scaleMult: 1 }));
+    function studioZoneFromAny(z) {
+      return {
+        name: z.name || "Flora Zone",
+        x: z.x || 0,
+        z: z.z || 0,
+        radius: z.radius || 500,
+        color: z.color || "#2ecc71",
+        category: z.category || z.type || "oak",
+        density: z.density || z.densityMult || 1.5
+      };
+    }
+
+    function loadFloraFromStore() {
+      const p = ProjectStore.get();
+      const f = p.flora || {};
+      const hubEdited = Array.isArray(f.zones) && hubZoneSig(f.zones) !== f._zonesSig;
+      const rawZones = hubEdited ? f.zones : (f.customZones || f.zones);
+      // Own write echoing back: keep the SAME array and zone objects (the shared overlay holds references to them while dragging).
+      if (!hubEdited && rawZones === customFloraZones) return;
+      // An empty list is a valid state (blank world, everything deleted); demo zones only come from a brand-new store.
+      customFloraZones = Array.isArray(rawZones) ? rawZones.map(studioZoneFromAny) : [];
+      if (p.flora) {      // point the store at this page's array so the next echo is recognised as ours
+        p.flora.customZones = customFloraZones;
+        p.flora.zones = toHubZones(customFloraZones);
+        p.flora._zonesSig = hubZoneSig(p.flora.zones);
+      }
+    }
+
+    function syncProjectStore() {
+      if (isSyncingFromStore) return;
+      window.floraZones = customFloraZones;
+      const p = ProjectStore.get();
+      if (!p.flora) p.flora = {};
+      p.flora.customZones = customFloraZones;
+      p.flora.zones = toHubZones(customFloraZones);
+      p.flora._zonesSig = hubZoneSig(p.flora.zones);
+      p.flora.config = Object.assign({}, config);
+      ProjectStore.save();
+    }
+
+    // slider id -> [config key, value-label id, formatter]
+    const veg_x = v => `${v.toFixed(2)}x`;
+    const SLIDER_MAP = [
+      ['slider-global-density', 'GlobalDensityMultiplier', 'val-global-density', veg_x],
+      ['slider-scale-var', 'TreeScaleVariance', 'val-scale-var', veg_x],
+      ['slider-treeline', 'TreelineAltitude', 'val-treeline', v => `${Math.round(v)} m`],
+      ['slider-meadows', 'MeadowsMultiplier', 'val-meadows', veg_x],
+      ['slider-blackforest', 'BlackForestMultiplier', 'val-blackforest', veg_x],
+      ['slider-swamp', 'SwampMultiplier', 'val-swamp', veg_x],
+      ['slider-plains', 'PlainsMultiplier', 'val-plains', veg_x],
+      ['slider-mountain', 'MountainMultiplier', 'val-mountain', veg_x],
+      ['slider-mistlands', 'MistlandsMultiplier', 'val-mistlands', veg_x],
+      ['slider-ashlands', 'AshlandsMultiplier', 'val-ashlands', veg_x],
+      ['slider-deepnorth', 'DeepNorthMultiplier', 'val-deepnorth', veg_x]
+    ];
+    function applyConfigToUi() {
+      SLIDER_MAP.forEach(([sid, key, vid, fmt]) => {
+        document.getElementById(sid).value = config[key];
+        document.getElementById(vid).textContent = fmt(config[key]);
+      });
+      document.getElementById('chk-dedup').checked = !!config.DeduplicationEnabled;
+      document.getElementById('chk-treeline-fade').checked = !!config.EnableTreelineFade;
+    }
+
+    // Presets only change density multipliers (what the game's vegetation patch scales); they do not add species.
+    const FLORA_PRESETS = {
+      denseTaiga:     { GlobalDensityMultiplier: 1.75, TreeScaleVariance: 1.35, TreelineAltitude: 220, MeadowsMultiplier: 1.2, BlackForestMultiplier: 1.9, SwampMultiplier: 1.4, PlainsMultiplier: 0.8, MountainMultiplier: 1.0 },
+      blossomMeadows: { GlobalDensityMultiplier: 1.15, TreeScaleVariance: 1.1, TreelineAltitude: 160, MeadowsMultiplier: 1.7, BlackForestMultiplier: 1.1, SwampMultiplier: 0.9, PlainsMultiplier: 1.2, MountainMultiplier: 1.0 },
+      ancientFungal:  { GlobalDensityMultiplier: 1.4, TreeScaleVariance: 1.6, TreelineAltitude: 190, MeadowsMultiplier: 0.9, BlackForestMultiplier: 1.5, SwampMultiplier: 2.1, PlainsMultiplier: 0.6, MountainMultiplier: 1.0 },
+      sparsePristine: { GlobalDensityMultiplier: 0.65, TreeScaleVariance: 0.85, TreelineAltitude: 140, MeadowsMultiplier: 0.7, BlackForestMultiplier: 0.8, SwampMultiplier: 0.8, PlainsMultiplier: 0.5, MountainMultiplier: 0.7 }
+    };
+
+    function applyFloraPreset(key) {
+      const p = FLORA_PRESETS[key];
+      if (!p) return;
+      const keepFade = config.EnableTreelineFade, keepDedup = config.DeduplicationEnabled;
+      Object.assign(config, VEG_DEFAULTS, p);   // unspecified fields return to neutral
+      config.EnableTreelineFade = keepFade;     // presets never switch the treeline on/off by themselves
+      config.DeduplicationEnabled = keepDedup;
+      applyConfigToUi();
+      syncProjectStore();
+    }
+
+    function renderFloraList() {
+      const c = document.getElementById('floraListContainer');
+      if (!c) return;
+      c.innerHTML = '';
+      if (customFloraZones.length === 0) {
+        c.innerHTML = '<div style="color:var(--muted); font-size:0.75rem; text-align:center; padding:10px;">No flora zones. Click ➕ New Flora Zone.</div>';
+        return;
+      }
+
+      customFloraZones.forEach((z, i) => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'space-between';
+        row.style.padding = '4px 8px';
+        row.style.background = (i === selectedFloraIdx) ? 'rgba(46, 204, 113, 0.25)' : 'rgba(255, 255, 255, 0.03)';
+        row.style.border = (i === selectedFloraIdx) ? '1px solid var(--accent-green)' : '1px solid transparent';
+        row.style.borderRadius = '4px';
+        row.style.fontSize = '0.78rem';
+        row.style.cursor = 'pointer';
+
+        const label = document.createElement('span');
+        label.textContent = `${i + 1}. ${z.name}`;
+        label.style.color = z.color;
+        label.onclick = () => {
+          selectedFloraIdx = i;
+          renderFloraList();
+        };
+
+        const info = document.createElement('span');
+        info.style.fontSize = '0.7rem';
+        info.style.color = 'var(--muted)';
+        info.style.fontFamily = 'monospace';
+        info.textContent = `r:${z.radius}m`;
+
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.style.flex = '0';
+        del.style.padding = '1px 5px';
+        del.style.fontSize = '0.7rem';
+        del.style.color = '#e74c3c';
+        del.style.background = 'transparent';
+        del.style.border = 'none';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          deleteFloraZone(i);
+        };
+
+        row.appendChild(label);
+        row.appendChild(info);
+        row.appendChild(del);
+        c.appendChild(row);
+      });
+    }
+
+    function addNewFloraZone(customWx, customWz) {
+      const idx = customFloraZones.length + 1;
+      let wx = typeof customWx === 'number' ? customWx : Math.round((Math.random() - 0.5) * WORLD_RADIUS * 0.7);
+      let wz = typeof customWz === 'number' ? customWz : Math.round((Math.random() - 0.5) * WORLD_RADIUS * 0.7);
+
+      const templates = [
+        { cat: 'oak', color: '#2ecc71', name: 'Oak Giant Grove' },
+        { cat: 'pine', color: '#27ae60', name: 'Pine Spire Cluster' },
+        { cat: 'birch', color: '#f1c40f', name: 'Golden Birch Clearing' },
+        { cat: 'mist', color: '#a855f7', name: 'Bioluminescent Fungi Veil' }
+      ];
+      const tmpl = templates[idx % templates.length];
+
+      customFloraZones.push({
+        name: `${tmpl.name} #${idx}`,
+        x: wx,
+        z: wz,
+        radius: 600,
+        color: tmpl.color,
+        category: tmpl.cat,
+        density: 1.5
+      });
+      selectedFloraIdx = customFloraZones.length - 1;
+      syncProjectStore();
+      renderFloraList();
+    }
+    window.onBwNewItem = () => addNewFloraZone();
+
+    function deleteFloraZone(idx) {
+      customFloraZones.splice(idx, 1);
+      if (selectedFloraIdx === idx) selectedFloraIdx = -1;
+      else if (selectedFloraIdx > idx) selectedFloraIdx--;
+      syncProjectStore();
+      renderFloraList();
+    }
+
+    function toggleFloraInteractionMode() {
+      floraInteractionMode = floraInteractionMode === 'place' ? 'select' : 'place';
+      const btn = document.getElementById('btnToggleFloraMode');
+      btn.textContent = floraInteractionMode === 'place' ? 'Mode: Place' : 'Mode: Select/Drag';
+      btn.style.borderColor = floraInteractionMode === 'select' ? 'var(--accent-green)' : 'var(--border)';
+    }
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('viewport'), {
+      onRefresh: () => syncProjectStore(),      // overlay edits (move / paste / delete) must reach the ProjectStore
+      onNewItem: () => addNewFloraZone(),
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+      },
+      onModeChange: () => {},
+      onOpacityChange: () => {}
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      render();
+    });
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        loadFloraFromStore();
+        if (selectedFloraIdx >= customFloraZones.length) selectedFloraIdx = Math.max(-1, customFloraZones.length - 1);
+        renderFloraList();
+        render();
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Same defaults as the C# VegetationConfig (all neutral), so an untouched export changes nothing.
+    const VEG_DEFAULTS = {
+      DeduplicationEnabled: true, GlobalDensityMultiplier: 1.0, TreeScaleVariance: 1.0, TreelineAltitude: 180.0, EnableTreelineFade: false,
+      MeadowsMultiplier: 1.0, BlackForestMultiplier: 1.0, SwampMultiplier: 1.0, MountainMultiplier: 1.0, PlainsMultiplier: 1.0,
+      MistlandsMultiplier: 1.0, AshlandsMultiplier: 1.0, DeepNorthMultiplier: 1.0
+    };
+    function pickVeg(src) {
+      const out = {};
+      Object.keys(VEG_DEFAULTS).forEach(k => {
+        const v = src ? src[k] : undefined;
+        out[k] = (typeof v === typeof VEG_DEFAULTS[k] && (typeof v !== 'number' || Number.isFinite(v))) ? v : VEG_DEFAULTS[k];
+      });
+      return out;
+    }
+    let config = pickVeg((ProjectStore.get().flora || {}).config);
+
+    // render() is also called by the shared overlay's refreshHost(); a single pending frame id keeps it from ever adding a loop.
+    let renderRaf = 0;
+    function render() {
+      if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = canvas.width / 2;
+
+      // 1. Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, cx, cy, r - 2, true);
+      // 1b. Better Continents' vegetation map (bc_maps.js): its overlay and the stroke being drawn
+      if (BetterWorldsEngine.BcMaps) BetterWorldsEngine.BcMaps.drawOverlay(ctx, ['veg'], (wx, wz) => ({ sx: cx + wx * r / WORLD_RADIUS, sy: cy - wz * r / WORLD_RADIUS }), WorldState.get());
+
+      // 2. Procedural Forest Canopy Heatmap
+      const numClumps = 180;
+      for (let i = 0; i < numClumps; i++) {
+        const angle = (i * 137.5) * Math.PI / 180;
+        const distRatio = Math.sqrt((i + 1) / numClumps);
+        const dist = distRatio * (WORLD_RADIUS * 0.9);
+
+        const wx = Math.cos(angle) * dist;
+        const wz = Math.sin(angle) * dist;
+
+        const sx = cx + (wx / WORLD_RADIUS) * r;
+        const sy = cy - (wz / WORLD_RADIUS) * r;
+        const rad = (16 + (i % 24)) * config.GlobalDensityMultiplier;
+
+        const clumpGrad = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad);
+        clumpGrad.addColorStop(0, 'rgba(46, 204, 113, 0.45)');
+        clumpGrad.addColorStop(0.7, 'rgba(39, 174, 96, 0.20)');
+        clumpGrad.addColorStop(1, 'rgba(46, 204, 113, 0.0)');
+
+        ctx.fillStyle = clumpGrad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Render Custom Flora Zones & Ancient Groves
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      customFloraZones.forEach((z, idx) => {
+        const zx = cx + z.x * scale;
+        const zy = cy - z.z * scale;
+        const radPx = z.radius * scale;
+        const isSel = (idx === selectedFloraIdx);
+
+        // Organic canopy bloom gradient
+        const groveGrad = ctx.createRadialGradient(zx, zy, 0, zx, zy, radPx);
+        groveGrad.addColorStop(0, z.color + (isSel ? '55' : '33'));
+        groveGrad.addColorStop(0.7, z.color + (isSel ? '33' : '18'));
+        groveGrad.addColorStop(1, z.color + '00');
+
+        ctx.fillStyle = groveGrad;
+        ctx.beginPath();
+        ctx.arc(zx, zy, radPx, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Perimeter
+        ctx.strokeStyle = z.color;
+        ctx.lineWidth = isSel ? 3 : 1.5;
+        ctx.setLineDash(isSel ? [] : [6, 6]);
+        ctx.beginPath();
+        ctx.arc(zx, zy, radPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center tree cluster dot
+        ctx.fillStyle = z.color;
+        ctx.beginPath();
+        ctx.arc(zx, zy, isSel ? 6 : 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = isSel ? 'bold 11px sans-serif' : '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(z.name, zx, zy - 8);
+
+        // Perimeter resize handle on selected zone
+        if (isSel) {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(zx + radPx, zy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+
+      // Treeline circle ring
+      ctx.strokeStyle = '#f1c40f';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, (config.TreelineAltitude / 300) * (r * 0.7), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rim
+      ctx.strokeStyle = '#1e3828';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      renderRaf = requestAnimationFrame(render);
+    }
+
+    // Sliders (every change is persisted to the ProjectStore so it survives page navigation)
+    SLIDER_MAP.forEach(([sid, key, vid, fmt]) => {
+      document.getElementById(sid).addEventListener('input', e => {
+        config[key] = parseFloat(e.target.value);
+        document.getElementById(vid).textContent = fmt(config[key]);
+        syncProjectStore();
+      });
+    });
+    document.getElementById('chk-treeline-fade').addEventListener('change', e => {
+      config.EnableTreelineFade = e.target.checked;
+      syncProjectStore();
+    });
+    document.getElementById('chk-dedup').addEventListener('change', e => {
+      config.DeduplicationEnabled = e.target.checked;
+      syncProjectStore();
+    });
+
+    function getFloraHitAtScreen(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (clientY - rect.top) * (canvas.height / rect.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      const wx = (sx - cx) / scale;
+      const wz = -(sy - cy) / scale;
+
+      for (let i = customFloraZones.length - 1; i >= 0; i--) {
+        const z = customFloraZones[i];
+        const dist = Math.hypot(z.x - wx, z.z - wz);
+
+        if (i === selectedFloraIdx) {
+          const zx = cx + z.x * scale;
+          const zy = cy - z.z * scale;
+          const handleX = zx + z.radius * scale;
+          if (Math.hypot(sx - handleX, sy - zy) <= 12) {
+            return { index: i, type: 'resize' };
+          }
+        }
+
+        if (dist <= z.radius) {
+          return { index: i, type: 'body' };
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const hit = getFloraHitAtScreen(e.clientX, e.clientY);
+
+      if (e.button === 2) {
+        e.preventDefault();
+        if (hit) {
+          deleteFloraZone(hit.index);
+        }
+        return;
+      }
+
+      if (hit) {
+        selectedFloraIdx = hit.index;
+        if (hit.type === 'resize') {
+          isResizingFlora = true;
+        } else {
+          isDraggingFloraCenter = true;
+        }
+        renderFloraList();
+      } else if (floraInteractionMode === 'place') {
+        const rect = canvas.getBoundingClientRect();
+        const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const scale = (canvas.width / 2) / WORLD_RADIUS;
+        const wx = Math.round((sx - cx) / scale);
+        const wz = Math.round(-(sy - cy) / scale);
+        addNewFloraZone(wx, wz);
+      } else {
+        selectedFloraIdx = -1;
+        renderFloraList();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingFloraCenter = false;
+      isResizingFlora = false;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Mouse probe & dragging
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      const wx = (sx - cx) / scale;
+      const wz = -(sy - cy) / scale;
+
+      if (selectedFloraIdx >= 0 && selectedFloraIdx < customFloraZones.length) {
+        const z = customFloraZones[selectedFloraIdx];
+        if (isDraggingFloraCenter) {
+          z.x = Math.round(wx);
+          z.z = Math.round(wz);
+          syncProjectStore();
+          renderFloraList();
+        } else if (isResizingFlora) {
+          const newRad = Math.round(Math.hypot(wx - z.x, wz - z.z));
+          z.radius = Math.max(100, Math.min(zoneRadiusMax(), newRad));
+          syncProjectStore();
+          renderFloraList();
+        }
+      }
+
+      document.getElementById('hud-coord').textContent = `X: ${Math.round(wx)} m, Z: ${Math.round(wz)} m`;
+    });
+
+    // Export: exactly the VegetationConfig fields plus customZones (shape unchanged).
+    document.getElementById('btn-export').addEventListener('click', () => {
+      syncProjectStore();
+      const out = Object.assign(pickVeg(config), { customZones: customFloraZones });
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'vegetation.json';
+      a.click();
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const loaded = JSON.parse(ev.target.result);
+          config = pickVeg(loaded);
+          applyConfigToUi();
+          if (Array.isArray(loaded.customZones)) {
+            customFloraZones = loaded.customZones;
+            selectedFloraIdx = -1;
+          }
+          syncProjectStore();
+          renderFloraList();
+        } catch (err) {
+          alert('Failed to load JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Better Continents' vegetation map (bc_maps.js): its card, and the brush on the map while "Paint on map" is on (groves are left alone meanwhile)
+    if (BetterWorldsEngine.BcMaps) {
+      const vegMapCard = BetterWorldsEngine.BcMaps.mountCard(document.getElementById('bcVegMapHost'), 'veg', { redraw: () => render() });
+      if (vegMapCard) BetterWorldsEngine.BcMaps.attachPainter(canvas, { kind: () => vegMapCard.armed() ? 'veg' : null,
+        toWorld: (sx, sy) => { const c = canvas.width / 2, s = c / WORLD_RADIUS; return { wx: (sx - c) / s, wz: -(sy - canvas.height / 2) / s }; },
+        radius: () => vegMapCard.radius(), strength: () => vegMapCard.strength(), redraw: () => render() });
+    } else document.getElementById('bcVegMapHost').textContent = 'bc_maps.js could not be loaded: the vegetation map is not available.';
+
+    loadFloraFromStore();
+    applyConfigToUi();
+    renderFloraList();
+    render();
+  </script>
+</body>
+</html>

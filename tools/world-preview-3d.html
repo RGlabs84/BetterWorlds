@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWorlds 3D World Studio | Live WebGL Terrain & Unity Bridge</title>
+  <script src="lib/three.min.js"></script>
+  <script src="lib/OrbitControls.js"></script>
+  <script src="palette.js"></script>
+  <script src="world_backdrop.js"></script>
+  <script src="live-bridge/live_bridge.js"></script>
+  <style>
+    :root {
+      --bg: #070b10;
+      --panel: rgba(14, 21, 31, 0.92);
+      --border: #1a2c3f;
+      --accent: #00e5ff;
+      --accent-gold: #f1c40f;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #8ca3ba;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #viewport3d {
+      flex: 1;
+      position: relative;
+      height: 100vh;
+      background: radial-gradient(circle at center, #0f1824 0%, #05080c 100%);
+    }
+    #canvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+    #sidebar {
+      width: 380px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 10;
+      backdrop-filter: blur(14px);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.6);
+    }
+    h1 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subtitle { font-size: 0.74rem; color: var(--muted); margin-bottom: 2px; }
+    .section {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .val-badge {
+      font-family: monospace;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 3px;
+    }
+    .btn-row { display: flex; gap: 6px; }
+    button {
+      flex: 1;
+      padding: 7px 10px;
+      background: #172432;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { background: #223448; border-color: var(--accent); color: #fff; }
+    button.active {
+      background: rgba(0, 229, 255, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary {
+      background: #007799;
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary:hover { background: #0099cc; }
+    button.live-btn {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--accent-green);
+      color: #6ee7b7;
+    }
+    button.live-btn:hover { background: var(--accent-green); color: #042617; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(10, 16, 24, 0.9);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1.5;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+    }
+    .hud-overlay span { color: var(--accent); font-weight: bold; }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .live-badge.connected {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid var(--accent-green);
+      color: #34d399;
+    }
+    .live-badge.offline {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--accent-red);
+      color: #f87171;
+    }
+    .cam-instructions {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 16, 24, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .hint-text {
+      font-size: 0.7rem;
+      color: var(--muted);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div>
+      <h1>
+        <span>🎮 BetterWorlds 3D</span>
+        <span class="live-badge offline" id="bridgeBadge">● Offline</span>
+      </h1>
+      <div class="subtitle">Live WebGL World Visualizer & In-Game Unity Bridge</div>
+    </div>
+
+    <!-- 1. Live Unity Bridge Status -->
+    <div class="section" style="border-color: rgba(0, 229, 255, 0.35);">
+      <div class="section-title">
+        <span>1. Valheim Live Unity Bridge</span>
+        <span style="font-size:0.7rem; color:var(--muted);">Port 28989</span>
+      </div>
+      <div id="bridgeInfo" style="font-size:0.74rem; color:var(--muted); line-height:1.4;">
+        Checking connection to running Valheim game...
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="password" id="inpBridgeToken" autocomplete="off" placeholder="paste the token from the game"
+               style="flex:1; background:#0d1620; border:1px solid var(--border); color:var(--text); border-radius:6px; padding:5px 8px; font-size:0.74rem; min-width:0;">
+        <button id="btnSaveToken" style="flex:0 0 auto;" title="The Live Bridge is OFF by default. Enable [LiveBridge] in the game's BepInEx config, then copy the per-launch token (F7 &gt; Utilities, or live_bridge_token.txt) here. An empty box forgets the saved token.">Connect</button>
+      </div>
+      <div id="bridgeMsg" style="font-size:0.72rem; min-height:1.1em; line-height:1.3;"></div>
+      <div class="btn-row">
+        <button class="live-btn" id="btnTeleportInGame" title="Teleport the player to the point under the cursor (needs the Live Bridge token)">🚀 Teleport In-Game</button>
+        <button class="primary" id="btnSyncWorldInGame" title="Send the studio's module files (mountains, lakes, routes, towns, locations, layers, ...) to the running game. Terrain PNGs are not sent over the bridge: copy heightmap.png / heightmap.cfg / biomemap.png into the config folder.">🔄 Send Files In-Game</button>
+      </div>
+      <label class="toggle-row" style="margin-top:2px;">
+        <input type="checkbox" id="chkFollowCam">
+        <span>Follow the in-game player</span>
+      </label>
+    </div>
+
+    <!-- 2. Camera Navigation Modes -->
+    <div class="section">
+      <div class="section-title">2. Camera Navigation Mode</div>
+      <div class="btn-row">
+        <button id="btnModeOrbit" class="active" onclick="setCamMode('orbit')">🔄 Orbit (3rd Person)</button>
+        <button id="btnModeFly" onclick="setCamMode('fly')">🦅 Free Flight (WASD)</button>
+        <button id="btnModeTop" onclick="setCamMode('top')">🗺️ Top-Down (ortho)</button>
+      </div>
+      <div class="hint-text" id="camHintText">
+        Orbit Mode: Left-drag to rotate | Right-drag to pan | Scroll wheel to zoom. Double-click terrain to swoop in!
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Field of View (FOV)</span>
+          <span class="val-badge" id="valFov">55°</span>
+        </div>
+        <input type="range" id="rngFov" min="30" max="90" step="2" value="55">
+      </div>
+    </div>
+
+    <!-- 3. Terrain Mesh & Relief -->
+    <div class="section">
+      <div class="section-title">3. Terrain Elevation & Mesh</div>
+      <div>
+        <div class="control-row">
+          <span>Vertical Height Exaggeration</span>
+          <span class="val-badge" id="valHeightScale">1.35x</span>
+        </div>
+        <input type="range" id="rngHeightScale" min="0.5" max="3.0" step="0.05" value="1.35">
+        <div class="hint-text">Enhances visual relief of mountain ridges and valleys.</div>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Mesh LOD Resolution (applies on release)</span>
+          <span class="val-badge" id="valMeshRes">192x192</span>
+        </div>
+        <input type="range" id="rngMeshRes" min="96" max="512" step="32" value="192">
+      </div>
+      <div class="control-row">
+        <label class="toggle-row">
+          <input type="checkbox" id="chkWireframe">
+          <span>Show Wireframe Mesh</span>
+        </label>
+        <button id="btnRebuildMesh" style="flex:0 0 auto; padding:4px 8px;" title="Re-sample terrain heightmap">⟲ Rebuild Mesh</button>
+      </div>
+    </div>
+
+    <!-- 4. Water & Sea Surface -->
+    <div class="section">
+      <div class="section-title">4. Ocean Surface & Sea Level</div>
+      <div>
+        <div class="control-row">
+          <span>Ocean Water Opacity</span>
+          <span class="val-badge" id="valWaterOpacity">68%</span>
+        </div>
+        <input type="range" id="rngWaterOpacity" min="0.1" max="1.0" step="0.05" value="0.68">
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkWaterWaves" checked>
+        <span>Animated Ocean Waves & Shimmer</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkElevatedLakes" checked>
+        <span>Render Elevated Mountain Lakes</span>
+      </label>
+    </div>
+
+    <!-- 5. 3D Overlays & Markers -->
+    <div class="section">
+      <div class="section-title">5. 3D World Overlays & Markers</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkShowLocations" checked>
+        <span>📍 Boss Altars, Crypts & Cairns</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkShowMountains" checked>
+        <span>🏔️ Mountain Spine Crests</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkShowTowns" checked>
+        <span>🏰 Towns & Settlements</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkShowRoutes" checked>
+        <span>🛣️ Highways & River Routes</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkShowPlayer" checked>
+        <span>🛡️ Valheim Player Beacon</span>
+      </label>
+    </div>
+
+    <!-- 6. Snapshot & Quick Focus -->
+    <div class="btn-row" style="margin-top:auto;">
+      <button onclick="resetCameraHome()">🏠 Center Reset</button>
+      <button class="primary" onclick="captureScreenshot()">📷 4K Screenshot</button>
+    </div>
+  </div>
+
+  <!-- 3D Viewport -->
+  <div id="viewport3d">
+    <canvas id="canvas3d"></canvas>
+
+    <div class="hud-overlay">
+      <div><strong>BetterWorlds 3D Engine</strong></div>
+      Cursor: <span id="hudCoords">X: 0 m, Z: 0 m</span><br>
+      Elevation: <span id="hudElevation">0.0 m</span> (<span id="hudBiome">Ocean</span>)<br>
+      Camera: <span id="hudCamPos">0, 3500, 4500</span> | FPS: <span id="hudFps">60</span>
+    </div>
+
+    <div class="cam-instructions" id="hudInstructions">
+      Orbit: Left-Drag to rotate | Right-Drag to pan | Scroll to zoom | Double-click terrain to swoop
+    </div>
+  </div>
+
+  <script>
+    // --- Engine & state ---
+    // NOTE: WorldPalette is a global provided by palette.js; it is deliberately NOT destructured here (a const of the same
+    // name next to palette.js's global caused "Identifier 'WorldPalette' has already been declared" and blanked this page).
+    const { WorldState, ProjectStore, TerrainGenerator, GameExport, SEA_Y, escapeHtml, WorldSizeInfo } = BetterWorldsEngine;
+
+    const canvas = document.getElementById('canvas3d');
+    const container = document.getElementById('viewport3d');
+
+    // Game coordinates are LEFT-handed (x east, z north); three.js is right-handed. Everything lives in game coordinates under
+    // `worldRoot`, which mirrors Z, so north is "up" on the screen exactly like the 2D map and the game.
+    let scene, renderer, worldRoot;
+    let perspCam, topCam, camera;                 // camera = the active one
+    let orbitControls = null;
+    let terrainMesh = null, oceanMesh = null, playerBeacon = null;
+    let groups = {};                              // overlay groups: locations, mountains, lakes, towns, routes
+
+    let camMode = 'orbit';                        // 'orbit' | 'fly' | 'top'
+    let heightScale = 1.35;
+    let meshRes = 192;
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+    // SIZE_K grows with the world (1 up to 10 km, 10 at 100 km): markers, fly speed, the near plane and the default exaggeration follow it, so a
+    // 100 km world is as readable as a 10 km one. Far planes, fog and the orbit limit follow the radius itself (applyWorldScale below).
+    let SIZE_K = WorldSizeInfo.uiScale(WorldState.get());
+
+    // Flycam
+    const flyKeys = {};
+    let flyYaw = Math.PI, flyPitch = -0.45;
+    let isMouseLooking = false;
+    let lastFrameTime = 0;
+    const FLY_SPEED = 900;                        // metres per second at 10 km (Shift = x4); multiplied by SIZE_K
+
+    // Top-down (own pan/zoom so north stays up)
+    const topView = { x: 0, z: 0, zoom: 1, dragging: false, lx: 0, ly: 0 };
+
+    // FPS
+    let frameCount = 0;
+    let lastFpsTime = performance.now();
+
+    // Raycasting (once per frame, only when the pointer moved)
+    const raycaster = new THREE.Raycaster();
+    const mousePos = new THREE.Vector2();
+    let pointerMoved = false;
+    let hoveredPoint = null;                      // game coordinates { x, y (scaled), z }
+
+    // Shared overlay resources (created once, never disposed per rebuild)
+    const SHARED = {};
+    function initShared() {
+      SHARED.markerAltar = new THREE.CylinderGeometry(25, 35, 70, 8);
+      SHARED.markerCrypt = new THREE.BoxGeometry(45, 45, 45);
+      SHARED.markerTrader = new THREE.SphereGeometry(30, 16, 16);
+      SHARED.markerCairn = new THREE.ConeGeometry(18, 50, 6);
+      SHARED.markerTown = new THREE.CylinderGeometry(30, 30, 24, 12);
+      SHARED.matCache = {};
+    }
+    function markerMat(color, emissive) {
+      const key = color + ':' + (emissive ?? color);
+      if (!SHARED.matCache[key]) {
+        SHARED.matCache[key] = new THREE.MeshStandardMaterial({ color, emissive: emissive ?? color, emissiveIntensity: 0.35, roughness: 0.3 });
+      }
+      return SHARED.matCache[key];
+    }
+
+    /** Remove and free everything under a group (geometry + materials that are NOT shared). */
+    function disposeChildren(group) {
+      const shared = new Set(Object.values(SHARED).filter(v => v && v.isBufferGeometry));
+      const sharedMats = new Set(Object.values(SHARED.matCache || {}));
+      group.traverse(o => {
+        if (o === group) return;
+        if (o.geometry && !shared.has(o.geometry)) o.geometry.dispose();
+        const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+        mats.forEach(m => { if (!sharedMats.has(m)) m.dispose(); });
+      });
+      while (group.children.length) group.remove(group.children[0]);
+    }
+
+    // Game coords <-> three world coords (mirror Z)
+    const toWorld = (gx, gy, gz) => new THREE.Vector3(gx, gy, -gz);
+    function worldToGame(v) { return { x: v.x, y: v.y, z: -v.z }; }
+
+    function viewSize() { return { w: Math.max(1, container.clientWidth), h: Math.max(1, container.clientHeight) }; }
+
+    function init3D() {
+      initShared();
+      const { w, h } = viewSize();
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070b10);
+      scene.fog = new THREE.FogExp2(0x070b10, 0.000045 / SIZE_K);
+
+      worldRoot = new THREE.Group();
+      worldRoot.scale.set(1, 1, -1);
+      scene.add(worldRoot);
+
+      perspCam = new THREE.PerspectiveCamera(55, w / h, 10 * SIZE_K, Math.max(65000, WORLD_RADIUS * 7));
+      perspCam.position.set(0, 4500 * SIZE_K, 6500 * SIZE_K);   // south of the map, looking north
+      camera = perspCam;
+
+      topCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 10, Math.max(100000, WORLD_RADIUS * 10));
+      topCam.up.set(0, 0, -1);                               // screen-up = game north (+Z game = -Z world)
+      updateTopCamera();
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
+      renderer.setSize(w, h);
+      renderer.shadowMap.enabled = false;
+
+      const hemi = new THREE.HemisphereLight(0xe8f4ff, 0x111c29, 0.95);
+      hemi.position.set(0, 10000, 0);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xfff7e6, 1.25);
+      dir.position.set(5000, 8000, -4000);                   // from the south-east in game terms
+      scene.add(dir);
+      const rim = new THREE.DirectionalLight(0x00e5ff, 0.35);
+      rim.position.set(-6000, 4000, 5000);
+      scene.add(rim);
+
+      if (typeof THREE.OrbitControls !== 'undefined') {
+        orbitControls = new THREE.OrbitControls(perspCam, renderer.domElement);
+        orbitControls.enableDamping = true;
+        orbitControls.dampingFactor = 0.08;
+        orbitControls.maxDistance = Math.max(35000, WORLD_RADIUS * 3.5);
+        orbitControls.minDistance = 30 * SIZE_K;
+        orbitControls.maxPolarAngle = Math.PI / 2 - 0.03;
+        orbitControls.target.set(0, 0, 0);
+      }
+
+      ['locations', 'mountains', 'lakes', 'towns', 'routes'].forEach(k => {
+        groups[k] = new THREE.Group();
+        worldRoot.add(groups[k]);
+      });
+      createPlayerBeacon();
+      // a bigger world needs a bigger default exaggeration to read as relief (1.35x at 10 km, x sqrt(size ratio) above it)
+      heightScale = +(1.35 * Math.sqrt(SIZE_K)).toFixed(2);
+      { const hs = document.getElementById('rngHeightScale'); if (hs) { hs.max = String(+(3.0 * SIZE_K).toFixed(2)); hs.value = String(heightScale); } }
+      applyWorldScale();
+
+      buildTerrainMesh();
+      buildOceanSurface();
+      buildOverlayFeatures();
+      applyOverlayVisibility();
+
+      window.addEventListener('resize', onWindowResize);
+      setupControlsInput();
+      lastFrameTime = performance.now();
+      requestAnimationFrame(animate);
+    }
+
+    function updateTopCamera() {
+      const { w, h } = viewSize();
+      const half = (WORLD_RADIUS * 1.12) / topView.zoom;           // half the visible height in metres
+      const aspect = w / h;
+      topCam.left = -half * aspect; topCam.right = half * aspect; topCam.top = half; topCam.bottom = -half;
+      const wp = toWorld(topView.x, 0, topView.z);
+      topCam.position.set(wp.x, Math.max(30000, WORLD_RADIUS * 3), wp.z);
+      topCam.up.set(0, 0, -1);
+      topCam.lookAt(wp.x, 0, wp.z);
+      topCam.updateProjectionMatrix();
+    }
+
+    // Everything that depends on the size of the world (called at start and whenever the project's radius changes).
+    function applyWorldScale() {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      SIZE_K = WorldSizeInfo.uiScale(WorldState.get());
+      if (perspCam) { perspCam.near = 10 * SIZE_K; perspCam.far = Math.max(65000, WORLD_RADIUS * 7); perspCam.updateProjectionMatrix(); }
+      if (topCam) { topCam.far = Math.max(100000, WORLD_RADIUS * 10); topCam.updateProjectionMatrix(); }
+      if (scene && scene.fog) scene.fog.density = 0.000045 / SIZE_K;
+      if (orbitControls) { orbitControls.maxDistance = Math.max(35000, WORLD_RADIUS * 3.5); orbitControls.minDistance = 30 * SIZE_K; }
+      if (playerBeacon) playerBeacon.scale.setScalar(SIZE_K);
+      // the height exaggeration range grows with the world: 600 m peaks are 0.3% of a 200 km disc
+      const hs = document.getElementById('rngHeightScale');
+      if (hs) {
+        hs.max = String(+(3.0 * SIZE_K).toFixed(2));
+        if (parseFloat(hs.value) > parseFloat(hs.max)) { hs.value = hs.max; heightScale = parseFloat(hs.max); }
+        document.getElementById('valHeightScale').textContent = `${heightScale.toFixed(2)}x`;
+      }
+      updateMeshResLabel();
+    }
+    function updateMeshResLabel() {
+      const n = meshRes, cell = Math.round(2 * WORLD_RADIUS / n);
+      const el = document.getElementById('valMeshRes');
+      if (el) el.textContent = `${n}x${n}${cell >= 100 ? ` (~${cell.toLocaleString('en-US')} m per cell)` : ''}`;
+    }
+
+    // --- Terrain mesh ---
+    function buildTerrainMesh() {
+      if (terrainMesh) {
+        worldRoot.remove(terrainMesh);
+        terrainMesh.geometry.dispose();
+        terrainMesh.material.dispose();
+        terrainMesh = null;
+      }
+      const st = WorldState.get();
+      WORLD_RADIUS = st.worldSize || 10000;
+      const R = WORLD_RADIUS;
+      const geom = new THREE.PlaneGeometry(R * 2, R * 2, meshRes, meshRes);
+      geom.rotateX(-Math.PI / 2);                              // plane lies in XZ; vertex z = game z, row 0 = z = +R (north)
+
+      const posAttr = geom.attributes.position;
+      const colorAttr = new THREE.BufferAttribute(new Float32Array(posAttr.count * 3), 3);
+      geom.setAttribute('color', colorAttr);
+
+      const defaultColors = {
+        meadows: new THREE.Color(0x388e3c), blackforest: new THREE.Color(0x1b4332), swamp: new THREE.Color(0x2d3a29),
+        mountain: new THREE.Color(0x8d99ae), plains: new THREE.Color(0xd4a373), mistlands: new THREE.Color(0x4a154b),
+        ashlands: new THREE.Color(0xb91c1c), deepnorth: new THREE.Color(0xdbeafe), ocean: new THREE.Color(0x0f4c81)
+      };
+      const snow = new THREE.Color(0xffffff), seabed = new THREE.Color(0x06111e);
+      const tmp = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const wx = posAttr.getX(i);
+        const wz = posAttr.getZ(i);
+        if (Math.hypot(wx, wz) > R) {
+          const rimFalloff = Math.min(Math.hypot(wx, wz) - R, 1500 * SIZE_K) / (1500 * SIZE_K);
+          posAttr.setY(i, -200 - rimFalloff * 2500);
+          colorAttr.setXYZ(i, 0.04, 0.08, 0.14);
+          continue;
+        }
+        const rawElev = TerrainGenerator.sampleElevation(wx, wz, st);
+        posAttr.setY(i, rawElev * heightScale);
+
+        const shown = TerrainGenerator.displayBiome(wx, wz, rawElev, st).label || 'meadows';          // "Game decides": what the game puts there
+        const bName = shown.toLowerCase();
+        if (defaultColors[bName]) tmp.copy(defaultColors[bName]);
+        else { const c = TerrainGenerator.getBiomeRGB(shown); tmp.setRGB(c.r / 255, c.g / 255, c.b / 255); }      // an Expand World Data biome: its swatch colour
+        if (rawElev > 130) tmp.lerp(snow, Math.min((rawElev - 130) / 80, 1.0) * 0.95);
+        else if (rawElev < 0) tmp.lerp(seabed, Math.min(-rawElev / 40, 1.0) * 0.6);
+        colorAttr.setXYZ(i, tmp.r, tmp.g, tmp.b);
+      }
+      geom.computeVertexNormals();
+
+      const isWire = document.getElementById('chkWireframe')?.checked || false;
+      const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.08, wireframe: isWire, flatShading: false });
+      terrainMesh = new THREE.Mesh(geom, mat);
+      worldRoot.add(terrainMesh);
+      terrainHash = TerrainGenerator.computeStateHash(st, 0, 0);
+    }
+    let terrainHash = null;
+
+    // --- Ocean ---
+    function buildOceanSurface() {
+      if (oceanMesh) {
+        worldRoot.remove(oceanMesh);
+        oceanMesh.geometry.dispose();
+        oceanMesh.material.dispose();
+        oceanMesh = null;
+      }
+      const geom = new THREE.CircleGeometry(WORLD_RADIUS * 1.05, 96);
+      geom.rotateX(-Math.PI / 2);
+      const opacity = parseFloat(document.getElementById('rngWaterOpacity')?.value || 0.68);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x00a3cc, roughness: 0.12, metalness: 0.35, transparent: true, opacity, side: THREE.DoubleSide });
+      oceanMesh = new THREE.Mesh(geom, mat);
+      worldRoot.add(oceanMesh);
+    }
+
+    // --- 3D overlays: everything reads the REAL project schema (mountains.ranges, lakes.Lakes, towns.Towns, routes.Routes, ...) ---
+    const elevAt = (x, z) => TerrainGenerator.sampleElevation(x, z, WorldState.get()) * heightScale;
+
+    function classifyLocation(loc) {
+      const t = String(loc.type || loc.category || loc.prefabName || loc.name || '').toLowerCase();
+      if (/altar|eikthyr|elder|bonemass|moder|dragon|yagluth|queen|fader|boss/.test(t)) return { geom: SHARED.markerAltar, color: 0xff5522 };
+      if (/vendor|trader|haldor|hildir|bog|witch/.test(t)) return { geom: SHARED.markerTrader, color: 0xf1c40f };
+      return { geom: SHARED.markerCrypt, color: 0x00e5ff };
+    }
+
+    function addTube(group, pts, radius, color) {
+      if (pts.length < 2) return;
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.TubeGeometry(curve, Math.max(8, pts.length * 12), radius, 6, false);
+      group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })));
+    }
+
+    function densify(points, step) {
+      const out = [];
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i], b = points[i + 1];
+        const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / step));
+        for (let k = 0; k < n; k++) out.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n });
+      }
+      if (points.length) out.push({ x: points[points.length - 1].x, z: points[points.length - 1].z });
+      return out;
+    }
+
+    function buildOverlayFeatures() {
+      Object.values(groups).forEach(disposeChildren);
+      const proj = ProjectStore.get() || {};
+      const st = WorldState.get();
+      const ms = SIZE_K;                                           // marker scale: the markers are metres-sized meshes, so they grow with the world
+
+      // Locations: waymarkers (cairns) + seeded locations
+      const locs = proj.locations || {};
+      (locs.cairnWaymarkers || []).forEach(c => {
+        const m = new THREE.Mesh(SHARED.markerCairn, markerMat(0x5eead4));
+        m.scale.setScalar(ms);
+        m.position.set(c.x, elevAt(c.x, c.z) + 25 * ms, c.z);
+        m.userData = { label: c.name };
+        groups.locations.add(m);
+      });
+      (locs.customLocations || []).forEach(loc => {
+        const x = Number(loc.x ?? loc.wx), z = Number(loc.z ?? loc.wz);
+        if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+        const k = classifyLocation(loc);
+        const m = new THREE.Mesh(k.geom, markerMat(k.color));
+        m.scale.setScalar(ms);
+        m.position.set(x, elevAt(x, z) + 25 * ms, z);
+        m.userData = { label: loc.name || loc.prefabName };
+        groups.locations.add(m);
+      });
+
+      // Mountain spines
+      ((proj.mountains && proj.mountains.ranges) || []).forEach(r => {
+        const nodes = r.nodes || r.points || [];
+        if (r.enabled === false || nodes.length < 2) return;
+        const pts = densify(nodes, 400 * ms).map(p => new THREE.Vector3(p.x, elevAt(p.x, p.z) + 15 * ms, p.z));
+        addTube(groups.mountains, pts, 16 * ms, 0x99ebff);
+      });
+
+      // Lakes: discs at the water level (studio datum, sea = 0)
+      ((proj.lakes && proj.lakes.Lakes) || []).forEach(lk => {
+        const c = lk.Center; if (!c) return;
+        const geom = new THREE.CircleGeometry(lk.Radius || 350, 48);
+        geom.rotateX(-Math.PI / 2);
+        const mat = new THREE.MeshStandardMaterial({ color: 0x00bbd4, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.8 });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.position.set(c.x, (Number(lk.WaterLevel) || 0) * heightScale + 0.5, c.z);
+        groups.lakes.add(mesh);
+      });
+
+      // Towns: footprint ring + keep marker
+      ((proj.towns && proj.towns.Towns) || []).forEach(t => {
+        const c = t.Center; if (!c) return;
+        const y = elevAt(c.x, c.z);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(Math.max(10, (t.Radius || 60) - 6), t.Radius || 60, 40),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(c.x, y + 3 * ms, c.z);
+        groups.towns.add(ring);
+        const keep = new THREE.Mesh(SHARED.markerTown, markerMat(0xf59e0b));
+        keep.scale.setScalar(ms);
+        keep.position.set(c.x, y + 12 * ms, c.z);
+        groups.towns.add(keep);
+      });
+
+      // Routes: follow the terrain
+      ((proj.routes && proj.routes.Routes) || []).forEach(rt => {
+        const wps = rt.Waypoints || [];
+        if (wps.length < 2 || rt.Enabled === false) return;
+        const pts = densify(wps, 120 * ms).map(p => new THREE.Vector3(p.x, Math.max(elevAt(p.x, p.z), 1) + 6 * ms, p.z));
+        addTube(groups.routes, pts, 9 * ms, parseInt((rt.ColorHex || '#fbbf24').replace('#', ''), 16) || 0xfbbf24);
+      });
+    }
+
+    function applyOverlayVisibility() {
+      const on = (id, d = true) => { const e = document.getElementById(id); return e ? e.checked : d; };
+      groups.locations.visible = on('chkShowLocations');
+      groups.mountains.visible = on('chkShowMountains');
+      groups.lakes.visible = on('chkElevatedLakes');
+      groups.towns.visible = on('chkShowTowns');
+      groups.routes.visible = on('chkShowRoutes');
+    }
+
+    // --- Player beacon (position comes from the game: absolute Y, sea = 30) ---
+    function createPlayerBeacon() {
+      const group = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(24, 75, 8).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+      cone.position.y = 70;
+      group.add(cone);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(25, 35, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide }));
+      group.add(ring);
+      playerBeacon = group;
+      playerBeacon.visible = false;
+      worldRoot.add(playerBeacon);
+    }
+
+    // --- Camera modes ---
+    const MODE_HINTS = {
+      orbit: ['Orbit Mode: Left-drag to rotate | Right-drag to pan | Scroll wheel to zoom. Double-click terrain to swoop in!',
+        'Orbit: Left-Drag rotate | Right-Drag pan | Scroll zoom | Double-click swoop'],
+      fly: ['Free Flight: click the view to capture the mouse (Esc releases). W/A/S/D move, Space/E up, Q/C down, Shift = 4x speed. Speed is in metres per second (900 m/s up to a 10 km radius, faster in bigger worlds).',
+        'Flycam: click to capture mouse | WASD move | Space/E up | Q/C down | Shift boost | Esc release'],
+      top: ['Top-Down: orthographic map view with north up. Drag to pan, scroll to zoom.',
+        'Top-Down (orthographic): Drag pan | Scroll zoom | north up']
+    };
+
+    function setCamMode(mode) {
+      const prev = camMode;
+      camMode = mode;
+      ['Orbit', 'Fly', 'Top'].forEach(m => document.getElementById('btnMode' + m).classList.toggle('active', mode === m.toLowerCase()));
+      document.getElementById('camHintText').textContent = MODE_HINTS[mode][0];
+      document.getElementById('hudInstructions').textContent = MODE_HINTS[mode][1];
+      if (document.pointerLockElement) document.exitPointerLock();
+
+      if (mode === 'top') {
+        if (orbitControls) orbitControls.enabled = false;
+        camera = topCam;
+        topView.zoom = 1; topView.x = 0; topView.z = 0;
+        updateTopCamera();
+      } else {
+        camera = perspCam;
+        if (mode === 'orbit') {
+          if (orbitControls) orbitControls.enabled = true;
+          if (prev === 'fly' && orbitControls) {
+            // continue from where the flycam is looking
+            const f = new THREE.Vector3(); perspCam.getWorldDirection(f);
+            orbitControls.target.copy(perspCam.position).addScaledVector(f, Math.max(500, perspCam.position.y));
+          }
+        } else if (mode === 'fly') {
+          if (orbitControls) orbitControls.enabled = false;
+          const f = new THREE.Vector3(); perspCam.getWorldDirection(f);
+          flyYaw = Math.atan2(f.x, f.z);
+          flyPitch = Math.asin(Math.max(-1, Math.min(1, f.y)));
+        }
+      }
+      onWindowResize();
+    }
+
+    function resetCameraHome() {
+      if (orbitControls) orbitControls.target.set(0, 0, 0);
+      perspCam.position.set(0, 4500 * SIZE_K, 6500 * SIZE_K);
+      topView.zoom = 1; topView.x = 0; topView.z = 0;
+      setCamMode('orbit');
+    }
+
+    function isTypingTarget(el) {
+      el = el || document.activeElement;
+      return !!el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) && el.type !== 'range' && el.type !== 'checkbox' || el.isContentEditable);
+    }
+
+    function setupControlsInput() {
+      window.addEventListener('keydown', e => {
+        if (isTypingTarget()) return;
+        if (camMode === 'fly') {
+          const k = e.code;
+          if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyC', 'Space', 'ShiftLeft', 'ShiftRight'].includes(k)) {
+            flyKeys[k] = true;
+            if (k === 'Space') e.preventDefault();
+          }
+        }
+      });
+      window.addEventListener('keyup', e => { flyKeys[e.code] = false; });
+      window.addEventListener('blur', () => { Object.keys(flyKeys).forEach(k => flyKeys[k] = false); });
+
+      // Flycam mouse look: pointer lock (movementX/Y); falls back to drag if the browser refuses the lock
+      canvas.addEventListener('click', () => {
+        if (camMode === 'fly' && canvas.requestPointerLock && document.pointerLockElement !== canvas) {
+          try { canvas.requestPointerLock(); } catch (e) { /* fall back to drag-look */ }
+        }
+      });
+      canvas.addEventListener('mousedown', e => {
+        if (camMode === 'fly' && !document.pointerLockElement && (e.button === 0 || e.button === 2)) isMouseLooking = true;
+        if (camMode === 'top' && (e.button === 0 || e.button === 2 || e.button === 1)) { topView.dragging = true; topView.lx = e.clientX; topView.ly = e.clientY; }
+      });
+      canvas.addEventListener('contextmenu', e => { if (camMode === 'fly' || camMode === 'top') e.preventDefault(); });
+      window.addEventListener('mouseup', () => { isMouseLooking = false; topView.dragging = false; });
+
+      canvas.addEventListener('mousemove', e => {
+        const rect = canvas.getBoundingClientRect();
+        mousePos.x = ((e.clientX - rect.left) / canvas.clientWidth) * 2 - 1;
+        mousePos.y = -((e.clientY - rect.top) / canvas.clientHeight) * 2 + 1;
+        pointerMoved = true;
+
+        if (camMode === 'fly') {
+          let dx = 0, dy = 0;
+          if (document.pointerLockElement === canvas) { dx = e.movementX; dy = e.movementY; }
+          else if (isMouseLooking) { dx = e.movementX || 0; dy = e.movementY || 0; }
+          if (dx || dy) {
+            flyYaw -= dx * 0.0025;
+            flyPitch = Math.max(-1.45, Math.min(1.45, flyPitch - dy * 0.0025));
+          }
+        }
+        if (camMode === 'top' && topView.dragging) {
+          const dx = e.clientX - topView.lx, dy = e.clientY - topView.ly;
+          topView.lx = e.clientX; topView.ly = e.clientY;
+          const metresPerPx = (2 * WORLD_RADIUS * 1.12 / topView.zoom) / Math.max(1, container.clientHeight);
+          topView.x -= dx * metresPerPx;
+          topView.z += dy * metresPerPx;                  // dragging down moves the map down: camera moves north on screen
+          updateTopCamera();
+        }
+      });
+
+      canvas.addEventListener('wheel', e => {
+        if (camMode !== 'top') return;
+        e.preventDefault();
+        topView.zoom = Math.max(0.4, Math.min(40, topView.zoom * Math.exp(-Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 100) * 0.002)));
+        updateTopCamera();
+      }, { passive: false });
+
+      // Double click terrain to focus/swoop
+      canvas.addEventListener('dblclick', () => {
+        if (hoveredPoint && orbitControls && camMode === 'orbit') {
+          const t = toWorld(hoveredPoint.x, hoveredPoint.y, hoveredPoint.z);
+          orbitControls.target.copy(t);
+          perspCam.position.set(t.x, t.y + 400, t.z + 550);        // south of the focus point, looking north
+        }
+      });
+
+      // UI sliders / toggles
+      document.getElementById('rngHeightScale').addEventListener('input', e => {
+        heightScale = parseFloat(e.target.value);
+        document.getElementById('valHeightScale').textContent = `${heightScale.toFixed(2)}x`;
+        scheduleRebuild({ terrain: true, overlays: true });
+      });
+      document.getElementById('rngMeshRes').addEventListener('input', e => {
+        const n = parseInt(e.target.value, 10), cell = Math.round(2 * WORLD_RADIUS / n);
+        document.getElementById('valMeshRes').textContent = `${n}x${n}${cell >= 100 ? ` (~${cell.toLocaleString('en-US')} m per cell)` : ''}`;
+      });
+      document.getElementById('rngMeshRes').addEventListener('change', e => {      // applied when the slider is released
+        meshRes = parseInt(e.target.value, 10);
+        scheduleRebuild({ terrain: true, overlays: true });
+      });
+      document.getElementById('rngWaterOpacity').addEventListener('input', e => {
+        const val = parseFloat(e.target.value);
+        document.getElementById('valWaterOpacity').textContent = `${Math.round(val * 100)}%`;
+        if (oceanMesh) oceanMesh.material.opacity = val;
+      });
+      document.getElementById('rngFov').addEventListener('input', e => {
+        const fov = parseInt(e.target.value, 10);
+        document.getElementById('valFov').textContent = `${fov}°`;
+        perspCam.fov = fov;
+        perspCam.updateProjectionMatrix();
+      });
+      document.getElementById('chkWireframe').addEventListener('change', e => { if (terrainMesh) terrainMesh.material.wireframe = e.target.checked; });
+      document.getElementById('btnRebuildMesh').addEventListener('click', () => scheduleRebuild({ terrain: true, overlays: true }, 0));
+      ['chkShowLocations', 'chkShowMountains', 'chkElevatedLakes', 'chkShowTowns', 'chkShowRoutes'].forEach(id => {
+        document.getElementById(id).addEventListener('change', applyOverlayVisibility);
+      });
+
+      // Live bridge
+      document.getElementById('btnSaveToken').addEventListener('click', async () => {
+        const v = document.getElementById('inpBridgeToken').value.trim();
+        if (!v) { LiveBridge.clearToken(); return; }
+        await LiveBridge.setToken(v);
+        document.getElementById('inpBridgeToken').value = '';
+      });
+      document.getElementById('btnTeleportInGame').addEventListener('click', async () => {
+        let opts;
+        if (hoveredPoint) {
+          opts = { x: hoveredPoint.x, z: hoveredPoint.z };
+          // The preview terrain only matches the game where a heightmap raster is loaded; otherwise let the game choose the height.
+          const haveRaster = !!(TerrainGenerator.importedMaps && TerrainGenerator.importedMaps.hasHeight);
+          if (haveRaster) opts.yStudio = hoveredPoint.y / heightScale + 3;
+        } else if (orbitControls) {
+          const g = worldToGame(orbitControls.target);
+          opts = { x: g.x, z: g.z };
+        } else { opts = { x: 0, z: 0 }; }
+        const btn = document.getElementById('btnTeleportInGame');
+        btn.disabled = true;                                  // Valheim refuses a second teleport within 2 s of the last (HTTP 422)
+        const res = await LiveBridge.teleport(opts);
+        setBridgeMessage(res.ok ? `Teleporting to X ${Math.round(opts.x)}, Z ${Math.round(opts.z)} (the game takes a couple of seconds).` : res.message, res.ok);
+        setTimeout(() => { btn.disabled = false; }, res.ok ? 2500 : 600);
+      });
+      document.getElementById('btnSyncWorldInGame').addEventListener('click', async () => {
+        const files = GameExport.bundle(ProjectStore.get(), WorldState.get()).files;
+        // Layers belong to a loaded world; at the main menu the game would just park the file where nothing reads it, yet report it as applied.
+        const st = LiveBridge.getStatus();
+        const noWorld = !!(st && st.inWorld === false && files['world_layers.json']);
+        if (noWorld) delete files['world_layers.json'];
+        const res = await LiveBridge.syncAll(files);
+        setBridgeMessage(LiveBridge.summarizeSync(res) + (noWorld ? ' world_layers.json was not sent: layers belong to a loaded world (load into the world and send again).' : '') +
+          (res.ok ? ' (heightmap.png / biomemap.png are not sent over the bridge: copy them into the config folder.)' : ''), res.ok);
+      });
+    }
+
+    function setBridgeMessage(msg, ok) {
+      const el = document.getElementById('bridgeMsg');
+      el.textContent = msg;
+      el.style.color = ok ? '#6ee7b7' : '#fda4af';
+    }
+
+    // --- Rebuild scheduling (debounced; terrain only when its inputs changed) ---
+    let rebuildTimer = null, pendingRebuild = { terrain: false, overlays: false };
+    function scheduleRebuild(what, delay = 180) {
+      pendingRebuild.terrain = pendingRebuild.terrain || !!what.terrain;
+      pendingRebuild.overlays = pendingRebuild.overlays || !!what.overlays;
+      clearTimeout(rebuildTimer);
+      rebuildTimer = setTimeout(() => {
+        const p = pendingRebuild; pendingRebuild = { terrain: false, overlays: false };
+        if (p.terrain) { buildTerrainMesh(); buildOceanSurface(); }
+        if (p.overlays) { buildOverlayFeatures(); applyOverlayVisibility(); }
+        updateTopCamera();
+      }, delay);
+    }
+
+    // --- Probe ---
+    function raycastTerrain() {
+      if (!terrainMesh) return;
+      raycaster.setFromCamera(mousePos, camera);
+      const hits = raycaster.intersectObject(terrainMesh);
+      if (hits.length > 0) {
+        const g = worldToGame(hits[0].point);           // back to game coordinates (un-mirror Z)
+        hoveredPoint = g;
+        const rawElev = g.y / heightScale;
+        document.getElementById('hudCoords').textContent = `X: ${Math.round(g.x)} m, Z: ${Math.round(g.z)} m`;
+        document.getElementById('hudElevation').textContent = `${rawElev.toFixed(1)} m above sea (Y ${(rawElev + SEA_Y).toFixed(1)})`;
+        const shown = TerrainGenerator.displayBiome(Math.round(g.x), Math.round(g.z), rawElev, WorldState.get());
+        const swb = WorldPalette.paintSwatches.find(x => x.id === shown.label);
+        const bName = (shown.gameDecides ? 'game decides: ' : '') + (swb && swb.ewd ? swb.label : shown.label);
+        document.getElementById('hudBiome').textContent = bName ? (bName.charAt(0).toUpperCase() + bName.slice(1)) : 'Ocean';
+      }
+    }
+
+    function onWindowResize() {
+      if (!container || !renderer) return;
+      const { w, h } = viewSize();
+      perspCam.aspect = w / h;
+      perspCam.updateProjectionMatrix();
+      updateTopCamera();
+      renderer.setSize(w, h);
+    }
+
+    // 4K screenshot: render offscreen at 3840x2160 and restore the live view afterwards
+    function captureScreenshot() {
+      const { w, h } = viewSize();
+      const W = 3840, H = 2160;
+      const oldPR = renderer.getPixelRatio();
+      const oldAspect = perspCam.aspect;
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      perspCam.aspect = W / H; perspCam.updateProjectionMatrix();
+      const oldTop = { l: topCam.left, r: topCam.right };
+      updateTopCamera();
+      renderer.render(scene, camera);
+      canvas.toBlob(blob => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `betterworlds-3d-${Date.now()}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }, 'image/png');
+      renderer.setPixelRatio(oldPR);
+      renderer.setSize(w, h);
+      perspCam.aspect = oldAspect; perspCam.updateProjectionMatrix();
+      updateTopCamera();
+    }
+
+    // --- Main loop ---
+    const _fwd = new THREE.Vector3(), _left = new THREE.Vector3();
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.1, Math.max(0, (time - lastFrameTime) / 1000));
+      lastFrameTime = time;
+
+      frameCount++;
+      if (time - lastFpsTime >= 1000) {
+        document.getElementById('hudFps').textContent = frameCount;
+        frameCount = 0;
+        lastFpsTime = time;
+      }
+
+      if (oceanMesh && document.getElementById('chkWaterWaves')?.checked) {
+        oceanMesh.position.y = Math.sin(time * 0.0018) * 1.8;
+      } else if (oceanMesh) oceanMesh.position.y = 0;
+
+      if (camMode === 'fly') {
+        // frame-rate independent: metres per second
+        const speed = ((flyKeys.ShiftLeft || flyKeys.ShiftRight) ? FLY_SPEED * 4 : FLY_SPEED) * SIZE_K * dt;
+        _fwd.set(Math.sin(flyYaw) * Math.cos(flyPitch), Math.sin(flyPitch), Math.cos(flyYaw) * Math.cos(flyPitch));
+        _left.set(Math.cos(flyYaw), 0, -Math.sin(flyYaw));
+        // flyYaw 0 looks along +Z(world); keys use the camera's own forward/right
+        if (flyKeys.KeyW) perspCam.position.addScaledVector(_fwd, speed);
+        if (flyKeys.KeyS) perspCam.position.addScaledVector(_fwd, -speed);
+        if (flyKeys.KeyD) perspCam.position.addScaledVector(_left, -speed);
+        if (flyKeys.KeyA) perspCam.position.addScaledVector(_left, speed);
+        if (flyKeys.Space || flyKeys.KeyE) perspCam.position.y += speed;
+        if (flyKeys.KeyQ || flyKeys.KeyC) perspCam.position.y -= speed;
+        perspCam.lookAt(perspCam.position.clone().add(_fwd));
+      } else if (camMode === 'orbit' && orbitControls && orbitControls.enabled) {
+        orbitControls.update();
+      }
+
+      if (pointerMoved) { pointerMoved = false; raycastTerrain(); }
+
+      const g = worldToGame(camera.position);
+      document.getElementById('hudCamPos').textContent = `${Math.round(g.x)}, ${Math.round(g.y)}, ${Math.round(g.z)}`;
+      renderer.render(scene, camera);
+    }
+
+    // --- Live bridge status ---
+    window.addEventListener('betterworlds:live_status', e => {
+      const { state, data, message } = e.detail;
+      const badge = document.getElementById('bridgeBadge');
+      const info = document.getElementById('bridgeInfo');
+      if (state === 'connected' && data) {
+        badge.className = 'live-badge connected';
+        badge.textContent = data.inWorld ? '● Valheim Live' : '● Connected (menu)';
+        // playerX/Y/Z are null while there is no player (loading screen, menu): don't draw a beacon at 0,-30,0 for that
+        const hasPlayer = data.playerX != null && data.playerY != null && data.playerZ != null &&
+          Number.isFinite(Number(data.playerX)) && Number.isFinite(Number(data.playerY)) && Number.isFinite(Number(data.playerZ));
+        const yStudio = hasPlayer ? Number(data.playerY) - SEA_Y : 0;
+        const lockNote = data.inWorld && data.worldgenLocked
+          ? '<br><span style="color:#fcd34d;">World generation is locked in this world: terrain, mountain, lake and similar files will be refused (409) until you unlock live worldgen edits in the game\'s Utilities tab.</span>' : '';
+        const remoteNote = data.remote ? '<br><span style="color:#fcd34d;">You are a client on someone else\'s server: only the host or an admin can push files.</span>' : '';
+        info.innerHTML = (data.inWorld
+          ? `Connected to <strong>${escapeHtml(data.worldName || 'world')}</strong> (v${escapeHtml(data.version || '?')}).<br>` +
+            (hasPlayer
+              ? `Player: <strong>${Math.round(data.playerX)}, ${Math.round(data.playerZ)}</strong> (${escapeHtml(data.biome || '?')}), Y ${Math.round(data.playerY)} (${Math.round(yStudio)} m above sea)`
+              : 'No player yet (still loading).')
+          : `Connected to Valheim (v${escapeHtml(data.version || '?')}) but no world is loaded.`) + lockNote + remoteNote;
+
+        if (hasPlayer && data.inWorld && playerBeacon && document.getElementById('chkShowPlayer')?.checked) {
+          playerBeacon.visible = true;
+          playerBeacon.position.set(Number(data.playerX), yStudio * heightScale, Number(data.playerZ));
+        } else if (playerBeacon) playerBeacon.visible = false;
+
+        if (hasPlayer && data.inWorld && document.getElementById('chkFollowCam')?.checked) {
+          const t = toWorld(Number(data.playerX), yStudio * heightScale, Number(data.playerZ));
+          if (camMode === 'orbit' && orbitControls) orbitControls.target.copy(t);
+          else if (camMode === 'top') { topView.x = Number(data.playerX); topView.z = Number(data.playerZ); updateTopCamera(); }
+        }
+      } else {
+        badge.className = 'live-badge offline';
+        badge.textContent = state === 'unauthorized' ? '● Token needed' : (state === 'forbidden' ? '● Origin refused' : '● Offline');
+        info.textContent = message || 'Valheim is not running, or the Live Bridge is disabled ([LiveBridge] Enabled = false, the default). The 3D preview works standalone.';
+        if (playerBeacon) playerBeacon.visible = false;
+      }
+    });
+
+    // Rebuild when the project or world settings change (debounced; the terrain is only rebuilt when its inputs changed)
+    ProjectStore.addListener(() => {
+      const st = WorldState.get();
+      const needTerrain = !terrainMesh || TerrainGenerator.computeStateHash(st, 0, 0) !== terrainHash;
+      scheduleRebuild({ terrain: needTerrain, overlays: true });
+    });
+    WorldState.addListener(() => {
+      applyWorldScale();
+      scheduleRebuild({ terrain: true, overlays: true });
+    });
+    // 0.11.2: the terrain's inputs include Better Continents' keys (heightmap.cfg) and the roughness / game-terrain layers, which other tabs change. A change this tab
+    // did not hear about (it was hidden, or the layers came through browser storage only) is caught when the page is shown or gets the focus again.
+    const refreshIfStale = () => {
+      if (document.hidden || !terrainMesh) return;
+      try { if (typeof WorldState.load === 'function') WorldState.load(); } catch (e) { /* keep the state this tab has */ }      // the world settings as saved now
+      if (TerrainGenerator.computeStateHash(WorldState.get(), 0, 0) !== terrainHash) scheduleRebuild({ terrain: true, overlays: true }, 0);
+    };
+    document.addEventListener('visibilitychange', refreshIfStale);
+    window.addEventListener('focus', refreshIfStale);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      init3D();
+      document.getElementById('inpBridgeToken').placeholder = LiveBridge.hasToken() ? 'token saved (paste a new one to replace)' : 'paste the token from the game';
+      LiveBridge.startPolling(2500);
+    });
+  </script>
+</body>
+</html>

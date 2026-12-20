@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BetterSpawns — Territorial Ecology & Peak Spawning Studio</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0b0f15;
+      --panel-bg: rgba(18, 24, 34, 0.95);
+      --border: #223245;
+      --accent: #ff8833;
+      --accent-glow: rgba(255, 136, 51, 0.35);
+      --sanctuary: #22dd77;
+      --apex: #ff3355;
+      --peaks: #38bdf8;
+      --text: #e6edf3;
+      --text-muted: #8ca0b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, sans-serif; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 380px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      gap: 16px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: 4px 0 28px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      background: #2b180d;
+      color: var(--accent);
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+    }
+    .section-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .control-group {
+      background: rgba(10, 15, 22, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 4px;
+      cursor: pointer;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 9px 12px;
+      background: #1b2838;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      background: #24374e;
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #ff8833, #e05511);
+      border: none;
+      color: #fff;
+    }
+    button.primary:hover {
+      box-shadow: 0 0 14px var(--accent-glow);
+      filter: brightness(1.1);
+    }
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #111822 0%, #070a0e 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      cursor: crosshair;
+    }
+    #hud-overlay {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-family: monospace;
+      font-size: 0.82rem;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    .legend {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.75rem;
+      margin-top: 4px;
+      background: rgba(10, 15, 22, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .hint-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <h1>
+      <span>BetterSpawns</span>
+      <span class="badge">Ecology Studio</span>
+    </h1>
+
+    <!-- 1. Presets -->
+    <div class="control-group" style="background:rgba(255,136,51,0.06); border-color:rgba(255,136,51,0.25);">
+      <div class="section-title" style="color:var(--accent); font-weight:700;">⚡ 1-Click Ecology Presets</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button onclick="applyPreset('haven')" title="Safe home island, gentle wildlife, peaceful builders paradise">🕊️ Peaceful Haven</button>
+        <button onclick="applyPreset('balanced')" title="Vanilla-plus balanced ecosystem with natural animal zoning">🌲 Wild Frontier</button>
+        <button onclick="applyPreset('apex')" title="Relentless aggressive predators, high star tiers, unforgiving outer rim">💀 Hardcore Valheim</button>
+        <button onclick="applyPreset('alpine')" title="Unclamped 4500m peaks, sheer cliff drakes, apex mountain wolves">🏔️ Mountain Stalker</button>
+      </div>
+    </div>
+
+    <!-- 2. Global Density -->
+    <div class="control-group">
+      <div class="section-title">Global Rate & Ecology</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkEcology" checked onchange="updateSim()">
+        <span>Dynamic Ecology Simulation</span>
+      </label>
+      <div class="hint-text">Simulates natural predator/prey grazing territories instead of random uniform spawning.</div>
+      <div class="row">
+        <span>Global Spawn Multiplier</span>
+        <span id="valGlobalRate">1.0x</span>
+      </div>
+      <input type="range" id="rngGlobalRate" min="0.2" max="3.0" step="0.1" value="1.0" oninput="updateSim()">
+      <div class="hint-text">Master creature population scale across all biomes (1.0x = Vanilla default).</div>
+    </div>
+
+    <!-- 3. High Altitude Mountain Peaks -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--peaks);">Mountain Peak Ecology (>2000m)</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkPeakUnclamp" onchange="updateSim()">
+        <span>Unclamp Mountain Peak Altitudes</span>
+      </label>
+      <div class="hint-text">Lifts the vanilla 2000m altitude cutoff so custom mountain summits have active wildlife.</div>
+      <div class="row">
+        <span>Peak Max Altitude</span>
+        <span id="valPeakAlt">4000 m</span>
+      </div>
+      <input type="range" id="rngPeakAlt" min="1000" max="5000" step="250" value="4000" oninput="updateSim()">
+
+      <div class="row">
+        <span>Slope Tilt Tolerance</span>
+        <span id="valPeakTilt">65°</span>
+      </div>
+      <input type="range" id="rngPeakTilt" min="35" max="85" step="5" value="65" oninput="updateSim()">
+      <div class="hint-text">Allows drakes and fenrings to populate steep cliff precipices up to this slope angle.</div>
+      <div class="row">
+        <span>High Ground Starts At (m above sea level)</span>
+        <span id="valPeakStart">100 m</span>
+      </div>
+      <input type="range" id="rngPeakStart" min="0" max="600" step="10" value="100" oninput="updateSim()">
+      <div class="hint-text">Metres above sea level (same datum as vanilla altitudes; exported unchanged, not converted to world Y) above which the peak altitude / tilt relaxations apply (<code>peakStartAltitude</code>).</div>
+    </div>
+
+    <!-- 4. Territorial Zoning -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--sanctuary);">Peaceful Sanctuary Zone</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkSanctuary" onchange="updateSim()">
+        <span>Peaceful Center Sanctuary</span>
+      </label>
+      <div class="hint-text">Suppresses aggressive predator spawns in a radius around the world's start temple (the map preview draws it at the centre).</div>
+      <div class="row">
+        <span>Sanctuary Radius</span>
+        <span id="valSanctuaryRad">500 m</span>
+      </div>
+      <input type="range" id="rngSanctuaryRad" min="100" max="2500" step="50" value="500" oninput="updateSim()">
+    </div>
+
+    <div class="control-group">
+      <div class="section-title" style="color: var(--apex);">Apex Wilderness (Outer Ring)</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkApex" onchange="updateSim()">
+        <span>Deep Wilderness Scaling</span>
+      </label>
+      <div class="hint-text">Outer ring of the world where creature difficulty, stars, and pack sizes escalate.</div>
+      <div class="row">
+        <span>Apex Inner Boundary</span>
+        <span id="valApexRad">5000 m</span>
+      </div>
+      <input type="range" id="rngApexRad" min="2000" max="9000" step="250" value="5000" oninput="apexAuto = false; updateSim()">
+      <div class="hint-text">Automatic: 5000 m &times; (world radius / 10000), so the ring sits at the same place on the map of a bigger world. Move the slider to fix a distance.
+        <button type="button" id="btnApexAuto" onclick="apexAuto = true; updateSim()" style="padding:1px 6px; font-size:0.7rem;">Use automatic</button></div>
+
+      <div class="row">
+        <span>Star Tier Bonus Chance</span>
+        <span id="valApexStar">25%</span>
+      </div>
+      <input type="range" id="rngApexStar" min="5" max="80" step="5" value="25" oninput="updateSim()">
+    </div>
+
+    <div class="control-group">
+      <div class="section-title" style="color: var(--accent);">5. Custom Territorial Spawn Zones</div>
+      <div class="btn-row">
+        <button id="btnNewSpawnZone" class="primary" onclick="addNewSpawnZone()">➕ New Spawn Zone</button>
+        <button id="btnToggleZoneMode" onclick="toggleZoneInteractionMode()">Mode: Place</button>
+      </div>
+
+      <div style="font-size:0.75rem; color:var(--text-muted);">
+        Click map to place or drag zones. Right-click to delete.
+      </div>
+
+      <div id="zoneInspector" style="display:flex; flex-direction:column; gap:4px; font-size:0.78rem;">
+        <div class="row"><span>Selected zone type</span>
+          <select id="selZoneCat" style="padding:3px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+            <option value="sanctuary">sanctuary (hostiles suppressed)</option>
+            <option value="peaks">peaks (high-ground spawns)</option>
+            <option value="apex">apex (extra star chance)</option>
+          </select></div>
+        <div class="row"><span>Level-up chance per step</span><span id="valZoneStar">25%</span></div>
+        <input type="range" id="rngZoneStar" min="0" max="100" step="5" value="25">
+        <div class="hint-text">Percent chance per star step (<code>starBonus</code>). Zone types are limited to sanctuary, peaks and apex.</div>
+      </div>
+
+      <div class="blueprint-list" id="zoneListContainer" style="max-height: 140px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: rgba(8, 12, 18, 0.7); padding: 6px; display: flex; flex-direction: column; gap: 4px;">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- 5b. Better Continents' spawn map (spawnmap.png + spawnmap.txt; bc_maps.js) -->
+    <div class="control-group">
+      <div class="section-title" style="color: var(--accent);">Spawn Map (Better Continents)</div>
+      <div class="hint-text">Paint areas in colours; the legend (spawnmap.txt) says what spawns there: +Boar, -Neck, none, Greydwarf*. Export ALL and Send to Game (Terrain maps) carry it; Load from Game reads it back.</div>
+      <div id="bcSpawnMapHost"></div>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item"><div class="dot" style="background: var(--sanctuary);"></div> <span><strong>Sanctuary:</strong> Safe Haven (Hostiles Suppressed)</span></div>
+      <div class="legend-item"><div class="dot" style="background: var(--peaks);"></div> <span><strong>High Peaks:</strong> Unclamped Summit Alpine Spawns</span></div>
+      <div class="legend-item"><div class="dot" style="background: var(--apex);"></div> <span><strong>Apex Ring:</strong> Outer Wilderness (+Star Tier Chance)</span></div>
+      <div class="legend-item"><div class="dot" style="background: var(--accent);"></div> <span><strong>Custom Zone:</strong> User-Defined Monster Den / Territory</span></div>
+    </div>
+
+    <!-- 6. Actions -->
+    <div class="btn-row" style="margin-top: auto;">
+      <button onclick="respawnSimulation()">♻️ Re-roll</button>
+      <button onclick="document.getElementById('fileInput').click()">📂 Import</button>
+      <button class="primary" onclick="exportConfig()">💾 Export JSON</button>
+    </div>
+    <input type="file" id="fileInput" style="display:none;" accept=".json" onchange="importConfig(event)">
+  </div>
+
+  <div id="canvas-container">
+    <canvas id="mapCanvas" width="700" height="700"></canvas>
+    <div id="hud-overlay">
+      <div><strong>BetterSpawns Live Radar</strong></div>
+      <div>Cursor: <span id="hudCoords">0, 0</span> (<span id="hudDist">0m</span>)</div>
+      <div>Zone: <span id="hudZone" style="color: var(--sanctuary);">Sanctuary</span></div>
+      <div>Active Fauna: <span id="hudFauna">480</span> creatures</div>
+    </div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop } = BetterWorldsEngine;
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+    const CENTER_X = canvas.width / 2;
+    const CENTER_Y = canvas.height / 2;
+    let SCALE = (canvas.width / 2) / WORLD_RADIUS;
+
+    // Large worlds (up to a 100 km radius): limits that used to assume Valheim's 10 km follow the project's radius. 20000 m is the largest
+    // zone radius the game accepts.
+    const ringStep = R => { const want = R / 4; return [250, 500, 1000, 2500, 5000, 10000, 20000, 25000, 50000].reduce((a, b) => Math.abs(b - want) < Math.abs(a - want) ? b : a); };
+    // The game accepts zone radii up to 20000 m x max(1, TotalRadius / 10500).
+    const zoneRadiusMax = () => Math.min(20000 * Math.max(1, totalRadius() / 10500), Math.max(3500, Math.round(WORLD_RADIUS * 0.35 / 50) * 50));
+    // Make sure a slider can show a value that came from a file, however large.
+    function widenSlider(id, v) {
+      const el = document.getElementById(id);
+      if (el && typeof v === 'number' && isFinite(v) && v > Number(el.max)) el.max = Math.ceil(v / Number(el.step || 1)) * Number(el.step || 1);
+    }
+    // apexWildernessRadius: 0 or missing in the file = AUTOMATIC (5000 m x the layout ratio, at least 1000 m); a number > 0 is a fixed distance.
+    // Only a slider the user moved (or a number read from a file) is exported as a number.
+    let apexAuto = true;
+    const totalRadius = () => WORLD_RADIUS + (WorldState.get().edgeSize != null ? WorldState.get().edgeSize : 500);
+    const layoutRatio = () => (BetterWorldsEngine.WorldBackdrop.polar && typeof BetterWorldsEngine.WorldBackdrop.polar.ratio === 'function')
+      ? BetterWorldsEngine.WorldBackdrop.polar.ratio() : WORLD_RADIUS / 10000;
+    const autoApexRadius = () => Math.max(1000, Math.round(5000 * layoutRatio()));
+    function apexRadiusValue() {
+      if (apexAuto) return autoApexRadius();
+      return parseInt(document.getElementById('rngApexRad').value);
+    }
+    const exportApexRadius = () => apexAuto ? 0 : parseInt(document.getElementById('rngApexRad').value);
+    function setApexFromFile(v) {
+      if (typeof v === 'number' && isFinite(v) && v > 0) { apexAuto = false; widenSlider('rngApexRad', v); document.getElementById('rngApexRad').value = v; }
+      else { apexAuto = true; }
+    }
+    function syncApexSlider() {
+      const el = document.getElementById('rngApexRad');
+      if (!el) return;
+      if (apexAuto) el.value = Math.min(Number(el.max), Math.max(Number(el.min), autoApexRadius()));
+    }
+    function applyWorldScale() {
+      const apex = document.getElementById('rngApexRad'), sanc = document.getElementById('rngSanctuaryRad');
+      const apexMax = Math.round(9000 * Math.max(1, totalRadius() / 10500) / 250) * 250;     // the in-game tab's range: 2000 .. 9000 x max(1, TotalRadius / 10500)
+      if (Number(apex.max) < apexMax) apex.max = apexMax;
+      syncApexSlider();
+      const sancMax = Math.max(2500, Math.min(25000, Math.floor(WORLD_RADIUS * 0.25 / 50) * 50));
+      if (Number(sanc.max) < sancMax) sanc.max = sancMax;
+    }
+    applyWorldScale();
+
+    let creatures = [];
+    let customZones = [];
+    // The shared overlay selects this page's zones through window.spawnZones; a live accessor keeps it current from page load on.
+    Object.defineProperty(window, 'spawnZones', { get: () => customZones, set: v => { customZones = v; }, configurable: true });
+    let selectedZoneIdx = -1;
+    let isDraggingZoneCenter = false;
+    let isResizingZone = false;
+    let zoneInteractionMode = 'place'; // 'place' or 'select'
+    let isSyncingFromStore = false;
+
+    // The Overview hub keeps its own zone list (spawns.zones, different field names). The studio keeps customZones
+    // (the exported shape) and mirrors it into spawns.zones; if the hub changed spawns.zones since the last mirror,
+    // the hub's version is adopted.
+    const hubZoneSig = zs => JSON.stringify((zs || []).map(z => [z.name, z.x, z.z, z.radius, z.type, z.levelBonus]));
+    const toHubZones = zs => zs.map((z, i) => ({
+      id: `sp_${i + 1}`, name: z.name, x: z.x, z: z.z, radius: z.radius, type: z.category,
+      densityMult: z.category === 'sanctuary' ? 0.2 : Math.round((1 + (z.starBonus || 0) / 100) * 100) / 100,
+      levelBonus: Math.round((z.starBonus || 0) / 20)
+    }));
+    // The game knows exactly three zone types; anything else (e.g. the hub's boss_lair) is treated as apex.
+    function normalizeZoneCategory(c) { return ['sanctuary', 'peaks', 'apex'].includes(c) ? c : 'apex'; }
+    function studioZoneFromAny(z) {
+      return {
+        name: z.name || "Spawn Zone",
+        x: z.x || 0,
+        z: z.z || 0,
+        radius: z.radius || 500,
+        color: z.color || (z.type === 'sanctuary' ? '#22dd77' : z.type === 'apex' ? '#ff3355' : '#ff8833'),
+        category: normalizeZoneCategory(z.category || z.type),
+        starBonus: z.starBonus != null ? z.starBonus : (z.levelBonus != null ? z.levelBonus * 20 : 25)
+      };
+    }
+
+    function loadZonesFromStore() {
+      const p = ProjectStore.get();
+      const s = p.spawns || {};
+      const hubEdited = Array.isArray(s.zones) && hubZoneSig(s.zones) !== s._zonesSig;
+      const rawZones = hubEdited ? s.zones : (s.customZones || s.zones);
+      // Own write echoing back: keep the SAME array and zone objects (the shared overlay holds references to them while dragging).
+      if (!hubEdited && rawZones === customZones) return;
+      // An empty list is a valid state (blank world, everything deleted); demo zones only come from a brand-new store.
+      customZones = Array.isArray(rawZones) ? rawZones.map(studioZoneFromAny) : [];
+      if (p.spawns) {      // point the store at this page's array so the next echo is recognised as ours
+        p.spawns.customZones = customZones;
+        p.spawns.zones = toHubZones(customZones);
+        p.spawns._zonesSig = hubZoneSig(p.spawns.zones);
+      }
+    }
+
+    function syncProjectStore() {
+      if (isSyncingFromStore) return;
+      window.spawnZones = customZones;
+      const p = ProjectStore.get();
+      if (!p.spawns) p.spawns = {};
+      p.spawns.customZones = customZones;
+      p.spawns.zones = toHubZones(customZones);
+      p.spawns._zonesSig = hubZoneSig(p.spawns.zones);
+      p.spawns.settings = readSettings();
+      ProjectStore.save();
+    }
+
+    // Global ecology settings live in the sliders; persist them so they survive page navigation.
+    function readSettings() {
+      const g = id => document.getElementById(id);
+      return {
+        enableEcology: g('chkEcology').checked, globalSpawnMultiplier: parseFloat(g('rngGlobalRate').value),
+        liftPeakAltitude: g('chkPeakUnclamp').checked, peakMaxAltitude: parseInt(g('rngPeakAlt').value),
+        peakMaxTilt: parseInt(g('rngPeakTilt').value), enableSanctuary: g('chkSanctuary').checked,
+        sanctuaryRadius: parseInt(g('rngSanctuaryRad').value), enableApexWilderness: g('chkApex').checked,
+        apexWildernessRadius: exportApexRadius(), apexStarBonus: parseInt(g('rngApexStar').value) / 100.0,
+        peakStartAltitude: parseInt(g('rngPeakStart').value)
+      };
+    }
+    function loadSettingsIntoUi() {
+      const s = (ProjectStore.get().spawns || {}).settings;
+      if (!s) return;
+      const g = id => document.getElementById(id);
+      const num = (id, v) => { if (typeof v === 'number' && isFinite(v)) { widenSlider(id, v); g(id).value = v; } };
+      const bool = (id, v) => { if (typeof v === 'boolean') g(id).checked = v; };
+      bool('chkEcology', s.enableEcology); num('rngGlobalRate', s.globalSpawnMultiplier);
+      bool('chkPeakUnclamp', s.liftPeakAltitude); num('rngPeakAlt', s.peakMaxAltitude); num('rngPeakTilt', s.peakMaxTilt);
+      bool('chkSanctuary', s.enableSanctuary); num('rngSanctuaryRad', s.sanctuaryRadius);
+      bool('chkApex', s.enableApexWilderness); setApexFromFile(s.apexWildernessRadius);
+      if (typeof s.apexStarBonus === 'number') g('rngApexStar').value = Math.round(s.apexStarBonus * 100);
+      num('rngPeakStart', s.peakStartAltitude);
+    }
+
+    // Inspector for the selected zone: type (sanctuary / peaks / apex) and level-up chance per step.
+    const ZONE_COLORS = { sanctuary: '#22dd77', peaks: '#38bdf8', apex: '#ff3355' };
+    function refreshZoneInspector() {
+      const z = customZones[selectedZoneIdx];
+      const cat = document.getElementById('selZoneCat'), star = document.getElementById('rngZoneStar');
+      cat.disabled = star.disabled = !z;
+      if (z) {
+        cat.value = normalizeZoneCategory(z.category);
+        star.value = z.starBonus;
+        document.getElementById('valZoneStar').textContent = Math.round(z.starBonus) + '%';
+      } else {
+        document.getElementById('valZoneStar').textContent = 'select a zone';
+      }
+    }
+    document.getElementById('selZoneCat').addEventListener('change', e => {
+      const z = customZones[selectedZoneIdx];
+      if (!z) return;
+      z.category = e.target.value;
+      z.color = ZONE_COLORS[z.category];
+      syncProjectStore(); renderZoneList(); drawMap();
+    });
+    document.getElementById('rngZoneStar').addEventListener('input', e => {
+      const z = customZones[selectedZoneIdx];
+      if (!z) return;
+      z.starBonus = parseInt(e.target.value, 10);
+      document.getElementById('valZoneStar').textContent = z.starBonus + '%';
+      syncProjectStore();
+    });
+
+    function renderZoneList() {
+      refreshZoneInspector();
+      const c = document.getElementById('zoneListContainer');
+      if (!c) return;
+      c.innerHTML = '';
+      if (customZones.length === 0) {
+        c.innerHTML = '<div style="color:var(--text-muted); font-size:0.75rem; text-align:center; padding:10px;">No custom zones. Click ➕ New Spawn Zone.</div>';
+        return;
+      }
+
+      customZones.forEach((z, i) => {
+        const row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.justifyContent = 'space-between';
+        row.style.padding = '4px 8px';
+        row.style.background = (i === selectedZoneIdx) ? 'rgba(255, 136, 51, 0.25)' : 'rgba(255, 255, 255, 0.03)';
+        row.style.border = (i === selectedZoneIdx) ? '1px solid var(--accent)' : '1px solid transparent';
+        row.style.borderRadius = '4px';
+        row.style.fontSize = '0.78rem';
+        row.style.cursor = 'pointer';
+
+        const label = document.createElement('span');
+        label.textContent = `${i + 1}. ${z.name}`;
+        label.style.color = z.color;
+        label.onclick = () => {
+          selectedZoneIdx = i;
+          renderZoneList();
+          drawMap();
+        };
+
+        const info = document.createElement('span');
+        info.style.fontSize = '0.7rem';
+        info.style.color = 'var(--text-muted)';
+        info.style.fontFamily = 'monospace';
+        info.textContent = `r:${z.radius}m`;
+
+        const del = document.createElement('button');
+        del.textContent = '✕';
+        del.style.flex = '0';
+        del.style.padding = '1px 5px';
+        del.style.fontSize = '0.7rem';
+        del.style.color = '#f43f5e';
+        del.style.background = 'transparent';
+        del.style.border = 'none';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          deleteSpawnZone(i);
+        };
+
+        row.appendChild(label);
+        row.appendChild(info);
+        row.appendChild(del);
+        c.appendChild(row);
+      });
+    }
+
+    function addNewSpawnZone(customWx, customWz) {
+      const idx = customZones.length + 1;
+      let wx = typeof customWx === 'number' ? customWx : Math.round((Math.random() - 0.5) * WORLD_RADIUS * 0.7);
+      let wz = typeof customWz === 'number' ? customWz : Math.round((Math.random() - 0.5) * WORLD_RADIUS * 0.7);
+
+      const categories = [
+        { cat: 'apex', color: '#ff3355', name: 'Apex Predator Lair' },
+        { cat: 'peaks', color: '#38bdf8', name: 'Mountain Wyrm Nest' },
+        { cat: 'sanctuary', color: '#22dd77', name: 'Peaceful Glade Sanctuary' }
+      ];
+      const template = categories[idx % categories.length];
+
+      customZones.push({
+        name: `${template.name} #${idx}`,
+        x: wx,
+        z: wz,
+        radius: 650,
+        color: template.color,
+        category: template.cat,
+        starBonus: 35
+      });
+      selectedZoneIdx = customZones.length - 1;
+      syncProjectStore();
+      renderZoneList();
+      drawMap();
+    }
+    window.onBwNewItem = () => addNewSpawnZone();
+
+    function deleteSpawnZone(idx) {
+      customZones.splice(idx, 1);
+      if (selectedZoneIdx === idx) selectedZoneIdx = -1;
+      else if (selectedZoneIdx > idx) selectedZoneIdx--;
+      syncProjectStore();
+      renderZoneList();
+      drawMap();
+    }
+
+    function toggleZoneInteractionMode() {
+      zoneInteractionMode = zoneInteractionMode === 'place' ? 'select' : 'place';
+      const btn = document.getElementById('btnToggleZoneMode');
+      btn.textContent = zoneInteractionMode === 'place' ? 'Mode: Place' : 'Mode: Select/Drag';
+      btn.style.borderColor = zoneInteractionMode === 'select' ? 'var(--accent)' : 'var(--border)';
+    }
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('canvas-container'), {
+      onNewItem: () => addNewSpawnZone(),
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+        SCALE = (canvas.width / 2) / WORLD_RADIUS;
+        applyWorldScale();
+        initCreatures();
+        drawMap();
+      },
+      onModeChange: () => drawMap(),
+      onOpacityChange: () => drawMap()
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      SCALE = (canvas.width / 2) / WORLD_RADIUS;
+      applyWorldScale();
+      drawMap();
+    });
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        loadZonesFromStore();
+        if (selectedZoneIdx >= customZones.length) selectedZoneIdx = Math.max(-1, customZones.length - 1);
+        renderZoneList();
+        drawMap();
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    function updateSim() {
+      syncApexSlider();
+      const globalRate = parseFloat(document.getElementById('rngGlobalRate').value);
+      const peakAlt = parseInt(document.getElementById('rngPeakAlt').value);
+      const peakTilt = parseInt(document.getElementById('rngPeakTilt').value);
+      const sanctuaryRad = parseInt(document.getElementById('rngSanctuaryRad').value);
+      const apexRad = apexRadiusValue();
+      const apexStar = parseInt(document.getElementById('rngApexStar').value);
+
+      document.getElementById('valGlobalRate').textContent = globalRate.toFixed(1) + 'x';
+      document.getElementById('valPeakAlt').textContent = peakAlt + ' m';
+      document.getElementById('valPeakTilt').textContent = peakTilt + '°';
+      document.getElementById('valPeakStart').textContent = document.getElementById('rngPeakStart').value + ' m';
+      document.getElementById('valSanctuaryRad').textContent = sanctuaryRad + ' m';
+      document.getElementById('valApexRad').textContent = apexRad + (apexAuto ? ' m (automatic)' : ' m');
+      document.getElementById('valApexStar').textContent = apexStar + '%';
+      if (typeof syncProjectStore === 'function' && window.__spawnsReady) syncProjectStore();
+
+      drawMap();
+    }
+
+    function initCreatures() {
+      creatures = [];
+      const count = 350;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = Math.sqrt(Math.random()) * WORLD_RADIUS;
+        const wx = Math.cos(angle) * dist;
+        const wz = Math.sin(angle) * dist;
+        const distNorm = dist / WORLD_RADIUS;
+        let alt = Math.sin(wx * 0.001) * Math.cos(wz * 0.001) * 600 + (distNorm > 0.4 && distNorm < 0.8 ? 1400 : 80);
+        creatures.push({ wx, wz, alt });
+      }
+    }
+
+    function drawMap() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, CENTER_X, CENTER_Y, CENTER_X - 2, true);
+      // Better Continents' spawn map (bc_maps.js): its overlay and the stroke being drawn
+      if (BetterWorldsEngine.BcMaps) BetterWorldsEngine.BcMaps.drawOverlay(ctx, ['spawn'], (wx, wz) => ({ sx: CENTER_X + wx * SCALE, sy: CENTER_Y - wz * SCALE }), WorldState.get());
+
+      const sanctuaryOn = document.getElementById('chkSanctuary').checked;
+      const sanctuaryRad = parseInt(document.getElementById('rngSanctuaryRad').value);
+      const apexOn = document.getElementById('chkApex').checked;
+      const apexRad = apexRadiusValue();
+
+      // 1. Apex Wilderness Ring (Outer)
+      if (apexOn) {
+        ctx.strokeStyle = 'rgba(255, 51, 85, 0.45)';
+        ctx.fillStyle = 'rgba(255, 51, 85, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, apexRad * SCALE, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, CENTER_X - 4, 0, Math.PI * 2);
+        ctx.arc(CENTER_X, CENTER_Y, apexRad * SCALE, 0, Math.PI * 2, true);
+        ctx.fill();
+      }
+
+      // 2. High-Altitude Peaks Ring visualization
+      const peakUnclamp = document.getElementById('chkPeakUnclamp').checked;
+      if (peakUnclamp) {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, 6500 * SCALE, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 3. Peaceful Sanctuary Zone (Center)
+      if (sanctuaryOn) {
+        ctx.strokeStyle = 'rgba(34, 221, 119, 0.8)';
+        ctx.fillStyle = 'rgba(34, 221, 119, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, sanctuaryRad * SCALE, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 4. Custom Territorial Spawn Zones
+      customZones.forEach((z, idx) => {
+        const zx = CENTER_X + z.x * SCALE;
+        const zy = CENTER_Y - z.z * SCALE;
+        const radPx = z.radius * SCALE;
+        const isSel = (idx === selectedZoneIdx);
+
+        ctx.strokeStyle = z.color;
+        ctx.fillStyle = z.color + (isSel ? '33' : '18');
+        ctx.lineWidth = isSel ? 3 : 1.5;
+        ctx.setLineDash(isSel ? [] : [6, 6]);
+        ctx.beginPath();
+        ctx.arc(zx, zy, radPx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Center dot & icon
+        ctx.fillStyle = z.color;
+        ctx.beginPath();
+        ctx.arc(zx, zy, isSel ? 6 : 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = isSel ? 'bold 11px sans-serif' : '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(z.name, zx, zy - 8);
+
+        // Resize handle on right perimeter if selected
+        if (isSel) {
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = z.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(zx + radPx, zy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+      });
+
+      // Grid Rings
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let r = ringStep(WORLD_RADIUS); r <= WORLD_RADIUS; r += ringStep(WORLD_RADIUS)) {
+        ctx.beginPath();
+        ctx.arc(CENTER_X, CENTER_Y, r * SCALE, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 5. Draw Fauna entities (+Z is North -> CENTER_Y - c.wz * SCALE)
+      let activeCount = 0;
+      for (const c of creatures) {
+        const dist = Math.sqrt(c.wx * c.wx + c.wz * c.wz);
+        const px = CENTER_X + c.wx * SCALE;
+        const py = CENTER_Y - c.wz * SCALE;
+
+        let color = '#ffaa33'; // normal
+        let radius = 2.5;
+
+        if (sanctuaryOn && dist < sanctuaryRad) {
+          color = '#22dd77'; // peaceful
+          radius = 2;
+        } else if (c.alt > 1000 && peakUnclamp) {
+          color = '#38bdf8'; // mountain apex
+          radius = 3.5;
+        } else if (apexOn && dist >= apexRad) {
+          color = '#ff3355'; // apex outer danger
+          radius = 3;
+        }
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+        activeCount++;
+      }
+      document.getElementById('hudFauna').textContent = activeCount;
+    }
+
+    function respawnSimulation() {
+      initCreatures();
+      drawMap();
+    }
+
+    function applyPreset(name) {
+      document.getElementById('chkEcology').checked = true;
+      if (name === 'balanced') {
+        document.getElementById('rngGlobalRate').value = 1.0;
+        document.getElementById('chkPeakUnclamp').checked = true;
+        document.getElementById('rngPeakAlt').value = 3500;
+        document.getElementById('rngPeakTilt').value = 65;
+        document.getElementById('chkSanctuary').checked = true;
+        document.getElementById('rngSanctuaryRad').value = 500;
+        document.getElementById('chkApex').checked = true;
+        apexAuto = true;
+        document.getElementById('rngApexStar').value = 25;
+      } else if (name === 'haven') {
+        document.getElementById('rngGlobalRate').value = 0.8;
+        document.getElementById('chkPeakUnclamp').checked = true;
+        document.getElementById('rngPeakAlt').value = 3500;
+        document.getElementById('rngPeakTilt').value = 60;
+        document.getElementById('chkSanctuary').checked = true;
+        document.getElementById('rngSanctuaryRad').value = 1800;
+        document.getElementById('chkApex').checked = false;
+        apexAuto = true;
+        document.getElementById('rngApexStar').value = 15;
+      } else if (name === 'apex') {
+        document.getElementById('rngGlobalRate').value = 2.0;
+        document.getElementById('chkPeakUnclamp').checked = true;
+        document.getElementById('rngPeakAlt').value = 4500;
+        document.getElementById('rngPeakTilt').value = 75;
+        document.getElementById('chkSanctuary').checked = false;
+        document.getElementById('rngSanctuaryRad').value = 250;
+        document.getElementById('chkApex').checked = true;
+        apexAuto = false; document.getElementById('rngApexRad').value = Math.min(Number(document.getElementById('rngApexRad').max), Math.round(2500 * layoutRatio() / 250) * 250);   // a tight ring stays tight: 2500 m x ratio
+        document.getElementById('rngApexStar').value = 60;
+      } else if (name === 'alpine') {
+        document.getElementById('rngGlobalRate').value = 1.2;
+        document.getElementById('chkPeakUnclamp').checked = true;
+        document.getElementById('rngPeakAlt').value = 4500;
+        document.getElementById('rngPeakTilt').value = 75;
+        document.getElementById('chkSanctuary').checked = true;
+        document.getElementById('rngSanctuaryRad').value = 500;
+        document.getElementById('chkApex').checked = true;
+        apexAuto = true;
+        document.getElementById('rngApexStar').value = 35;
+      }
+      updateSim();
+    }
+
+    function exportConfig() {
+      syncProjectStore();
+      const cfg = {
+        enableEcology: document.getElementById('chkEcology').checked,
+        globalSpawnMultiplier: parseFloat(document.getElementById('rngGlobalRate').value),
+        liftPeakAltitude: document.getElementById('chkPeakUnclamp').checked,
+        peakMaxAltitude: parseInt(document.getElementById('rngPeakAlt').value),
+        peakMaxTilt: parseInt(document.getElementById('rngPeakTilt').value),
+        enableSanctuary: document.getElementById('chkSanctuary').checked,
+        sanctuaryRadius: parseInt(document.getElementById('rngSanctuaryRad').value),
+        enableApexWilderness: document.getElementById('chkApex').checked,
+        apexWildernessRadius: exportApexRadius(),
+        apexStarBonus: parseInt(document.getElementById('rngApexStar').value) / 100.0,
+        peakStartAltitude: parseInt(document.getElementById('rngPeakStart').value),
+        customZones: customZones
+      };
+      const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'better_spawns_config.json';
+      a.click();
+    }
+
+    function importConfig(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const cfg = JSON.parse(ev.target.result);
+          if (cfg.enableEcology !== undefined) document.getElementById('chkEcology').checked = cfg.enableEcology;
+          if (cfg.globalSpawnMultiplier !== undefined) document.getElementById('rngGlobalRate').value = cfg.globalSpawnMultiplier;
+          if (cfg.liftPeakAltitude !== undefined) document.getElementById('chkPeakUnclamp').checked = cfg.liftPeakAltitude;
+          if (cfg.peakMaxAltitude !== undefined) document.getElementById('rngPeakAlt').value = cfg.peakMaxAltitude;
+          if (cfg.peakMaxTilt !== undefined) document.getElementById('rngPeakTilt').value = cfg.peakMaxTilt;
+          if (cfg.enableSanctuary !== undefined) document.getElementById('chkSanctuary').checked = cfg.enableSanctuary;
+          if (cfg.sanctuaryRadius !== undefined) { widenSlider('rngSanctuaryRad', cfg.sanctuaryRadius); document.getElementById('rngSanctuaryRad').value = cfg.sanctuaryRadius; }
+          if (cfg.enableApexWilderness !== undefined) document.getElementById('chkApex').checked = cfg.enableApexWilderness;
+          setApexFromFile(cfg.apexWildernessRadius);
+          if (cfg.peakStartAltitude !== undefined) document.getElementById('rngPeakStart').value = cfg.peakStartAltitude;
+          if (cfg.apexStarBonus !== undefined) document.getElementById('rngApexStar').value = Math.round(cfg.apexStarBonus <= 1 ? cfg.apexStarBonus * 100 : cfg.apexStarBonus);
+          if (Array.isArray(cfg.customZones)) {
+            customZones = cfg.customZones.map(studioZoneFromAny);
+            selectedZoneIdx = -1;
+            syncProjectStore();
+            renderZoneList();
+          }
+          updateSim();
+        } catch (err) {
+          alert('Failed to import Spawns JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function getZoneHitAtScreen(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (clientY - rect.top) * (canvas.height / rect.height);
+      const wx = (sx - CENTER_X) / SCALE;
+      const wz = -(sy - CENTER_Y) / SCALE;
+
+      for (let i = customZones.length - 1; i >= 0; i--) {
+        const z = customZones[i];
+        const dist = Math.hypot(z.x - wx, z.z - wz);
+
+        // Check if hit resize handle on selected zone perimeter
+        if (i === selectedZoneIdx) {
+          const zx = CENTER_X + z.x * SCALE;
+          const zy = CENTER_Y - z.z * SCALE;
+          const handleX = zx + z.radius * SCALE;
+          if (Math.hypot(sx - handleX, sy - zy) <= 12) {
+            return { index: i, type: 'resize' };
+          }
+        }
+
+        if (dist <= z.radius) {
+          return { index: i, type: 'body' };
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const hit = getZoneHitAtScreen(e.clientX, e.clientY);
+
+      if (e.button === 2) {
+        // Right-click delete
+        e.preventDefault();
+        if (hit) {
+          deleteSpawnZone(hit.index);
+        }
+        return;
+      }
+
+      if (hit) {
+        selectedZoneIdx = hit.index;
+        if (hit.type === 'resize') {
+          isResizingZone = true;
+        } else {
+          isDraggingZoneCenter = true;
+        }
+        renderZoneList();
+        drawMap();
+      } else if (zoneInteractionMode === 'place') {
+        const rect = canvas.getBoundingClientRect();
+        const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const wx = Math.round((sx - CENTER_X) / SCALE);
+        const wz = Math.round(-(sy - CENTER_Y) / SCALE);
+        addNewSpawnZone(wx, wz);
+      } else {
+        selectedZoneIdx = -1;
+        renderZoneList();
+        drawMap();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingZoneCenter = false;
+      isResizingZone = false;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const mx = sx - CENTER_X;
+      const my = sy - CENTER_Y;
+      const wx = mx / SCALE;
+      const wz = -my / SCALE;
+      const dist = Math.sqrt(wx * wx + wz * wz);
+
+      if (selectedZoneIdx >= 0 && selectedZoneIdx < customZones.length) {
+        const z = customZones[selectedZoneIdx];
+        if (isDraggingZoneCenter) {
+          z.x = Math.round(wx);
+          z.z = Math.round(wz);
+          syncProjectStore();
+          renderZoneList();
+          drawMap();
+        } else if (isResizingZone) {
+          const newRad = Math.round(Math.hypot(wx - z.x, wz - z.z));
+          z.radius = Math.max(100, Math.min(zoneRadiusMax(), newRad));
+          syncProjectStore();
+          renderZoneList();
+          drawMap();
+        }
+      }
+
+      document.getElementById('hudCoords').textContent = `${Math.round(wx)}, ${Math.round(wz)}`;
+      document.getElementById('hudDist').textContent = `${Math.round(dist)}m`;
+
+      const sanctuaryRad = parseInt(document.getElementById('rngSanctuaryRad').value);
+      const apexRad = apexRadiusValue();
+
+      const zoneEl = document.getElementById('hudZone');
+      if (document.getElementById('chkSanctuary').checked && dist < sanctuaryRad) {
+        zoneEl.textContent = 'Sanctuary (Safe)';
+        zoneEl.style.color = 'var(--sanctuary)';
+      } else if (document.getElementById('chkApex').checked && dist >= apexRad) {
+        zoneEl.textContent = 'Apex Wilderness (Danger)';
+        zoneEl.style.color = 'var(--apex)';
+      } else {
+        zoneEl.textContent = 'Standard Frontier';
+        zoneEl.style.color = 'var(--text-muted)';
+      }
+    });
+
+    // Better Continents' spawn map (bc_maps.js): its card, and the brush on the map while "Paint on map" is on (zones are left alone meanwhile)
+    if (BetterWorldsEngine.BcMaps) {
+      const spawnMapCard = BetterWorldsEngine.BcMaps.mountCard(document.getElementById('bcSpawnMapHost'), 'spawn', { redraw: () => drawMap() });
+      if (spawnMapCard) BetterWorldsEngine.BcMaps.attachPainter(canvas, { kind: () => spawnMapCard.armed() ? 'spawn' : null,
+        toWorld: (sx, sy) => ({ wx: (sx - CENTER_X) / SCALE, wz: -(sy - CENTER_Y) / SCALE }), radius: () => spawnMapCard.radius(), strength: () => spawnMapCard.strength(), redraw: () => drawMap() });
+    } else document.getElementById('bcSpawnMapHost').textContent = 'bc_maps.js could not be loaded: the spawn map is not available.';
+
+    loadZonesFromStore();
+    loadSettingsIntoUi();
+    initCreatures();
+    renderZoneList();
+    updateSim();
+    window.__spawnsReady = true;
+  </script>
+</body>
+</html>

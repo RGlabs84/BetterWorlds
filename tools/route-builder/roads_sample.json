@@ -1,0 +1,34 @@
+{
+  "Format": 1,
+  "PaintMapClears": false,
+  "Roads": [
+    {
+      "Id": "sample.paved-road",
+      "Name": "Sample paved road (paint and tree clearing only)",
+      "Group": "sample",
+      "Style": 1,
+      "Width": 4.0,
+      "Enabled": true,
+      "Clear": true,
+      "ClearMargin": 1.5,
+      "DryOnly": true,
+      "Carve": false,
+      "MaxGrade": 0.2,
+      "Points": [-1200, -300, -900.5, -250.25, -400, -120, 150, 80, 700, 310, 1250, 420]
+    },
+    {
+      "Id": "sample.carved-pass",
+      "Name": "Sample carved mountain pass",
+      "Group": "sample",
+      "Style": 0,
+      "Width": 3.5,
+      "Enabled": true,
+      "Clear": true,
+      "ClearMargin": 2.0,
+      "DryOnly": false,
+      "Carve": true,
+      "MaxGrade": 0.25,
+      "Waypoints": [{ "x": 300, "y": 0, "z": 600 }, { "x": 420, "y": 0, "z": 900 }, { "x": 520, "y": 0, "z": 1250 }]
+    }
+  ]
+}

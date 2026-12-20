@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The preloader patcher of BetterWorlds 0.12.0 (ported from BetterContinents 0.12.0): BepInEx/patchers/BetterWorlds.Compat.dll. Only Mono.Cecil and BepInEx, which the preloader provides. -->
+  <PropertyGroup>
+    <TargetFramework>net4.8</TargetFramework>
+    <AssemblyName>BetterWorlds.Compat</AssemblyName>
+    <RootNamespace>BetterWorlds.Compat</RootNamespace>
+    <LangVersion>9</LangVersion>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <PathMap>$(MSBuildProjectDirectory)=BetterWorlds.Compat,$(NuGetPackageRoot)=nuget/</PathMap>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <Deterministic>true</Deterministic>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.12.0</Version>
+    <LibsToolsDir Condition="'$(LibsToolsDir)' == ''">$(MSBuildThisFileDirectory)../../libs-Tools</LibsToolsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Mono.Cecil">
+      <HintPath>$(LibsToolsDir)/Mono.Cecil.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx">
+      <HintPath>$(LibsToolsDir)/BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

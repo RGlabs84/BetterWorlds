@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BetterWorlds.Lands</RootNamespace>
+    <AssemblyName>BetterWorlds.Lands</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.11.2</Version>
+    <Company>Wubarrk</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The offline test harness (tools/test-harness/biomeupgrade) runs the labelling and coverage rules on a hand-made map. Inert at runtime. -->
+    <InternalsVisibleTo Include="Harness" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterWorlds.Director\BetterWorlds.Director.csproj" />
+  </ItemGroup>
+</Project>

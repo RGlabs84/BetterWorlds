@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWeather Studio | Atmospheric Radar, Jet Stream Arrows & Squall Tracker</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg: #090e14;
+      --panel: #111a24;
+      --border: #1a2837;
+      --radar-green: #00ff66;
+      --radar-cyan: #00e5ff;
+      --radar-yellow: #ffcc00;
+      --radar-red: #ff3333;
+      --text: #e1e8f0;
+      --muted: #7d90a1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 390px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+    }
+    h1 { font-size: 1.12rem; color: var(--radar-yellow); }
+    .subtitle { font-size: 0.74rem; color: var(--muted); margin-bottom: 2px; }
+    .hint-text { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--radar-cyan);
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+    .slider-val { font-family: monospace; color: var(--radar-cyan); font-weight: bold; }
+    input[type="range"] { width: 100%; accent-color: var(--radar-cyan); margin-top: 2px; }
+    input[type="text"], select {
+      width: 100%;
+      background: #0b1219;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .grid-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .btn-row { display: flex; gap: 6px; }
+    button {
+      flex: 1;
+      padding: 7px 9px;
+      background: #172432;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { background: #203144; border-color: var(--radar-cyan); }
+    button.active { background: #006655; border-color: var(--radar-green); color: #fff; }
+    button.primary { background: #007799; color: #fff; border-color: var(--radar-cyan); font-size: 0.78rem; }
+    button.primary:hover { background: #0099cc; }
+    button.new-btn {
+      background: rgba(0, 255, 102, 0.16);
+      border-color: var(--radar-green);
+      color: #6ee7b7;
+    }
+    button.new-btn:hover {
+      background: var(--radar-green);
+      color: #041a0d;
+    }
+    button.danger {
+      background: rgba(255, 51, 51, 0.15);
+      border-color: var(--radar-red);
+      color: #fca5a5;
+    }
+    button.danger:hover {
+      background: var(--radar-red);
+      color: #fff;
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 125px;
+      overflow-y: auto;
+    }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 9px;
+      background: #0c141d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .list-item:hover { border-color: var(--radar-cyan); }
+    .list-item.active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--radar-cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+    .badge {
+      font-size: 0.68rem;
+      font-family: monospace;
+      color: var(--radar-yellow);
+      background: rgba(255, 204, 0, 0.12);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+    #viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #0a141e 0%, #04080d 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: #060b10;
+      box-shadow: 0 0 60px rgba(0, 255, 102, 0.08);
+      cursor: crosshair;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(17, 26, 36, 0.9);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-family: monospace;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1.45;
+    }
+    .hud-overlay span { color: var(--radar-green); }
+    #hud-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 18, 25, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>⛈️ BetterWeather Radar</h1>
+      <div class="subtitle">Weather Pattern Arrows, Jet Streams & Squall Cells</div>
+    </div>
+
+    <!-- 1-Click Weather & Climate Presets -->
+    <div class="section" style="background:rgba(0,229,255,0.06); border-color:rgba(0,229,255,0.25);">
+      <div class="section-title" style="color:var(--radar-cyan);">⚡ 1-Click Climate Presets</div>
+      <div class="hint-text" style="margin:-2px 0 6px;">🔒 = also locks one weather type worldwide (choose "Unlocked" below to undo).</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+        <button type="button" onclick="applyWeatherPreset('calmSailing')" title="Forces a gentle steady wind (45 deg, 35%) and small slow squalls. Weather stays natural.">⛵ Calm Sailing</button>
+        <button type="button" onclick="applyWeatherPreset('hurricaneSquall')" title="LOCKS ThunderStorm weather in every biome, forces a 95% southerly gale, large fast squalls.">🌀 Hurricane Squall 🔒</button>
+        <button type="button" onclick="applyWeatherPreset('thunderstorm')" title="LOCKS ThunderStorm weather in every biome, forces a 75% westerly wind.">⚡ Thunderstorm 🔒</button>
+        <button type="button" onclick="applyWeatherPreset('arcticBlizzard')" title="LOCKS SnowStorm weather in every biome, forces an 85% northerly wind.">❄️ Arctic Blizzard 🔒</button>
+      </div>
+    </div>
+
+    <!-- Tool Mode Selector -->
+    <div class="section">
+      <div class="section-title">1. Radar Plotting Tool</div>
+      <div class="btn-row">
+        <button id="modePatternBtn" class="active">🌬️ Plot Weather Pattern Arrows</button>
+        <button id="modeSquallBtn">⛈️ Plot Squall Cells & Vectors</button>
+      </div>
+    </div>
+
+    <!-- Weather Patterns / Jet Stream Tracks (with Arrows!) -->
+    <div class="section" id="patternSection">
+      <div class="section-title">2. Weather Patterns & Wind Tracks (➔)</div>
+      <div class="hint-text" style="margin-top:-2px;">Draw directional weather corridors. They are exported as <code>WeatherPatterns</code> exactly as drawn.</div>
+      <div class="btn-row">
+        <button class="new-btn" id="btnNewPattern">➕ New Weather Pattern</button>
+        <button class="danger" id="btnDeletePattern" style="flex:0 0 auto;">🗑️ Delete</button>
+      </div>
+      <div id="patternList" class="item-list"></div>
+
+      <div class="control-row"><span>Pattern Name</span></div>
+      <input type="text" id="patternName" value="Northern Polar Jet Stream">
+
+      <div class="control-row">
+        <span>Weather Front Type</span>
+        <select id="patternType" style="width:165px;">
+          <option value="ThunderStorm">⚡ Thunderstorm Front</option>
+          <option value="SnowStorm">❄️ Blizzard Jet Stream</option>
+          <option value="Rain">🌧️ Monsoon Rain Band</option>
+          <option value="Misty">🌫️ Dense Fog Corridor</option>
+          <option value="Ashlands_CinderRain">🔥 Ashlands Cinder Gale</option>
+          <option value="Clear">☀️ Trade Wind Corridor</option>
+        </select>
+      </div>
+      <div class="hint-text">The environment this corridor represents (real Valheim environment name, exported as <code>type</code>).</div>
+
+      <div>
+        <div class="control-row">
+          <span>Wind Flow Velocity</span>
+          <span class="slider-val" id="val-pat-speed">18 m/s</span>
+        </div>
+        <input type="range" id="slider-pat-speed" min="4" max="40" step="1" value="18">
+        <div class="hint-text">Speed value stored with this track (exported as <code>speed</code>).</div>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Front Corridor Width</span>
+          <span class="slider-val" id="val-pat-width">1100 m</span>
+        </div>
+        <input type="range" id="slider-pat-width" min="400" max="3000" step="50" value="1100">
+        <div class="hint-text">Corridor width stored with this track (exported as <code>width</code>).</div>
+      </div>
+      <div class="btn-row">
+        <button id="btnReversePattern" title="Reverse wind arrow direction">⇄ Reverse Arrows</button>
+        <button id="btnUndoPatternPt">↶ Undo Pt</button>
+        <button class="danger" id="btnClearPatternPts">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- Dynamic Squall Cells (with Velocity Vector Arrows!) -->
+    <div class="section" id="squallSection">
+      <div class="section-title">3. Storm Squall Cells & Velocity Arrows</div>
+      <div class="hint-text" style="margin-top:-2px;">Storm cells the game reads from <code>Squalls</code>: <strong>click the map</strong> to set the cell's position at world time 0, <strong>drag the arrow tip</strong> to set its velocity (vx, vz in m/s). The cell then drifts and wraps around the world.</div>
+      <div class="btn-row">
+        <button class="new-btn" id="btnNewSquall">➕ New Squall Cell</button>
+        <button class="danger" id="btnDeleteSquall" style="flex:0 0 auto;">🗑️ Delete</button>
+      </div>
+      <div id="squallList" class="item-list"></div>
+
+      <div class="control-row">
+        <span>Cell Type</span>
+        <select id="squallType" style="width:165px; padding:4px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+          <option value="storm">Storm (ThunderStorm weather)</option>
+          <option value="blizzard">Blizzard (SnowStorm weather)</option>
+          <option value="gale">Gale (wind only)</option>
+        </select>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Active Squall Radius</span>
+          <span class="slider-val" id="val-squall-radius">2500 m</span>
+        </div>
+        <input type="range" id="slider-squall-radius" min="600" max="4500" step="100" value="2500">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Propagation Speed</span>
+          <span class="slider-val" id="val-squall-speed">15 m/s</span>
+        </div>
+        <input type="range" id="slider-squall-speed" min="0" max="40" step="1" value="15">
+        <div class="hint-text">Global storm-cell speed setting (<code>SquallSpeed</code>). Each listed cell moves with its own velocity arrow (vx, vz).</div>
+      </div>
+      <label class="control-row" style="cursor:pointer;">
+        <span><input type="checkbox" id="chk-biome-skies"> Biome skies: a cell wears the sky of the land under it</span>
+      </label>
+      <div class="hint-text" style="margin-top:-4px;">On (default): snow storms over mountains, ash over the Ashlands, Mistlands thunder, Deep North blizzards, swamp rain. Off: ThunderStorm, Rain and SnowStorm over every biome. Exported as <code>BiomeSkies</code>.</div>
+      <label class="control-row" style="cursor:pointer;">
+        <span><input type="checkbox" id="chk-cell-surge"> Cells raise the sea</span>
+      </label>
+      <div class="hint-text" style="margin-top:-4px;">On (default): BetterOceans makes the sea stronger inside a storm cell, as it does inside a Devastating Storm (its own storm-surge setting decides how much; off there = no effect). Exported as <code>CellSurge</code>.</div>
+      <div class="btn-row">
+        <button id="btnToggleSim" title="The dashed ring is a preview of where the cell drifts. Pausing it changes nothing in the exported data">⏸️ Pause Preview</button>
+        <button class="primary" id="btn-surge" title="Moves the selected cell's start position to the world centre (0, 0)">⌖ Move Cell To Centre</button>
+      </div>
+    </div>
+
+    <!-- Global Wind & Climate Override -->
+    <div class="section">
+      <div class="section-title">4. Global Wind & Climate Lock</div>
+      <label class="control-row" style="cursor:pointer;">
+        <span><input type="checkbox" id="chk-force-wind"> Force a constant wind everywhere</span>
+      </label>
+      <div class="hint-text" style="margin-top:-4px;">Off (default) = the game's natural wind plus storm-cell gusts. On = the same wind in every biome all the time.</div>
+      <div>
+        <div class="control-row">
+          <span>Wind Angle</span>
+          <span class="slider-val" id="val-wind-angle">45°</span>
+        </div>
+        <input type="range" id="slider-wind-angle" min="0" max="360" step="5" value="45">
+        <div class="hint-text">Dominant wind direction (0° = North, 90° = East, 180° = South, 270° = West).</div>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Wind Intensity</span>
+          <span class="slider-val" id="val-wind-speed">60%</span>
+        </div>
+        <input type="range" id="slider-wind-speed" min="0.05" max="1.0" step="0.05" value="0.6">
+        <div class="hint-text">Overall wind force affecting sail fullness and wave chop.</div>
+      </div>
+      <div>
+        <div class="control-row"><span>Weather Override</span></div>
+        <select id="sel-weather-lock" style="width:100%; padding:5px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;"></select>
+        <div class="hint-text">"Unlocked" = natural weather per biome (default). Anything else forces that environment in every biome until removed.</div>
+      </div>
+    </div>
+
+    <!-- Devastating Storms (ported from Ragnarok's Wrath) -->
+    <div class="section" id="stormEventsSection">
+      <div class="section-title">5. Devastating Storms</div>
+      <div class="hint-text" style="margin-top:-2px;">A real game event (the banner, timer, music and network sync are the game's) that starts on a real-time schedule at a player out in the wild. Same names, settings and defaults as Ragnarok's Wrath, so a world moves between the two. Exported as <code>StormEvents</code>.
+        <strong>If Ragnarok's Wrath is installed on the server it keeps the storms and these settings are ignored.</strong> Every player needs BetterWorlds to see a storm.</div>
+      <label class="control-row" style="cursor:pointer;">
+        <span><input type="checkbox" id="chk-storms-on"> Run Devastating Storms (when Ragnarok's Wrath is not installed)</span>
+      </label>
+      <div id="stormEventsBody" style="display:flex; flex-direction:column; gap:8px;">
+        <div><div class="control-row"><span>Shortest gap between storms</span><span class="slider-val" id="val-se-min"></span></div>
+          <input type="range" id="slider-se-min" min="60" max="86400" step="60" value="3600"></div>
+        <div><div class="control-row"><span>Longest gap (a storm is certain by then)</span><span class="slider-val" id="val-se-max"></span></div>
+          <input type="range" id="slider-se-max" min="120" max="172800" step="60" value="10800"></div>
+        <div><div class="control-row"><span>Duration (game seconds)</span><span class="slider-val" id="val-se-dur"></span></div>
+          <input type="range" id="slider-se-dur" min="30" max="3600" step="10" value="300"></div>
+        <div><div class="control-row"><span>Storm radius</span><span class="slider-val" id="val-se-range"></span></div>
+          <input type="range" id="slider-se-range" min="32" max="1024" step="8" value="96"></div>
+        <div><div class="control-row"><span>Keep away from bases</span><span class="slider-val" id="val-se-avoid"></span></div>
+          <input type="range" id="slider-se-avoid" min="0" max="64" step="1" value="30">
+          <div class="hint-text">A storm does not anchor within this distance of anything player-built; if every player is at their base it waits. 0 = anywhere.</div></div>
+        <div><div class="control-row"><span>Chance of a dry storm</span><span class="slider-val" id="val-se-dry"></span></div>
+          <input type="range" id="slider-se-dry" min="0" max="1" step="0.05" value="0.5"></div>
+        <label class="control-row" style="cursor:pointer;"><span><input type="checkbox" id="chk-se-force"> Give the storm its own sky</span></label>
+        <div class="hint-text" style="margin-top:-4px;">Off (default): the storm has the world's own weather. On: wet storms show the wet sky, dry storms the dry one (thunder without rain, which is what lets lightning strike in Ragnarok's Wrath).</div>
+        <div class="control-row"><span>Wet sky</span><select id="sel-se-wet" style="width:60%;"></select></div>
+        <div class="control-row"><span>Dry sky</span><select id="sel-se-dryenv" style="width:60%;"></select></div>
+        <label class="control-row" style="cursor:pointer;"><span><input type="checkbox" id="chk-se-announce"> Tell everyone when a storm gathers and passes</span></label>
+      </div>
+    </div>
+
+    <!-- Seasons -->
+    <div class="section" id="seasonsSection">
+      <div class="section-title">6. Seasons</div>
+      <div class="hint-text" style="margin-top:-2px;">Which season it is, as a value other parts read (BetterOceans turns and strengthens the ocean currents with it). It changes nothing else: no fire, plague, cold or farming effects. Read from Ragnarok's Wrath, Seasonality or Seasons by shudnal when one is installed; otherwise the game counts world days. <strong>Auto</strong> does that; <strong>Count days here</strong> ignores the season mods; <strong>Off</strong> keeps it Spring. Exported as <code>Seasons</code>.</div>
+      <div class="control-row"><span>Source</span>
+        <select id="sel-season-mode" style="width:66%;">
+          <option value="auto">Auto (season mod, else days)</option>
+          <option value="own">Count days here</option>
+          <option value="off">Off (always Spring)</option>
+        </select></div>
+      <div id="seasonsBody" style="display:flex; flex-direction:column; gap:8px;">
+        <div><div class="control-row"><span>Season length (when counting days)</span><span class="slider-val" id="val-season-len"></span></div>
+          <input type="range" id="slider-season-len" min="1" max="120" step="1" value="7"></div>
+        <label class="control-row" style="cursor:pointer;"><span><input type="checkbox" id="chk-season-announce"> Tell everyone when the season turns (own count only)</span></label>
+      </div>
+    </div>
+
+    <!-- Atmospheric Radar Legend -->
+    <div class="section">
+      <div class="section-title">Radar Visual Legend</div>
+      <div style="display:flex; flex-direction:column; gap:5px; font-size:0.75rem;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#00e5ff; border:1px solid #00ff66;"></span>
+          <span><strong>Cyan / Green Vectors:</strong> Trade Winds & Fair Corridors</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#ffcc00; border:1px solid #e6b800;"></span>
+          <span><strong>Amber Vortices:</strong> Heavy Rain Bands & Fog Banks</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:#ff3333; border:1px solid #ff6666;"></span>
+          <span><strong>Crimson Squalls:</strong> Severe Thunderstorms & Cinder Gales</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export & Import -->
+    <div class="section">
+      <div class="section-title">7. Import / Export</div>
+      <div class="btn-row">
+        <button class="primary" id="btn-export">💾 Export weather.json</button>
+        <button id="btn-import">📂 Import JSON</button>
+      </div>
+      <div class="hint-text" id="export-note"></div>
+      <input type="file" id="file-input" style="display:none;" accept=".json">
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div class="hud-overlay">
+      Cursor: <span id="hud-coord">X: 0 m, Z: 0 m</span><br>
+      Tool Mode: <span id="hud-mode">Weather Pattern Arrows</span><br>
+      Active Track: <span id="hud-active">Northern Polar Jet Stream</span><br>
+      Sweep Angle: <span id="hud-sweep">0°</span> | Cells: <span id="hud-cells">0</span> · Tracks: <span id="hud-tracks">0</span>
+    </div>
+    <canvas id="radarCanvas" width="720" height="720"></canvas>
+    <div id="hud-hint">Left-Click Map: Plot Weather Pattern Point & Wind Arrow ➔ | Drag Point or Squall Arrowhead: Adjust Vector | Right-Click: Delete</div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop, distToSegment2D } = BetterWorldsEngine;
+    const canvas = document.getElementById('radarCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+
+    // Large worlds (up to a 100 km radius): storm cells and weather corridors may be bigger than in a 10 km world; the game accepts up to 6000 m.
+    const sizeSliders = { 'slider-squall-radius': [4500, 6000, 100], 'slider-pat-width': [3000, 6000, 50] };
+    function widenSlider(id, v) {
+      const el = document.getElementById(id);
+      if (el && typeof v === 'number' && isFinite(v) && v > Number(el.max)) el.max = Math.min(6000, Math.ceil(v / Number(el.step || 1)) * Number(el.step || 1));
+    }
+    function applyWorldScale() {
+      for (const id of Object.keys(sizeSliders)) {
+        const [base, cap, step] = sizeSliders[id];
+        const el = document.getElementById(id);
+        const want = Math.min(cap, Math.max(base, Math.round(base * WORLD_RADIUS / 10000 / step) * step));
+        if (el && Number(el.max) < want) el.max = want;
+      }
+    }
+    applyWorldScale();
+
+    const PATTERN_COLORS = {
+      ThunderStorm: '#ffcc00',
+      SnowStorm: '#99ebff',
+      Rain: '#00e5ff',
+      Misty: '#c084fc',
+      Ashlands_CinderRain: '#ff5522',
+      Clear: '#00ff66'
+    };
+
+    const storedWeather = ProjectStore.get().weather || {};
+
+    // Normalise IN PLACE and return the same array: the shared selection overlay holds references to these objects while
+    // dragging, so store echoes must never replace them with copies.
+    function adoptPatterns(arr) {
+      arr.forEach((p, idx) => {
+        p.id = p.id || ('pat_' + idx);
+        p.name = p.name || `Weather Pattern #${idx + 1}`;
+        p.type = (p.type === 'CinderRain' ? 'Ashlands_CinderRain' : (p.type || 'ThunderStorm'));
+        p.speed = p.speed || 18;
+        p.width = p.width || 1100;
+        if (!Array.isArray(p.points)) p.points = [];
+        p.points.forEach(pt => { pt.x = Math.round(pt.x); pt.z = Math.round(pt.z); });
+      });
+      return arr;
+    }
+    function adoptSqualls(arr) {
+      arr.forEach((s, idx) => {
+        s.id = s.id || ('sq_' + idx);
+        s.name = s.name || `Squall Cell #${idx + 1}`;
+        s.x = Math.round(s.x ?? s.center?.x ?? -3200);
+        s.z = Math.round(s.z ?? s.center?.z ?? 4500);
+        s.vx = s.vx ?? s.velocity?.x ?? 36;
+        s.vz = s.vz ?? s.velocity?.z ?? -14;
+        s.radius = s.radius || 1500;
+        s.type = s.type || 'storm';
+      });
+      return arr;
+    }
+
+    // An empty list is a valid state (blank world, everything deleted); demo content only comes from a brand-new store.
+    window.weatherPatterns = Array.isArray(storedWeather.patterns) ? adoptPatterns(storedWeather.patterns) : [];
+    window.squalls = Array.isArray(storedWeather.squalls) ? adoptSqualls(storedWeather.squalls) : [];
+
+    let radarToolMode = 'pattern'; // 'pattern' | 'squall'
+    let selectedPatternIdx = 0;
+    let selectedSquallIdx = 0;
+    let simPaused = false;
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Environment names that exist in Valheim 1.0.x EnvMan (anything else is a silent no-op in the game).
+    const REAL_ENVIRONMENTS = [
+      ['', 'Unlocked (natural weather per biome)'],
+      ['Clear', 'Clear'], ['Misty', 'Misty'], ['DeepForest Mist', 'Black Forest mist'], ['Heath clear', 'Plains clear'],
+      ['LightRain', 'Light rain'], ['Rain', 'Rain'], ['ThunderStorm', 'Thunderstorm'], ['SwampRain', 'Swamp rain'],
+      ['Snow', 'Snow'], ['SnowStorm', 'Snowstorm / blizzard'], ['Twilight_Clear', 'Mountain clear (twilight)'],
+      ['Twilight_Snow', 'Mountain snow'], ['Twilight_SnowStorm', 'Mountain snowstorm'],
+      ['Ashlands_ashrain', 'Ashlands ash rain'], ['Ashlands_CinderRain', 'Ashlands cinder rain'], ['Ashlands_storm', 'Ashlands storm'],
+      ['Ashlands_misty', 'Ashlands mist'], ['Ashlands_meteorshower', 'Ashlands meteor shower'], ['Ashlands_SeaStorm', 'Ashlands sea storm'],
+      ['Mistlands_clear', 'Mistlands clear'], ['Mistlands_rain', 'Mistlands rain'], ['Mistlands_thunder', 'Mistlands thunder']
+    ];
+    const REAL_ENV_NAMES = new Set(REAL_ENVIRONMENTS.map(e => e[0]));
+    const numOr = (v, d) => (typeof v === 'number' && Number.isFinite(v)) ? v : d;
+
+    // ---- Devastating Storms and Seasons (ported from Ragnarok's Wrath; the ranges and defaults are the game's, and the game clamps again on load) ----
+    const clampNum = (v, lo, hi, d) => Math.min(hi, Math.max(lo, numOr(v, d)));
+    const STORM_SKY_NAMES = REAL_ENVIRONMENTS.map(e => e[0]).filter(n => n).concat(['Eikthyr']);   // Eikthyr: dark, thundery, no rain (the dry storm's sky)
+    const skyOr = (v, d) => (typeof v === 'string' && STORM_SKY_NAMES.includes(v.trim())) ? v.trim() : d;
+    function adoptStormEvents(o) {
+      o = (o && typeof o === 'object') ? o : {};
+      return {
+        Mode: String(o.Mode || 'auto').trim().toLowerCase() === 'off' ? 'off' : 'auto',
+        MinIntervalSeconds: clampNum(o.MinIntervalSeconds, 60, 86400, 3600),
+        MaxIntervalSeconds: clampNum(o.MaxIntervalSeconds, 120, 172800, 10800),
+        DurationSeconds: clampNum(o.DurationSeconds, 30, 3600, 300),
+        RangeMeters: clampNum(o.RangeMeters, 32, 1024, 96),
+        AvoidBaseMeters: clampNum(o.AvoidBaseMeters, 0, 64, 30),
+        ForceWeather: o.ForceWeather === true,
+        WetEnvironment: skyOr(o.WetEnvironment, 'ThunderStorm'),
+        DryEnvironment: skyOr(o.DryEnvironment, 'Eikthyr'),
+        DryChance: clampNum(o.DryChance, 0, 1, 0.5),
+        Announce: o.Announce !== false
+      };
+    }
+    function adoptSeasons(o) {
+      o = (o && typeof o === 'object') ? o : {};
+      const m = String(o.Mode || 'auto').trim().toLowerCase();
+      return { Mode: (m === 'own' || m === 'off') ? m : 'auto', LengthDays: Math.round(clampNum(o.LengthDays, 1, 120, 7)), Announce: o.Announce !== false };
+    }
+    const savedCfg = storedWeather.config || {};
+
+    // Wind: -1/-1 = natural (the default). The sliders remember their last values while "force wind" is off.
+    let uiWindAngle = numOr(savedCfg._uiWindAngle, 45);
+    let uiWindIntensity = numOr(savedCfg._uiWindIntensity, 0.6);
+    let config = {
+      DynamicSquallsEnabled: savedCfg.DynamicSquallsEnabled !== false,
+      SquallSpeed: numOr(savedCfg.SquallSpeed, 15.0),
+      StormFrequency: numOr(savedCfg.StormFrequency, 0.35),
+      StormCellRadius: numOr(savedCfg.StormCellRadius, 2500.0),
+      GlobalWindMultiplier: numOr(savedCfg.GlobalWindMultiplier, 1.0),
+      ForcedWindAngle: numOr(savedCfg.ForcedWindAngle, -1),
+      ForcedWindIntensity: numOr(savedCfg.ForcedWindIntensity, -1),
+      ForcedWeatherName: REAL_ENV_NAMES.has(savedCfg.ForcedWeatherName || '') ? (savedCfg.ForcedWeatherName || '') : '',
+      DeepNorthWeatherMapSync: savedCfg.DeepNorthWeatherMapSync !== false,
+      BiomeSkies: savedCfg.BiomeSkies !== false,
+      CellSurge: savedCfg.CellSurge !== false,
+      StormEvents: adoptStormEvents(savedCfg.StormEvents),
+      Seasons: adoptSeasons(savedCfg.Seasons)
+    };
+    function windForced() { return config.ForcedWindAngle >= 0 && config.ForcedWindIntensity >= 0; }
+    function setWindForced(on) {
+      config.ForcedWindAngle = on ? uiWindAngle : -1;
+      config.ForcedWindIntensity = on ? uiWindIntensity : -1;
+    }
+
+    // With nothing defined these return a detached placeholder (never added to the project) so callers cannot crash.
+    function getActivePattern() {
+      if (window.weatherPatterns.length === 0) {
+        return { id: 'none', name: '(no weather track)', type: 'ThunderStorm', speed: 18, width: 1100, points: [] };
+      }
+      if (selectedPatternIdx < 0 || selectedPatternIdx >= window.weatherPatterns.length) {
+        selectedPatternIdx = 0;
+      }
+      return window.weatherPatterns[selectedPatternIdx];
+    }
+
+    function getActiveSquall() {
+      if (window.squalls.length === 0) {
+        return { id: 'none', name: '(no squall cell)', x: 0, z: 0, vx: 0, vz: 0, radius: 1500, type: 'storm' };
+      }
+      if (selectedSquallIdx < 0 || selectedSquallIdx >= window.squalls.length) {
+        selectedSquallIdx = 0;
+      }
+      return window.squalls[selectedSquallIdx];
+    }
+
+    let isSyncingFromStore = false;
+
+    function syncWeatherToProjectStore() {
+      if (isSyncingFromStore) return;
+      const proj = ProjectStore.get();
+      if (!proj.weather) proj.weather = {};
+      proj.weather.globalWindSpeed = config.SquallSpeed;
+      proj.weather.windAngleDeg = config.ForcedWindAngle >= 0 ? config.ForcedWindAngle : uiWindAngle;
+      proj.weather.config = Object.assign({}, config, { _uiWindAngle: uiWindAngle, _uiWindIntensity: uiWindIntensity });
+      proj.weather.patterns = window.weatherPatterns;
+      proj.weather.squalls = window.squalls;
+      ProjectStore.save(false);
+    }
+
+    function setRadarToolMode(mode) {
+      radarToolMode = mode;
+      document.getElementById('modePatternBtn').classList.toggle('active', mode === 'pattern');
+      document.getElementById('modeSquallBtn').classList.toggle('active', mode === 'squall');
+      document.getElementById('hud-mode').textContent = mode === 'pattern'
+        ? 'Weather Pattern Arrows (Click to plot path)'
+        : 'Squall Cells & Vectors (Click to place / drag arrow tip)';
+      updateUI();
+    }
+
+    document.getElementById('modePatternBtn').addEventListener('click', () => setRadarToolMode('pattern'));
+    document.getElementById('modeSquallBtn').addEventListener('click', () => setRadarToolMode('squall'));
+
+    function updateUI() {
+      // Pattern List
+      const patList = document.getElementById('patternList');
+      patList.innerHTML = '';
+      const activePat = getActivePattern();
+      window.weatherPatterns.forEach((p, idx) => {
+        const col = PATTERN_COLORS[p.type] || '#00e5ff';
+        const div = document.createElement('div');
+        div.className = 'list-item' + (idx === selectedPatternIdx ? ' active' : '');
+        div.innerHTML = `
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col};"></span>
+            <span>${esc(p.name)}</span>
+          </span>
+          <span class="badge"${p.points.length < 2 ? ' title="A storm track needs at least two points; it is not exported until it has them" style="color:#e8a33d;"' : ''}>${p.points.length} pts${p.points.length < 2 ? ' (needs 2)' : ''} · ${p.speed}m/s</span>
+        `;
+        div.addEventListener('click', () => {
+          selectedPatternIdx = idx;
+          setRadarToolMode('pattern');
+        });
+        patList.appendChild(div);
+      });
+
+      ['patternName', 'patternType', 'slider-pat-speed', 'slider-pat-width', 'btnDeletePattern', 'btnReversePattern', 'btnUndoPatternPt', 'btnClearPatternPts']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.disabled = window.weatherPatterns.length === 0; });
+      ['slider-squall-radius', 'btnDeleteSquall', 'btn-surge', 'squallType']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.disabled = window.squalls.length === 0; });
+      document.getElementById('patternName').value = activePat.name;
+      document.getElementById('patternType').value = activePat.type || 'ThunderStorm';
+      document.getElementById('slider-pat-speed').value = activePat.speed;
+      document.getElementById('val-pat-speed').textContent = `${activePat.speed} m/s`;
+      widenSlider('slider-pat-width', activePat.width);
+      document.getElementById('slider-pat-width').value = activePat.width;
+      document.getElementById('val-pat-width').textContent = `${activePat.width} m`;
+
+      // Squall List
+      const sqList = document.getElementById('squallList');
+      sqList.innerHTML = '';
+      const activeSq = getActiveSquall();
+      window.squalls.forEach((sq, idx) => {
+        const div = document.createElement('div');
+        div.className = 'list-item' + (idx === selectedSquallIdx ? ' active' : '');
+        const spd = Math.round(Math.hypot(sq.vx || 0, sq.vz || 0));
+        div.innerHTML = `
+          <span>⛈️ ${esc(sq.name)}</span>
+          <span class="badge">${sq.radius}m · ➔ ${spd}m/s</span>
+        `;
+        div.addEventListener('click', () => {
+          selectedSquallIdx = idx;
+          setRadarToolMode('squall');
+        });
+        sqList.appendChild(div);
+      });
+
+      document.getElementById('squallType').value = ['storm', 'blizzard', 'gale'].includes(activeSq.type) ? activeSq.type : 'storm';
+      widenSlider('slider-squall-radius', activeSq.radius);
+      document.getElementById('slider-squall-radius').value = activeSq.radius;
+      document.getElementById('val-squall-radius').textContent = `${Math.round(activeSq.radius)} m`;
+      document.getElementById('hud-cells').textContent = String(window.squalls.length);
+      document.getElementById('hud-tracks').textContent = String(window.weatherPatterns.length);
+      document.getElementById('hud-active').textContent = radarToolMode === 'pattern'
+        ? `${activePat.name} (${activePat.points.length} pts)`
+        : `${activeSq.name} (${Math.round(activeSq.x)}, ${Math.round(activeSq.z)})`;
+
+      syncWeatherToProjectStore();
+    }
+
+    function createNewPattern() {
+      ProjectStore.snapshot();
+      const idx = window.weatherPatterns.length + 1;
+      const types = Object.keys(PATTERN_COLORS);
+      window.weatherPatterns.push({
+        id: 'pat_' + Date.now(),
+        name: `Weather Front #${idx}`,
+        type: types[(idx - 1) % types.length],
+        speed: 18,
+        width: 1100,
+        points: []
+      });
+      selectedPatternIdx = window.weatherPatterns.length - 1;
+      setRadarToolMode('pattern');
+    }
+
+    function createNewSquall() {
+      ProjectStore.snapshot();
+      const idx = window.squalls.length + 1;
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * WORLD_RADIUS * 0.5;
+      window.squalls.push({
+        id: 'sq_' + Date.now(),
+        name: `Squall Cell #${idx}`,
+        x: Math.round(Math.cos(angle) * dist),
+        z: Math.round(Math.sin(angle) * dist),
+        vx: 32,
+        vz: 16,
+        radius: 1500,
+        type: 'storm'
+      });
+      selectedSquallIdx = window.squalls.length - 1;
+      setRadarToolMode('squall');
+    }
+
+    window.onBwNewItem = () => {
+      if (radarToolMode === 'squall') createNewSquall();
+      else createNewPattern();
+    };
+
+    document.getElementById('btnNewPattern').addEventListener('click', createNewPattern);
+    document.getElementById('btnDeletePattern').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      if (window.weatherPatterns.length > 0) {
+        window.weatherPatterns.splice(selectedPatternIdx, 1);
+        selectedPatternIdx = Math.max(0, selectedPatternIdx - 1);
+      }
+      updateUI();
+    });
+
+    document.getElementById('patternName').addEventListener('input', e => {
+      getActivePattern().name = e.target.value;
+      updateUI();
+    });
+    document.getElementById('patternType').addEventListener('change', e => {
+      getActivePattern().type = e.target.value;
+      updateUI();
+    });
+    document.getElementById('slider-pat-speed').addEventListener('input', e => {
+      getActivePattern().speed = parseFloat(e.target.value);
+      updateUI();
+    });
+    document.getElementById('slider-pat-width').addEventListener('input', e => {
+      getActivePattern().width = parseFloat(e.target.value);
+      updateUI();
+    });
+    document.getElementById('btnReversePattern').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      getActivePattern().points.reverse();
+      updateUI();
+    });
+    document.getElementById('btnUndoPatternPt').addEventListener('click', () => {
+      const p = getActivePattern();
+      if (p.points.length > 0) {
+        ProjectStore.snapshot();
+        p.points.pop();
+        updateUI();
+      }
+    });
+    document.getElementById('btnClearPatternPts').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      getActivePattern().points = [];
+      updateUI();
+    });
+
+    document.getElementById('btnNewSquall').addEventListener('click', createNewSquall);
+    document.getElementById('btnDeleteSquall').addEventListener('click', () => {
+      if (window.squalls.length === 0) return;
+      ProjectStore.snapshot();
+      window.squalls.splice(selectedSquallIdx, 1);
+      selectedSquallIdx = Math.max(0, selectedSquallIdx - 1);
+      updateUI();
+    });
+
+    document.getElementById('btnToggleSim').addEventListener('click', (e) => {
+      simPaused = !simPaused;
+      e.target.textContent = simPaused ? '▶️ Resume Preview' : '⏸️ Pause Preview';
+    });
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('viewport'), {
+      onNewItem: () => window.onBwNewItem(),
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+        applyWorldScale();
+      },
+      onModeChange: () => {},
+      onOpacityChange: () => {}
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      applyWorldScale();
+      // The store is authoritative (a New World may have replaced it without notifying): re-read before updateUI()
+      // writes this page's old tracks and squalls back over the new project.
+      const st = ProjectStore.get().weather;
+      if (st && Array.isArray(st.patterns) && st.patterns !== window.weatherPatterns) window.weatherPatterns = adoptPatterns(st.patterns);
+      if (st && Array.isArray(st.squalls) && st.squalls !== window.squalls) window.squalls = adoptSqualls(st.squalls);
+      if (selectedPatternIdx >= window.weatherPatterns.length) selectedPatternIdx = Math.max(0, window.weatherPatterns.length - 1);
+      if (selectedSquallIdx >= window.squalls.length) selectedSquallIdx = Math.max(0, window.squalls.length - 1);
+      updateUI();
+    });
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        const stored = ProjectStore.get().weather;
+        if (stored) {
+          if (Array.isArray(stored.patterns) && stored.patterns !== window.weatherPatterns) window.weatherPatterns = adoptPatterns(stored.patterns);
+          if (Array.isArray(stored.squalls) && stored.squalls !== window.squalls) window.squalls = adoptSqualls(stored.squalls);
+          updateUI();
+        }
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    let sweepAngle = 0;
+    let animTime = 0;
+
+    // The game's wrap (SquallFrontEngine): a cell's position is wrap(p0 + v * t) on each axis, with period 2 * (total radius + cell radius) + 1000,
+    // total radius = world radius + edge. The preview ghost follows the same rule.
+    function stormWrapPeriod(cellRadius) {
+      const edge = numOr(WorldState.get().edgeSize, 500);
+      return 2 * (WORLD_RADIUS + edge + (cellRadius || 1500)) + 1000;
+    }
+    function stormWrap(v, period) {
+      const m = (v + period * 0.5) % period;
+      return (m < 0 ? m + period : m) - period * 0.5;
+    }
+
+    function worldToScreen(wx, wz) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        sx: cx + wx * scale,
+        sy: cy - wz * scale
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        wx: (sx - cx) / scale,
+        wz: -(sy - cy) / scale
+      };
+    }
+
+    function drawArrowhead(ctx, x, y, angle, size, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(size * 0.7, 0);
+      ctx.lineTo(-size * 0.6, -size * 0.55);
+      ctx.lineTo(-size * 0.25, 0);
+      ctx.lineTo(-size * 0.6, size * 0.55);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWeatherPatternArrows(ctx, sx1, sy1, sx2, sy2, color, isSelected, phase) {
+      const dx = sx2 - sx1;
+      const dy = sy2 - sy1;
+      const len = Math.hypot(dx, dy);
+      if (len < 16) return;
+      const angle = Math.atan2(dy, dx);
+      const spacing = 42;
+      const count = Math.max(1, Math.floor(len / spacing));
+      for (let i = 0; i < count; i++) {
+        const t = (i + (phase % 1)) / count;
+        if (t < 0.08 || t > 0.94) continue;
+        const ax = sx1 + dx * t;
+        const ay = sy1 + dy * t;
+        drawArrowhead(ctx, ax, ay, angle, isSelected ? 11 : 8.5, isSelected ? '#ffffff' : color);
+      }
+    }
+
+    // Canvas Interactive Plotting & Dragging (Pattern Points, Squall Centers, and Squall Velocity Arrowheads!)
+    let dragTarget = null; // { kind: 'pattern_pt'|'squall_center'|'squall_vec', pIdx, ptIdx }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+
+      // 1. Check if clicking a Squall Velocity Arrowhead Tip
+      for (let i = 0; i < window.squalls.length; i++) {
+        const sq = window.squalls[i];
+        const tipSp = worldToScreen(sq.x + (sq.vx || 30) * 35, sq.z + (sq.vz || 15) * 35);
+        if (Math.hypot(tipSp.sx - sx, tipSp.sy - sy) < 15) {
+          selectedSquallIdx = i;
+          ProjectStore.snapshot();
+          dragTarget = { kind: 'squall_vec', idx: i };
+          updateUI();
+          return;
+        }
+      }
+
+      // 2. Check if clicking a Weather Pattern Waypoint Node
+      for (let pIdx = 0; pIdx < window.weatherPatterns.length; pIdx++) {
+        const pts = window.weatherPatterns[pIdx].points || [];
+        for (let ptIdx = 0; ptIdx < pts.length; ptIdx++) {
+          const sp = worldToScreen(pts[ptIdx].x, pts[ptIdx].z);
+          if (Math.hypot(sp.sx - sx, sp.sy - sy) < 13) {
+            selectedPatternIdx = pIdx;
+            if (e.button === 2) {
+              ProjectStore.snapshot();
+              pts.splice(ptIdx, 1);
+              updateUI();
+              return;
+            }
+            ProjectStore.snapshot();
+            dragTarget = { kind: 'pattern_pt', pIdx, ptIdx };
+            updateUI();
+            return;
+          }
+        }
+      }
+
+      // 3. Check if clicking a Squall Cell Center
+      for (let i = 0; i < window.squalls.length; i++) {
+        const sq = window.squalls[i];
+        const sp = worldToScreen(sq.x, sq.z);
+        if (Math.hypot(sp.sx - sx, sp.sy - sy) < 18) {
+          selectedSquallIdx = i;
+          if (e.button === 2) {
+            ProjectStore.snapshot();
+            window.squalls.splice(i, 1);
+            selectedSquallIdx = Math.max(0, selectedSquallIdx - 1);
+            updateUI();
+            return;
+          }
+          ProjectStore.snapshot();
+          dragTarget = { kind: 'squall_center', idx: i };
+          updateUI();
+          return;
+        }
+      }
+
+      // 4. Left-click on empty radar map:
+      if (e.button === 0) {
+        ProjectStore.snapshot();
+        if (radarToolMode === 'pattern') {
+          if (window.weatherPatterns.length === 0) createNewPattern();     // clicking an empty radar starts a track
+          const activePat = getActivePattern();
+          activePat.points.push({ x: Math.round(w.wx), z: Math.round(w.wz) });
+        } else {
+          if (window.squalls.length === 0) createNewSquall();
+          const activeSq = getActiveSquall();
+          activeSq.x = Math.round(w.wx);
+          activeSq.z = Math.round(w.wz);
+        }
+        updateUI();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+
+      if (sx >= 0 && sx <= canvas.width && sy >= 0 && sy <= canvas.height) {
+        document.getElementById('hud-coord').textContent = `X: ${Math.round(w.wx)} m, Z: ${Math.round(w.wz)} m`;
+      }
+
+      if (!dragTarget) return;
+      if (dragTarget.kind === 'pattern_pt') {
+        const pt = window.weatherPatterns[dragTarget.pIdx]?.points?.[dragTarget.ptIdx];
+        if (pt) {
+          pt.x = Math.round(w.wx);
+          pt.z = Math.round(w.wz);
+          syncWeatherToProjectStore();
+        }
+      } else if (dragTarget.kind === 'squall_center') {
+        const sq = window.squalls[dragTarget.idx];
+        if (sq) {
+          sq.x = Math.round(w.wx);
+          sq.z = Math.round(w.wz);
+          syncWeatherToProjectStore();
+        }
+      } else if (dragTarget.kind === 'squall_vec') {
+        const sq = window.squalls[dragTarget.idx];
+        if (sq) {
+          sq.vx = Math.round((w.wx - sq.x) / 35);
+          sq.vz = Math.round((w.wz - sq.z) / 35);
+          updateUI();
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      dragTarget = null;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // render() is also called by the shared overlay's refreshHost(); a single pending frame id keeps it from ever adding a loop.
+    const previewOffsets = new WeakMap();   // squall -> {dx, dz} animation offset (never exported)
+    let renderRaf = 0;
+    function render() {
+      if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+      animTime += 0.016;
+      sweepAngle = (sweepAngle + 0.018) % (Math.PI * 2);
+      document.getElementById('hud-sweep').textContent = `${Math.round(sweepAngle * 180 / Math.PI)}°`;
+
+      // Preview only: squalls drift as a GHOST (separate offset). The squall's own x,z is the position at world time 0 and
+      // is what gets stored and exported, so the animation must never touch it.
+      if (!simPaused && !dragTarget && config.SquallSpeed > 0) {
+        const dt = (config.SquallSpeed / 15.0) * 0.22;
+        window.squalls.forEach(sq => {
+          const o = previewOffsets.get(sq) || { dx: 0, dz: 0 };
+          o.dx += (sq.vx || 0) * dt;
+          o.dz += (sq.vz || 0) * dt;
+          // the game wraps every axis at the world's diameter plus the cell's own: keep the ghost's phase, bounded (it is drawn wrapped, below)
+          const P = stormWrapPeriod(sq.radius);
+          o.dx %= P; o.dz %= P;
+          previewOffsets.set(sq, o);
+        });
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = canvas.width / 2;
+      const scale = r / WORLD_RADIUS;
+
+      // 1. Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, cx, cy, r - 2, true);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      // 2. Render Plotted Weather Patterns / Jet Stream Tracks with Animated Arrows!
+      window.weatherPatterns.forEach((pat, pIdx) => {
+        const pts = pat.points || [];
+        if (pts.length === 0) return;
+        const isSelected = (radarToolMode === 'pattern' && pIdx === selectedPatternIdx);
+        const col = PATTERN_COLORS[pat.type] || '#00e5ff';
+
+        if (pts.length >= 2) {
+          // Atmospheric corridor band
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = col + (isSelected ? '33' : '1c');
+          ctx.lineWidth = Math.max(12, (pat.width || 1100) * scale * 2);
+          ctx.beginPath();
+          pts.forEach((pt, idx) => {
+            const sp = worldToScreen(pt.x, pt.z);
+            if (idx === 0) ctx.moveTo(sp.sx, sp.sy);
+            else ctx.lineTo(sp.sx, sp.sy);
+          });
+          ctx.stroke();
+
+          // Core track spline
+          ctx.strokeStyle = isSelected ? '#ffffff' : col;
+          ctx.lineWidth = isSelected ? 3.2 : 2.2;
+          ctx.setLineDash([10, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Animated directional wind arrows along every segment
+          const phase = animTime * ((pat.speed || 18) / 14.0);
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p1 = worldToScreen(pts[i].x, pts[i].z);
+            const p2 = worldToScreen(pts[i + 1].x, pts[i + 1].z);
+            drawWeatherPatternArrows(ctx, p1.sx, p1.sy, p2.sx, p2.sy, col, isSelected, phase);
+          }
+        }
+
+        // Waypoint nodes
+        pts.forEach((pt, idx) => {
+          const sp = worldToScreen(pt.x, pt.z);
+          ctx.beginPath();
+          ctx.arc(sp.sx, sp.sy, isSelected ? 6.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#060b10';
+          ctx.stroke();
+
+          if (isSelected && idx === 0) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(`🌬️ ${pat.name} (${pat.type})`, sp.sx + 9, sp.sy - 7);
+          }
+        });
+      });
+
+      // 3. Draw Storm Squall Cells & Their Draggable Velocity Vector Arrows (➔)
+      window.squalls.forEach((sq, idx) => {
+        const isSelected = (radarToolMode === 'squall' && idx === selectedSquallIdx);
+        const sqSp = worldToScreen(sq.x, sq.z);
+        const sqRad = Math.max(18, ((sq.radius || 1500) / WORLD_RADIUS) * r);
+
+        const cellGrad = ctx.createRadialGradient(sqSp.sx, sqSp.sy, 0, sqSp.sx, sqSp.sy, sqRad);
+        cellGrad.addColorStop(0, 'rgba(255, 50, 50, 0.58)');
+        cellGrad.addColorStop(0.5, 'rgba(255, 200, 0, 0.30)');
+        cellGrad.addColorStop(1, 'rgba(0, 255, 102, 0.0)');
+
+        ctx.fillStyle = cellGrad;
+        ctx.beginPath();
+        ctx.arc(sqSp.sx, sqSp.sy, sqRad, 0, Math.PI * 2);
+        ctx.fill();
+
+        const off = previewOffsets.get(sq);
+        if (off && (off.dx || off.dz)) {
+          const P = stormWrapPeriod(sq.radius);
+          const gp = worldToScreen(stormWrap(sq.x + off.dx, P), stormWrap(sq.z + off.dz, P));
+          ctx.save();
+          ctx.globalAlpha = 0.45;
+          ctx.strokeStyle = '#ffcc00';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(gp.sx, gp.sy, sqRad, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (isSelected) {
+          ctx.strokeStyle = '#ffcc00';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Draw Squall Velocity Vector Arrow (Center -> Tip)
+        const tipSp = worldToScreen(sq.x + (sq.vx || 30) * 35, sq.z + (sq.vz || 15) * 35);
+        const vecAngle = Math.atan2(tipSp.sy - sqSp.sy, tipSp.sx - sqSp.sx);
+        ctx.strokeStyle = isSelected ? '#ffffff' : '#ffcc00';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(sqSp.sx, sqSp.sy);
+        ctx.lineTo(tipSp.sx, tipSp.sy);
+        ctx.stroke();
+
+        drawArrowhead(ctx, tipSp.sx, tipSp.sy, vecAngle, 11, isSelected ? '#00ff66' : '#ffcc00');
+
+        // Center handle
+        ctx.beginPath();
+        ctx.arc(sqSp.sx, sqSp.sy, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff3333';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(sq.name, sqSp.sx + 8, sqSp.sy - 7);
+      });
+
+      // 4. Draw Global Wind Vector Arrow at Center
+      const windAngleRad = uiWindAngle * Math.PI / 180;
+      const windLen = 58 * uiWindIntensity;
+      ctx.globalAlpha = windForced() ? 1 : 0.3;     // faded = wind is natural (not forced)
+      const wxEnd = cx + Math.sin(windAngleRad) * windLen;
+      const wyEnd = cy - Math.cos(windAngleRad) * windLen;
+      const gAngle = Math.atan2(wyEnd - cy, wxEnd - cx);
+
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(wxEnd, wyEnd);
+      ctx.stroke();
+      drawArrowhead(ctx, wxEnd, wyEnd, gAngle, 12, '#00e5ff');
+
+      // 5. Radar Sweep Line & Beam
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(sweepAngle);
+      const sweepGrad = ctx.createLinearGradient(0, 0, r, 0);
+      sweepGrad.addColorStop(0, 'rgba(0, 255, 102, 0.45)');
+      sweepGrad.addColorStop(1, 'rgba(0, 255, 102, 0.0)');
+      ctx.fillStyle = sweepGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r, -0.22, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+
+      ctx.globalAlpha = 1;
+      // Outer rim
+      ctx.strokeStyle = '#00ff66';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      renderRaf = requestAnimationFrame(render);
+    }
+
+    function refreshWeatherControls() {
+      const forced = windForced();
+      document.getElementById('chk-force-wind').checked = forced;
+      document.getElementById('slider-wind-angle').disabled = !forced;
+      document.getElementById('slider-wind-speed').disabled = !forced;
+      document.getElementById('slider-wind-angle').value = uiWindAngle;
+      document.getElementById('val-wind-angle').textContent = forced ? `${Math.round(uiWindAngle)}°` : 'natural';
+      document.getElementById('slider-wind-speed').value = uiWindIntensity;
+      document.getElementById('val-wind-speed').textContent = forced ? `${Math.round(uiWindIntensity * 100)}%` : 'natural';
+      document.getElementById('sel-weather-lock').value = config.ForcedWeatherName;
+      document.getElementById('slider-squall-speed').value = config.SquallSpeed;
+      document.getElementById('val-squall-speed').textContent = `${Math.round(config.SquallSpeed)} m/s`;
+      widenSlider('slider-squall-radius', config.StormCellRadius);
+      document.getElementById('slider-squall-radius').value = config.StormCellRadius;
+      document.getElementById('val-squall-radius').textContent = `${Math.round(config.StormCellRadius)} m`;
+      refreshStormControls();
+    }
+
+    // The storm-event, season and skies-and-sea controls from config.StormEvents / config.Seasons.
+    function refreshStormControls() {
+      const se = config.StormEvents, sc = config.Seasons;
+      const on = se.Mode !== 'off';
+      document.getElementById('chk-storms-on').checked = on;
+      document.getElementById('stormEventsBody').style.opacity = on ? '1' : '0.45';
+      document.getElementById('stormEventsBody').querySelectorAll('input,select').forEach(el => { el.disabled = !on; });
+      const sl = (id, valId, v, fmt) => { document.getElementById(id).value = v; document.getElementById(valId).textContent = fmt(v); };
+      sl('slider-se-min', 'val-se-min', se.MinIntervalSeconds, fmtGap);
+      sl('slider-se-max', 'val-se-max', se.MaxIntervalSeconds, fmtGap);
+      sl('slider-se-dur', 'val-se-dur', se.DurationSeconds, v => `${Math.round(v)} s`);
+      sl('slider-se-range', 'val-se-range', se.RangeMeters, v => `${Math.round(v)} m`);
+      sl('slider-se-avoid', 'val-se-avoid', se.AvoidBaseMeters, v => v <= 0 ? 'anywhere' : `${Math.round(v)} m`);
+      sl('slider-se-dry', 'val-se-dry', se.DryChance, v => `${Math.round(v * 100)}%`);
+      document.getElementById('chk-se-force').checked = se.ForceWeather;
+      document.getElementById('sel-se-wet').value = se.WetEnvironment;
+      document.getElementById('sel-se-dryenv').value = se.DryEnvironment;
+      document.getElementById('sel-se-wet').disabled = !on || !se.ForceWeather;
+      document.getElementById('sel-se-dryenv').disabled = !on || !se.ForceWeather;
+      document.getElementById('chk-se-announce').checked = se.Announce;
+      document.getElementById('sel-season-mode').value = sc.Mode;
+      document.getElementById('seasonsBody').style.opacity = sc.Mode === 'off' ? '0.45' : '1';
+      document.getElementById('seasonsBody').querySelectorAll('input').forEach(el => { el.disabled = sc.Mode === 'off'; });
+      sl('slider-season-len', 'val-season-len', sc.LengthDays, v => `${v} day${v === 1 ? '' : 's'}`);
+      document.getElementById('chk-season-announce').checked = sc.Announce;
+      document.getElementById('chk-biome-skies').checked = config.BiomeSkies;
+      document.getElementById('chk-cell-surge').checked = config.CellSurge;
+    }
+
+    function setWeather(name) {
+      config.ForcedWeatherName = REAL_ENV_NAMES.has(name) ? name : '';
+      refreshWeatherControls();
+      syncWeatherToProjectStore();
+    }
+
+    // Presets are honest: only the ones marked with a lock set ForcedWeatherName; the others leave weather natural.
+    const WEATHER_PRESETS = {
+      calmSailing:     { lock: '',             force: true, angle: 45,  intensity: 0.35, speed: 8,  radius: 1200 },
+      hurricaneSquall: { lock: 'ThunderStorm', force: true, angle: 180, intensity: 0.95, speed: 25, radius: 2600 },
+      thunderstorm:    { lock: 'ThunderStorm', force: true, angle: 270, intensity: 0.75, speed: 16, radius: 1800 },
+      arcticBlizzard:  { lock: 'SnowStorm',    force: true, angle: 0,   intensity: 0.85, speed: 18, radius: 2200 }
+    };
+    function applyWeatherPreset(type) {
+      const pr = WEATHER_PRESETS[type];
+      if (!pr) return;
+      config.ForcedWeatherName = pr.lock;
+      uiWindAngle = pr.angle;
+      uiWindIntensity = pr.intensity;
+      setWindForced(pr.force);
+      config.SquallSpeed = pr.speed;
+      config.StormCellRadius = pr.radius;
+      if (typeof getActiveSquall === 'function') {
+        const sq = getActiveSquall();
+        if (sq) sq.radius = config.StormCellRadius;
+      }
+      refreshWeatherControls();
+      syncWeatherToProjectStore();
+    }
+
+    document.getElementById('slider-squall-speed').addEventListener('input', e => {
+      config.SquallSpeed = parseFloat(e.target.value);
+      document.getElementById('val-squall-speed').textContent = `${Math.round(config.SquallSpeed)} m/s`;
+      syncWeatherToProjectStore();
+    });
+
+    document.getElementById('squallType').addEventListener('change', e => {
+      if (window.squalls.length) { getActiveSquall().type = e.target.value; updateUI(); }
+    });
+
+    document.getElementById('slider-squall-radius').addEventListener('input', e => {
+      const rad = parseFloat(e.target.value);
+      config.StormCellRadius = rad;
+      getActiveSquall().radius = rad;
+      updateUI();
+    });
+
+    document.getElementById('chk-force-wind').addEventListener('change', e => {
+      setWindForced(e.target.checked);
+      refreshWeatherControls();
+      syncWeatherToProjectStore();
+    });
+
+    document.getElementById('slider-wind-angle').addEventListener('input', e => {
+      uiWindAngle = parseFloat(e.target.value);
+      if (windForced()) config.ForcedWindAngle = uiWindAngle;
+      refreshWeatherControls();
+      syncWeatherToProjectStore();
+    });
+
+    document.getElementById('slider-wind-speed').addEventListener('input', e => {
+      uiWindIntensity = parseFloat(e.target.value);
+      if (windForced()) config.ForcedWindIntensity = uiWindIntensity;
+      refreshWeatherControls();
+      syncWeatherToProjectStore();
+    });
+
+    (function initWeatherLockSelect() {
+      const sel = document.getElementById('sel-weather-lock');
+      REAL_ENVIRONMENTS.forEach(([val, label]) => {
+        const o = document.createElement('option');
+        o.value = val; o.textContent = val ? `${label} (${val})` : label;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', e => setWeather(e.target.value));
+    })();
+
+    // ---- Devastating Storms / Seasons / skies-and-sea controls ----
+    (function initStormSelects() {
+      for (const id of ['sel-se-wet', 'sel-se-dryenv']) {
+        const sel = document.getElementById(id);
+        STORM_SKY_NAMES.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
+      }
+    })();
+    const fmtGap = v => v >= 7200 ? `${(v / 3600).toFixed(1)} h` : `${Math.round(v / 60)} min`;
+    function bindStormSlider(id, valId, key, fmt) {
+      document.getElementById(id).addEventListener('input', e => {
+        config.StormEvents[key] = parseFloat(e.target.value);
+        document.getElementById(valId).textContent = fmt(config.StormEvents[key]);
+        syncWeatherToProjectStore();
+      });
+    }
+    bindStormSlider('slider-se-min', 'val-se-min', 'MinIntervalSeconds', fmtGap);
+    bindStormSlider('slider-se-max', 'val-se-max', 'MaxIntervalSeconds', fmtGap);
+    bindStormSlider('slider-se-dur', 'val-se-dur', 'DurationSeconds', v => `${Math.round(v)} s`);
+    bindStormSlider('slider-se-range', 'val-se-range', 'RangeMeters', v => `${Math.round(v)} m`);
+    bindStormSlider('slider-se-avoid', 'val-se-avoid', 'AvoidBaseMeters', v => v <= 0 ? 'anywhere' : `${Math.round(v)} m`);
+    bindStormSlider('slider-se-dry', 'val-se-dry', 'DryChance', v => `${Math.round(v * 100)}%`);
+    document.getElementById('chk-storms-on').addEventListener('change', e => {
+      config.StormEvents.Mode = e.target.checked ? 'auto' : 'off';
+      refreshStormControls(); syncWeatherToProjectStore();
+    });
+    document.getElementById('chk-se-force').addEventListener('change', e => { config.StormEvents.ForceWeather = e.target.checked; refreshStormControls(); syncWeatherToProjectStore(); });
+    document.getElementById('chk-se-announce').addEventListener('change', e => { config.StormEvents.Announce = e.target.checked; syncWeatherToProjectStore(); });
+    document.getElementById('sel-se-wet').addEventListener('change', e => { config.StormEvents.WetEnvironment = skyOr(e.target.value, 'ThunderStorm'); syncWeatherToProjectStore(); });
+    document.getElementById('sel-se-dryenv').addEventListener('change', e => { config.StormEvents.DryEnvironment = skyOr(e.target.value, 'Eikthyr'); syncWeatherToProjectStore(); });
+    document.getElementById('sel-season-mode').addEventListener('change', e => { config.Seasons = adoptSeasons(Object.assign({}, config.Seasons, { Mode: e.target.value })); refreshStormControls(); syncWeatherToProjectStore(); });
+    document.getElementById('slider-season-len').addEventListener('input', e => {
+      config.Seasons.LengthDays = Math.round(parseFloat(e.target.value));
+      document.getElementById('val-season-len').textContent = `${config.Seasons.LengthDays} day${config.Seasons.LengthDays === 1 ? '' : 's'}`;
+      syncWeatherToProjectStore();
+    });
+    document.getElementById('chk-season-announce').addEventListener('change', e => { config.Seasons.Announce = e.target.checked; syncWeatherToProjectStore(); });
+    document.getElementById('chk-biome-skies').addEventListener('change', e => { config.BiomeSkies = e.target.checked; syncWeatherToProjectStore(); });
+    document.getElementById('chk-cell-surge').addEventListener('change', e => { config.CellSurge = e.target.checked; syncWeatherToProjectStore(); });
+
+    document.getElementById('btn-surge').addEventListener('click', () => {
+      const sq = getActiveSquall();
+      sq.x = 0;
+      sq.z = 0;
+      updateUI();
+    });
+
+    // Tracks the game keeps: points that are real numbers, and at least two of them.
+    function exportablePatterns() {
+      const out = [];
+      window.weatherPatterns.forEach(p => {
+        const pts = (p.points || []).filter(pt => Number.isFinite(pt.x) && Number.isFinite(pt.z));
+        if (pts.length >= 2) out.push(Object.assign({}, p, { points: pts }));
+      });
+      return out;
+    }
+
+    // Export: exactly the WeatherConfig fields (-1/-1 = natural wind, "" = no weather override) plus the
+    // studio's WeatherPatterns / Squalls arrays.
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const exportPayload = {
+        DynamicSquallsEnabled: config.DynamicSquallsEnabled,
+        SquallSpeed: config.SquallSpeed,
+        StormFrequency: config.StormFrequency,
+        StormCellRadius: config.StormCellRadius,
+        GlobalWindMultiplier: config.GlobalWindMultiplier,
+        ForcedWindAngle: windForced() ? config.ForcedWindAngle : -1,
+        ForcedWindIntensity: windForced() ? config.ForcedWindIntensity : -1,
+        ForcedWeatherName: config.ForcedWeatherName || '',
+        DeepNorthWeatherMapSync: config.DeepNorthWeatherMapSync,
+        BiomeSkies: config.BiomeSkies,
+        CellSurge: config.CellSurge,
+        StormEvents: adoptStormEvents(config.StormEvents),
+        Seasons: adoptSeasons(config.Seasons),
+        // a track needs a direction (first point to last): the game's loader drops a track with fewer than two usable points, so it is not written
+        WeatherPatterns: exportablePatterns().map(p => ({ id: p.id, name: p.name, type: p.type, speed: p.speed, width: p.width,
+          points: p.points.map(pt => ({ x: pt.x, z: pt.z })) })),
+        Squalls: window.squalls.map(s => ({ id: s.id, name: s.name, x: s.x, z: s.z, vx: s.vx, vz: s.vz, radius: s.radius, type: s.type }))
+      };
+      const dropped = window.weatherPatterns.length - exportPayload.WeatherPatterns.length;
+      document.getElementById('export-note').textContent = dropped > 0
+        ? `${dropped} weather track${dropped === 1 ? ' has' : 's have'} fewer than two points and ${dropped === 1 ? 'was' : 'were'} not exported (a track needs a direction: first point to last).`
+        : '';
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'weather.json';
+      a.click();
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const loaded = JSON.parse(ev.target.result);
+          config.DynamicSquallsEnabled = loaded.DynamicSquallsEnabled !== false;
+          config.SquallSpeed = numOr(loaded.SquallSpeed, 15.0);
+          config.StormFrequency = numOr(loaded.StormFrequency, 0.35);
+          config.StormCellRadius = numOr(loaded.StormCellRadius, 2500.0);
+          config.GlobalWindMultiplier = numOr(loaded.GlobalWindMultiplier, 1.0);
+          const ang = numOr(loaded.ForcedWindAngle, -1), inten = numOr(loaded.ForcedWindIntensity, -1);
+          if (ang >= 0) uiWindAngle = ang;
+          if (inten >= 0) uiWindIntensity = inten;
+          config.ForcedWindAngle = ang >= 0 && inten >= 0 ? ang : -1;
+          config.ForcedWindIntensity = ang >= 0 && inten >= 0 ? inten : -1;
+          config.BiomeSkies = loaded.BiomeSkies !== false;
+          config.CellSurge = loaded.CellSurge !== false;
+          config.StormEvents = adoptStormEvents(loaded.StormEvents);
+          config.Seasons = adoptSeasons(loaded.Seasons);
+          let env = loaded.ForcedWeatherName || '';
+          if (env === 'CinderRain') env = 'Ashlands_CinderRain';
+          if (!REAL_ENV_NAMES.has(env)) { alert(`"${env}" is not a Valheim environment; weather override cleared.`); env = ''; }
+          config.ForcedWeatherName = env;
+          if (Array.isArray(loaded.WeatherPatterns || loaded.patterns)) {
+            window.weatherPatterns = adoptPatterns((loaded.WeatherPatterns || loaded.patterns).map(p => Object.assign({}, p)));
+          }
+          if (Array.isArray(loaded.Squalls || loaded.squalls)) {
+            window.squalls = adoptSqualls((loaded.Squalls || loaded.squalls).map(s => Object.assign({}, s)));
+          }
+          refreshWeatherControls();
+          updateUI();
+        } catch (err) {
+          alert('Failed to load JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    refreshWeatherControls();
+    updateUI();
+    render();
+  </script>
+</body>
+</html>

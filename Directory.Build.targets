@@ -1,0 +1,11 @@
+<Project>
+  <!-- Imported after each project's own settings, so $(Version) is the csproj's <Version>.
+       The AssemblyVersion is pinned: every module's DLL records the AssemblyVersion of the Director it was built against (and
+       BetterDungeons that of Locations), so a Director <Version> bump used to change all 14 DLLs. Nothing reads it: BepInEx
+       checks the [BepInPlugin] versions, Mono binds unsigned assemblies by name, and the launcher shows the product version.
+       The file and product versions still follow <Version>. Change the pin only on purpose (it changes every DLL once). -->
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('BetterWorlds.'))">
+    <AssemblyVersion>0.11.0.0</AssemblyVersion>
+    <FileVersion>$(Version)</FileVersion>
+  </PropertyGroup>
+</Project>

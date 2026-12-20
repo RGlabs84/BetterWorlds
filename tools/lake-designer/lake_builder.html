@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterLakes Studio | Alpine Tarns & River Cascades</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg: #091218;
+      --panel: #111d26;
+      --border: #1a2c3a;
+      --accent-water: #00bfff;
+      --accent-green: #10b981;
+      --accent-purple: #bb86fc;
+      --text: #e1e9f0;
+      --muted: #8094a5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 380px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      z-index: 10;
+    }
+    h1 { font-size: 1.15rem; color: var(--accent-water); }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+    .section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-water);
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .slider-val { font-family: monospace; color: var(--accent-water); font-weight: bold; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-water); margin-top: 3px; }
+    input[type="text"] {
+      width: 100%;
+      background: #0b141c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+    .btn-row { display: flex; gap: 6px; margin-top: 2px; }
+    button {
+      flex: 1;
+      padding: 7px 10px;
+      background: #192734;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { background: #223547; border-color: var(--accent-water); }
+    button.active { background: #0284c7; color: #fff; border-color: var(--accent-water); }
+    button.primary { background: #007799; color: #fff; border-color: var(--accent-water); }
+    button.primary:hover { background: #0099cc; }
+    button.new-btn {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent-green);
+      color: #6ee7b7;
+    }
+    button.new-btn:hover { background: var(--accent-green); color: #052016; }
+    .lake-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 145px;
+      overflow-y: auto;
+    }
+    .lake-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: #0c161f;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .lake-item:hover { border-color: var(--accent-water); }
+    .lake-item.active {
+      background: rgba(0, 191, 255, 0.15);
+      border-color: var(--accent-water);
+      color: #fff;
+      font-weight: 600;
+    }
+    .lake-badge {
+      font-size: 0.7rem;
+      font-family: monospace;
+      color: var(--accent-water);
+      background: rgba(0, 191, 255, 0.12);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+    #viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #0e1923 0%, #050a0e 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: #081119;
+      box-shadow: 0 0 50px rgba(0, 191, 255, 0.08);
+      cursor: crosshair;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(17, 29, 38, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1.45;
+    }
+    .hud-overlay span { color: var(--accent-water); }
+    input[type="number"], select {
+      width: 100%; background: #0b141c; border: 1px solid var(--border); color: var(--text); padding: 5px 8px; border-radius: 6px; font-size: 0.78rem;
+    }
+    input.bad { border-color: #f87171; }
+    .box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 0.72rem; color: var(--muted); }
+    .box-grid label { display: flex; flex-direction: column; gap: 2px; }
+    .hint { font-size: 0.72rem; color: var(--muted); line-height: 1.35; }
+    .warn-box { font-size: 0.74rem; color: #fde68a; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.4); border-radius: 6px; padding: 6px 8px; }
+    .sub-title { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-top: 4px; }
+    #basinCanvas { width: 100%; max-width: 300px; aspect-ratio: 1 / 1; border: 1px solid var(--border); border-radius: 6px; background: #081119; align-self: center; border-radius: 6px; }
+    #hud-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 20, 28, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>💧 BetterLakes Studio</h1>
+      <div class="subtitle">Alpine Tarns, River Outlet Arrows & Weir Drainage &middot; <a href="../river-builder/river_builder.html" style="color:var(--accent-water)">Rivers &amp; Streams</a></div>
+    </div>
+
+    <!-- Tool Mode -->
+    <div class="section">
+      <div class="section-title">1. Canvas Plotting Mode</div>
+      <div class="btn-row">
+        <button id="modePlaceLake" class="active">💧 Place / Move Lakes</button>
+        <button id="modePlotRiver">🌊 Plot River Outlet ➔</button>
+      </div>
+    </div>
+
+    <!-- Active Lake List -->
+    <div class="section">
+      <div class="section-title">2. Lakes & Tarns</div>
+      <div class="btn-row">
+        <button class="new-btn" id="btn-add-lake">➕ New Lake</button>
+        <button id="btn-del-lake" style="flex:0 0 auto; color:#ff6666;">🗑️ Delete</button>
+      </div>
+      <div id="lakeList" class="lake-list"></div>
+    </div>
+
+    <!-- Selected Lake Controls -->
+    <div class="section" id="sec-selected">
+      <div class="section-title">3. Selected Lake & River Outlet</div>
+      <div>
+        <div class="control-row"><span>Lake Name</span></div>
+        <input type="text" id="lake-name" value="Mistveil Tarn">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Water Level (m above sea; exported as Y+30)</span>
+          <span class="slider-val" id="val-level">85 m</span>
+        </div>
+        <input type="range" id="slider-level" min="0" max="570" step="1" value="85">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Lake Radius</span>
+          <span class="slider-val" id="val-radius">380 m</span>
+        </div>
+        <input type="range" id="slider-radius" min="5" max="2000" step="5" value="380">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Bed Depth</span>
+          <span class="slider-val" id="val-depth">14 m</span>
+        </div>
+        <input type="range" id="slider-depth" min="3" max="40" step="1" value="14">
+      </div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-outlet" checked> Enable River Outlet & Waterfall</label>
+      </div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-carvebasin" checked> Carve closed natural basin at worldgen</label>
+      </div>
+      <div class="control-row">
+        <div id="dug-note" class="hint" style="display:none"></div>
+      </div>
+      <div id="sea-warning" class="warn-box" style="display:none"></div>
+      <div class="sub-title">Box: the area the water may fill</div>
+      <div class="box-grid">
+        <label>Min X (m)<input type="number" id="box-minx" step="10"></label>
+        <label>Max X (m)<input type="number" id="box-maxx" step="10"></label>
+        <label>Min Z (m)<input type="number" id="box-minz" step="10"></label>
+        <label>Max Z (m)<input type="number" id="box-maxz" step="10"></label>
+      </div>
+      <div class="btn-row">
+        <button id="btn-box-fit" title="Centre +- (1.35 x radius + 16 m): what the game uses when there is no box">Fit box to radius</button>
+        <button id="btn-box-clear" title="Remove the box: the game uses centre +- (1.35 x radius + 16 m)">No box</button>
+      </div>
+      <div id="box-status" class="hint"></div>
+      <div id="cut-info" class="hint"></div>
+      <div class="sub-title">Basin preview</div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-basin" checked> Show the basin the water would fill</label>
+        <button id="btn-basin-run" style="flex:0 0 auto">Recompute</button>
+      </div>
+      <canvas id="basinCanvas" width="300" height="300"></canvas>
+      <div id="basin-info" class="hint">Select a lake.</div>
+      <div class="btn-row">
+        <button id="btn-undo-river">↶ Undo River Pt</button>
+        <button id="btn-clear-river" style="color:#fca5a5;">✕ Clear River</button>
+      </div>
+    </div>
+
+    <!-- Drainage & Refill -->
+    <div class="section">
+      <div class="section-title">4. Weir Draining & Refill</div>
+      <div>
+        <div class="control-row">
+          <span>Drainage Speed Scale</span>
+          <span class="slider-val" id="val-drain-scale">1.0x</span>
+        </div>
+        <input type="range" id="slider-drain-scale" min="0.2" max="5.0" step="0.1" value="1.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Rainfall Refill Rate</span>
+          <span class="slider-val" id="val-refill">0.50 m/h</span>
+        </div>
+        <input type="range" id="slider-refill" min="0.05" max="2.0" step="0.05" value="0.50">
+      </div>
+    </div>
+
+    <!-- Lake water (project-wide keys of lakes.json) -->
+    <div class="section">
+      <div class="section-title">5. Lake water (all lakes)</div>
+      <div class="control-row">
+        <span>Lake bodies</span>
+        <select id="sel-bodies" style="width:60%"><option value="basin">basin (follows the ground)</option><option value="disc">disc (round mesh, old look)</option></select>
+      </div>
+      <div>
+        <div class="control-row"><span>Depth scale (shader)</span><span class="slider-val" id="val-depthscale">0.50</span></div>
+        <input type="range" id="slider-depthscale" min="0" max="3" step="0.05" value="0.5">
+      </div>
+      <div class="control-row"><label><input type="checkbox" id="chk-bedclear" checked> Keep trees and rocks off lake beds</label></div>
+      <div>
+        <div class="control-row"><span>Bed clearing reaches past the water</span><span class="slider-val" id="val-bedshore">2.0 m</span></div>
+        <input type="range" id="slider-bedshore" min="0" max="10" step="0.5" value="2">
+      </div>
+      <div class="control-row"><label><input type="checkbox" id="chk-autostreams"> Automatic streams from lakes with an outlet (a preview)</label></div>
+      <div>
+        <div class="control-row"><span>Automatic stream width</span><span class="slider-val" id="val-asw">4 m</span></div>
+        <input type="range" id="slider-asw" min="1" max="30" step="0.5" value="4">
+        <div class="control-row"><span>Automatic stream depth</span><span class="slider-val" id="val-asd">0.6 m</span></div>
+        <input type="range" id="slider-asd" min="0.2" max="3" step="0.1" value="0.6">
+        <div class="control-row"><span>Automatic stream max length</span><span class="slider-val" id="val-asl">3000 m</span></div>
+        <input type="range" id="slider-asl" min="50" max="10000" step="50" value="3000">
+      </div>
+      <div class="hint">Authored streams and rivers live in <a href="../river-builder/river_builder.html" style="color:var(--accent-water)">Rivers &amp; Streams</a> (rivers.json).</div>
+    </div>
+
+    <!-- Export & Import -->
+    <div class="section">
+      <div class="section-title">6. Import / Export</div>
+      <div class="btn-row">
+        <button class="primary" id="btn-export">💾 Export lakes.json</button>
+        <button id="btn-import">📂 Import JSON</button>
+      </div>
+      <input type="file" id="file-input" style="display:none;" accept=".json">
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div class="hud-overlay">
+      Cursor: <span id="hud-coord">X: 0 m, Z: 0 m</span><br>
+      Mode: <span id="hud-mode">Place / Move Lakes</span><br>
+      Selected: <span id="hud-status">Mistveil Tarn</span>
+    </div>
+    <canvas id="lakeCanvas" width="720" height="720"></canvas>
+    <div id="hud-hint">Left-Click Map: Place Lake (or Plot River Outlet Arrow ➔) | Drag Lake/Point: Move | Right-Click: Delete</div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop, TerrainGenerator } = BetterWorldsEngine;
+    const canvas = document.getElementById('lakeCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+
+    // Studio datum: metres above sea (sea = 0). Game lakes.json uses absolute world Y (sea = 30): +30 on export, -30 on import.
+    const SEA_Y = 30;
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const numOr = (v, d) => (typeof v === 'number' && Number.isFinite(v)) ? v : d;
+
+    const storedLakes = ProjectStore.get().lakes;
+    // In place: the shared overlay holds references to these lake objects while dragging.
+    function normalizeStoredLake(lk) {
+      if (!Array.isArray(lk.OutletPoints)) lk.OutletPoints = [];
+      return lk;
+    }
+
+    const WATER_KEYS = ['LakeBodies', 'DepthScale', 'LakeBedClearing', 'LakeBedShore', 'AutoStreams', 'AutoStreamWidth', 'AutoStreamDepth', 'AutoStreamMaxLength'];
+    window.config = {
+      FastMergeEnabled: true,
+      ElevatedLakesEnabled: true,
+      RiversAndWaterfallsEnabled: true,
+      LakeDrainageEnabled: true,
+      DrainageTimeScale: storedLakes?.DrainageTimeScale ?? 1.0,
+      RefillPerHour: storedLakes?.RefillPerHour ?? 0.50,
+      // lake water keys (WATER-DESIGN 3.2); a project without them behaves as these defaults say
+      LakeBodies: storedLakes?.LakeBodies === 'disc' ? 'disc' : 'basin',
+      DepthScale: numOr(storedLakes?.DepthScale, 0.5),
+      LakeBedClearing: storedLakes?.LakeBedClearing !== false,
+      LakeBedShore: numOr(storedLakes?.LakeBedShore, 2.0),
+      AutoStreams: storedLakes?.AutoStreams === true,
+      AutoStreamWidth: numOr(storedLakes?.AutoStreamWidth, 4.0),
+      AutoStreamDepth: numOr(storedLakes?.AutoStreamDepth, 0.6),
+      AutoStreamMaxLength: numOr(storedLakes?.AutoStreamMaxLength, 3000),
+      // An empty list is a valid state (blank world, everything deleted); demo lakes only come from a brand-new store.
+      Lakes: (storedLakes && Array.isArray(storedLakes.Lakes)) ? storedLakes.Lakes.map(normalizeStoredLake) : []
+    };
+    let config = window.config;
+    let selectedIndex = 0;
+    let lakeToolMode = 'lake'; // 'lake' | 'river'
+    let animPhase = 0;
+
+    function setLakeToolMode(mode) {
+      lakeToolMode = mode;
+      document.getElementById('modePlaceLake').classList.toggle('active', mode === 'lake');
+      document.getElementById('modePlotRiver').classList.toggle('active', mode === 'river');
+      document.getElementById('hud-mode').textContent = mode === 'lake' ? 'Place / Move Lakes' : 'Plot River Outlet Arrows ➔';
+    }
+
+    document.getElementById('modePlaceLake').addEventListener('click', () => setLakeToolMode('lake'));
+    document.getElementById('modePlotRiver').addEventListener('click', () => setLakeToolMode('river'));
+
+    function createNewLake(wx = 0, wz = 0) {
+      ProjectStore.snapshot();
+      const idx = config.Lakes.length + 1;
+      const newLake = {
+        Id: "lake_" + Date.now(),
+        Name: `Alpine Tarn #${idx}`,
+        Center: { x: Math.round(wx), y: 90, z: Math.round(wz) },
+        WaterLevel: 90,
+        WaterSurfaceElevation: 90,
+        Radius: 360,
+        BedDepth: 15,
+        MaxBasinDepth: 15,
+        CurrentLevel: 90,
+        HasRiverOutlet: true,
+        HasWaterfall: true,
+        CarveBasin: true,
+        Excavated: false,
+        OutletPoints: [
+          { x: Math.round(wx + 500), z: Math.round(wz - 500) }
+        ]
+      };
+      config.Lakes.push(newLake);
+      selectedIndex = config.Lakes.length - 1;
+      updateUI();
+    }
+
+    window.onBwNewItem = () => createNewLake((Math.random() - 0.5) * 3000, (Math.random() - 0.5) * 3000);
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('viewport'), {
+      onNewItem: () => window.onBwNewItem(),
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+      },
+      onModeChange: () => updateUI(),
+      onOpacityChange: () => {},
+      onRefresh: () => syncLakesToStore()
+    });
+
+    let isSyncingFromStore = false;
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        const stored = ProjectStore.get().lakes;
+        if (stored && Array.isArray(stored.Lakes)) {
+          window.config.DrainageTimeScale = stored.DrainageTimeScale ?? window.config.DrainageTimeScale;
+          window.config.RefillPerHour = stored.RefillPerHour ?? window.config.RefillPerHour;
+          for (const k of WATER_KEYS) if (stored[k] !== undefined) window.config[k] = stored[k];
+          // Skip our own echo (same array): replacing it would orphan the overlay's selection mid-drag.
+          if (stored.Lakes !== window.config.Lakes) window.config.Lakes = stored.Lakes.map(normalizeStoredLake); // same objects, normalised in place
+          if (selectedIndex >= window.config.Lakes.length) selectedIndex = Math.max(0, window.config.Lakes.length - 1);
+          updateUI();
+        }
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+    });
+
+    function worldToScreen(wx, wz) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        sx: cx + wx * scale,
+        sy: cy - wz * scale
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        wx: (sx - cx) / scale,
+        wz: -(sy - cy) / scale
+      };
+    }
+
+    function syncLakesToStore() {
+      if (isSyncingFromStore) return;
+      const p = ProjectStore.get();
+      p.lakes = config;
+      ProjectStore.save(false);
+    }
+
+    function updateUI() {
+      config = window.config;
+      if (selectedIndex < 0 || selectedIndex >= config.Lakes.length) {
+        selectedIndex = 0;
+      }
+
+      const listEl = document.getElementById('lakeList');
+      listEl.innerHTML = '';
+      config.Lakes.forEach((lk, idx) => {
+        const wl = lk.WaterLevel ?? lk.WaterSurfaceElevation ?? 85;
+        const item = document.createElement('div');
+        item.className = 'lake-item' + (idx === selectedIndex ? ' active' : '');
+        item.innerHTML = `
+          <span>💧 ${esc(lk.Name || ('Lake #' + (idx + 1)))}</span>
+          <span class="lake-badge">${Math.round(wl)}m · R${Math.round(lk.Radius)}m</span>
+        `;
+        item.addEventListener('click', () => {
+          selectedIndex = idx;
+          updateUI();
+        });
+        listEl.appendChild(item);
+      });
+
+      const lake = config.Lakes[selectedIndex];
+      ['lake-name', 'slider-level', 'slider-radius', 'slider-depth', 'chk-outlet', 'chk-carvebasin', 'btn-undo-river', 'btn-clear-river', 'btn-del-lake']
+        .forEach(id => { document.getElementById(id).disabled = !lake; });
+      if (!lake) {
+        document.getElementById('hud-status').textContent = 'No lakes - click the map to place one';
+        listEl.innerHTML = '<div style="color:var(--muted); font-size:0.75rem; text-align:center; padding:10px;">No lakes. Click the map or press New Lake.</div>';
+        updateWaterUI(null);
+        syncLakesToStore();
+        scheduleBasin();
+        return;
+      }
+      const wl = lake.WaterLevel ?? lake.WaterSurfaceElevation ?? 85;
+      const bd = lake.BedDepth ?? lake.MaxBasinDepth ?? 12;
+      document.getElementById('lake-name').value = lake.Name || 'Alpine Tarn';
+      document.getElementById('slider-level').value = wl;
+      document.getElementById('val-level').textContent = `${Math.round(wl)} m`;
+      document.getElementById('slider-radius').value = lake.Radius;
+      document.getElementById('val-radius').textContent = `${Math.round(lake.Radius)} m`;
+      document.getElementById('slider-depth').value = bd;
+      document.getElementById('val-depth').textContent = `${Math.round(bd)} m`;
+      document.getElementById('chk-outlet').checked = !!lake.HasRiverOutlet;
+      document.getElementById('chk-carvebasin').checked = lake.CarveBasin === true;
+      document.getElementById('hud-status').textContent = `${lake.Name} (${Math.round(lake.Center.x)}, ${Math.round(lake.Center.z)})`;
+
+      document.getElementById('slider-drain-scale').value = config.DrainageTimeScale ?? 1.0;
+      document.getElementById('val-drain-scale').textContent = `${(config.DrainageTimeScale ?? 1.0).toFixed(1)}x`;
+      document.getElementById('slider-refill').value = config.RefillPerHour ?? 0.50;
+      document.getElementById('val-refill').textContent = `${(config.RefillPerHour ?? 0.50).toFixed(2)} m/h`;
+
+      updateWaterUI(lake);
+      syncLakesToStore();
+      scheduleBasin();
+    }
+
+    // ---- lake water: project-wide keys, the selected lake's Box / Excavated / Cut, the sea warning ----
+    const SEA_LAKE_LEVEL = 0.2;      // game Y 30.2 in the Studio datum: a lake at or under it is the sea
+    function setIfIdle(el, v) { if (document.activeElement !== el) el.value = v; }
+    function updateWaterUI(lake) {
+      document.getElementById('sel-bodies').value = config.LakeBodies === 'disc' ? 'disc' : 'basin';
+      const sl = (id, val, text) => { document.getElementById('slider-' + id).value = val; document.getElementById('val-' + id).textContent = text; };
+      sl('depthscale', numOr(config.DepthScale, 0.5), numOr(config.DepthScale, 0.5).toFixed(2));
+      document.getElementById('chk-bedclear').checked = config.LakeBedClearing !== false;
+      sl('bedshore', numOr(config.LakeBedShore, 2), numOr(config.LakeBedShore, 2).toFixed(1) + ' m');
+      document.getElementById('chk-autostreams').checked = config.AutoStreams === true;
+      sl('asw', numOr(config.AutoStreamWidth, 4), numOr(config.AutoStreamWidth, 4) + ' m');
+      sl('asd', numOr(config.AutoStreamDepth, 0.6), numOr(config.AutoStreamDepth, 0.6) + ' m');
+      sl('asl', numOr(config.AutoStreamMaxLength, 3000), numOr(config.AutoStreamMaxLength, 3000) + ' m');
+      const lakeOnly = ['box-minx', 'box-maxx', 'box-minz', 'box-maxz', 'btn-box-fit', 'btn-box-clear', 'chk-basin', 'btn-basin-run'];
+      lakeOnly.forEach((id) => { document.getElementById(id).disabled = !lake; });
+      const warn = document.getElementById('sea-warning');
+      const dug = document.getElementById('dug-note');
+      // Excavated is the game's runtime state (an admin's Excavate dug the bowl into THAT world), not a design input: shown read-only, and only for a lake loaded from a world where it is set.
+      dug.style.display = lake && lake.Excavated === true ? '' : 'none';
+      dug.textContent = 'Dug in that world: this lake was loaded from a game world where its bowl is already dug, so the preview shows the bowl. A template and Send to Game never carry the mark; a new world digs its lakes with Excavate in the Lakes tab (F7).';
+      if (!lake) { warn.style.display = 'none'; document.getElementById('cut-info').textContent = ''; document.getElementById('box-status').textContent = ''; return; }
+      const wl = numOr(lake.WaterLevel, numOr(lake.WaterSurfaceElevation, 85));
+      if (wl <= SEA_LAKE_LEVEL) {
+        warn.style.display = '';
+        warn.textContent = 'This lake is at or under 30.2 m (game Y), which is the SEA: the game builds no water body for it. Make it a basin in the heightmap instead, or raise the level.';
+      } else warn.style.display = 'none';
+      const b = lake.Box;
+      ['minx', 'maxx', 'minz', 'maxz'].forEach((k) => {
+        const key = { minx: 'MinX', maxx: 'MaxX', minz: 'MinZ', maxz: 'MaxZ' }[k];
+        setIfIdle(document.getElementById('box-' + k), b && Number.isFinite(b[key]) ? b[key] : '');
+      });
+      const prob = boxProblem(lake);
+      document.getElementById('box-status').textContent = !b ? ('No box: the water fills the basin inside centre +- ' + Math.round(1.35 * numOr(lake.Radius, 60) + 16) + ' m.') : (prob ? 'The game ignores this box: ' + prob : 'Box ' + Math.round(Math.abs(b.MaxX - b.MinX)) + ' x ' + Math.round(Math.abs(b.MaxZ - b.MinZ)) + ' m.');
+      document.getElementById('box-minx').classList.toggle('bad', !!prob);
+      const cut = lake.Cut;
+      document.getElementById('cut-info').textContent = cut && typeof cut === 'object'
+        ? 'Cut (written by the game when a trench drains this lake; kept as it is): at ' + Math.round(cut.X) + ', ' + Math.round(cut.Z) + ', floor Y ' + Number(cut.Floor).toFixed(2) + ' m, width ' + Number(cut.Width).toFixed(2) + ' m.' : '';
+    }
+    function boxProblem(lake) {
+      const b = lake.Box; if (!b) return null;
+      if (![b.MinX, b.MinZ, b.MaxX, b.MaxZ].every(Number.isFinite)) return 'a side is not a number.';
+      const w = Math.abs(b.MaxX - b.MinX), d = Math.abs(b.MaxZ - b.MinZ);
+      if (w < 16 || d < 16 || w > 6000 || d > 6000) return 'each side must be 16 to 6000 m (it is ' + Math.round(w) + ' x ' + Math.round(d) + ' m).';
+      const c = lake.Center, x0 = Math.min(b.MinX, b.MaxX), x1 = Math.max(b.MinX, b.MaxX), z0 = Math.min(b.MinZ, b.MaxZ), z1 = Math.max(b.MinZ, b.MaxZ);
+      if (c.x < x0 || c.x > x1 || c.z < z0 || c.z > z1) return 'it does not contain the lake\'s centre.';
+      return null;
+    }
+    function waterEdit(fn) { ProjectStore.snapshot(); fn(); updateUI(); }
+    document.getElementById('sel-bodies').addEventListener('change', (e) => waterEdit(() => { config.LakeBodies = e.target.value === 'disc' ? 'disc' : 'basin'; }));
+    [['depthscale', 'DepthScale'], ['bedshore', 'LakeBedShore'], ['asw', 'AutoStreamWidth'], ['asd', 'AutoStreamDepth'], ['asl', 'AutoStreamMaxLength']].forEach(([id, key]) => {
+      document.getElementById('slider-' + id).addEventListener('input', (e) => { config[key] = parseFloat(e.target.value); updateUI(); });
+      document.getElementById('slider-' + id).addEventListener('change', () => ProjectStore.snapshot());
+    });
+    document.getElementById('chk-bedclear').addEventListener('change', (e) => waterEdit(() => { config.LakeBedClearing = e.target.checked; }));
+    document.getElementById('chk-autostreams').addEventListener('change', (e) => waterEdit(() => { config.AutoStreams = e.target.checked; }));
+    ['minx', 'maxx', 'minz', 'maxz'].forEach((k) => {
+      document.getElementById('box-' + k).addEventListener('change', () => {
+        const lk = config.Lakes[selectedIndex]; if (!lk) return;
+        const v = (id) => parseFloat(document.getElementById('box-' + id).value);
+        const vals = { MinX: v('minx'), MaxX: v('maxx'), MinZ: v('minz'), MaxZ: v('maxz') };
+        waterEdit(() => {
+          if (Object.values(vals).every(Number.isFinite)) lk.Box = vals;
+          else if (Object.values(vals).every((n) => !Number.isFinite(n))) delete lk.Box;
+          else lk.Box = Object.assign({ MinX: lk.Center.x - 100, MaxX: lk.Center.x + 100, MinZ: lk.Center.z - 100, MaxZ: lk.Center.z + 100 }, Object.fromEntries(Object.entries(vals).filter(([, n]) => Number.isFinite(n))));
+        });
+      });
+    });
+    document.getElementById('btn-box-fit').addEventListener('click', () => {
+      const lk = config.Lakes[selectedIndex]; if (!lk) return;
+      const s = 1.35 * numOr(lk.Radius, 60) + 16;
+      waterEdit(() => { lk.Box = { MinX: Math.round(lk.Center.x - s), MinZ: Math.round(lk.Center.z - s), MaxX: Math.round(lk.Center.x + s), MaxZ: Math.round(lk.Center.z + s) }; });
+    });
+    document.getElementById('btn-box-clear').addEventListener('click', () => { const lk = config.Lakes[selectedIndex]; if (lk && lk.Box) waterEdit(() => { delete lk.Box; }); });
+
+
+    // ---- basin preview: the game's flood (Tarn's LakeShape) in JavaScript over the Studio's terrain sampler ----
+    // Grid: the lake's Box (or centre +- (1.35 x radius + 16 m)) plus 12 m, a sample every 4 m (2 m for a lake under 40 m radius), at most 400 x 400 samples.
+    // Wet = every cell below the water level joined (4-connected) to the cell at the centre (the lowest cell within 12 m when the centre is dry); the mask is the wet
+    // cells grown by one cell (8-connected). The ground is the natural ground plus the bowls of lakes LOADED as dug in their world only (a lake that is not dug has no bowl in the game).
+    const BASIN_CAP = 400;
+    const basin = { job: 0, timer: 0, result: null, canvas: document.createElement('canvas'), progress: 0 };
+    function scheduleBasin() { clearTimeout(basin.timer); basin.timer = setTimeout(startBasin, 400); }
+    const gameTerrain = () => { const m = TerrainGenerator.importedMaps; return !!(m && m.hasHeight); };
+    function validBox(lk) {
+      const b = lk.Box;
+      if (!b || ![b.MinX, b.MinZ, b.MaxX, b.MaxZ].every(Number.isFinite)) return null;
+      return { minX: Math.min(b.MinX, b.MaxX), maxX: Math.max(b.MinX, b.MaxX), minZ: Math.min(b.MinZ, b.MaxZ), maxZ: Math.max(b.MinZ, b.MaxZ) };
+    }
+    function sampleExcavatedOnly(fn) {
+      const p = ProjectStore.get(), saved = p.lakes;
+      const ex = (saved && Array.isArray(saved.Lakes)) ? saved.Lakes.filter((l) => l && l.Excavated) : [];
+      p.lakes = Object.assign({}, saved, { Lakes: ex });
+      try { return fn(); } finally { p.lakes = saved; }
+    }
+    function startBasin() {
+      const lk = config.Lakes[selectedIndex];
+      const id = ++basin.job;
+      basin.progress = 0;
+      if (!lk || !document.getElementById('chk-basin').checked) { basin.result = null; updateBasinInfo(); return; }
+      const level = numOr(lk.WaterLevel, numOr(lk.WaterSurfaceElevation, 85));
+      if (level <= SEA_LAKE_LEVEL) { basin.result = { sea: true }; updateBasinInfo(); return; }
+      const R = Math.min(2000, Math.max(5, numOr(lk.Radius, 60)));
+      const c = lk.Center, s0 = 1.35 * R + 16;
+      const vb = boxProblem(lk) ? null : validBox(lk);
+      const box = vb || { minX: c.x - s0, maxX: c.x + s0, minZ: c.z - s0, maxZ: c.z + s0 };
+      const margin = 12;
+      let step = R < 40 ? 2 : 4;
+      const x0 = box.minX - margin, z0 = box.minZ - margin, W = box.maxX + margin - x0, D = box.maxZ + margin - z0;
+      let nx = Math.ceil(W / step) + 1, nz = Math.ceil(D / step) + 1, capped = false;
+      if (nx > BASIN_CAP || nz > BASIN_CAP) { step = Math.max(W, D) / (BASIN_CAP - 1); nx = Math.ceil(W / step) + 1; nz = Math.ceil(D / step) + 1; capped = true; }
+      const total = nx * nz, H = new Float32Array(total), state = WorldState.get();
+      let k = 0;
+      const meta = { lakeId: lk.Id, nx, nz, x0, z0, step, level, capped, box, usedBox: !!vb, approx: !gameTerrain(), center: { x: c.x, z: c.z } };
+      function sample() {
+        if (id !== basin.job) return;
+        const t0 = performance.now();
+        sampleExcavatedOnly(() => {
+          while (k < total && performance.now() - t0 < 9) {
+            const i = k % nx, j = (k / nx) | 0;
+            const v = TerrainGenerator.sampleElevation(x0 + i * step, z0 + j * step, state);
+            H[k++] = Number.isFinite(v) ? v : 0;
+          }
+        });
+        basin.progress = k / total;
+        if (k < total) { setTimeout(sample, 0); return; }
+        flood();
+      }
+      function flood() {
+        if (id !== basin.job) return;
+        let si = Math.min(nx - 1, Math.max(0, Math.round((c.x - x0) / step))), sj = Math.min(nz - 1, Math.max(0, Math.round((c.z - z0) / step)));
+        if (!(H[sj * nx + si] < level)) {
+          const rc = Math.max(1, Math.round(12 / step));
+          let best = Infinity, bi = si, bj = sj;
+          for (let dj = -rc; dj <= rc; dj++) for (let di = -rc; di <= rc; di++) {
+            const i = si + di, j = sj + dj;
+            if (i < 0 || j < 0 || i >= nx || j >= nz) continue;
+            if (H[j * nx + i] < best) { best = H[j * nx + i]; bi = i; bj = j; }
+          }
+          si = bi; sj = bj;
+          if (!(best < level)) { basin.result = Object.assign(meta, { H, failed: true, dryBy: best - level, wet: null, count: 0 }); finish(); return; }
+        }
+        const wet = new Uint8Array(total), stack = new Int32Array(total);
+        let sp = 0, count = 0, touched = false, deepest = 0;
+        wet[sj * nx + si] = 1; stack[sp++] = sj * nx + si;
+        let steps = 0;
+        function run() {
+          if (id !== basin.job) return;
+          const t0 = performance.now();
+          while (sp > 0) {
+            const kk = stack[--sp]; count++;
+            const i = kk % nx, j = (kk / nx) | 0;
+            if (i === 0 || j === 0 || i === nx - 1 || j === nz - 1) touched = true;
+            if (level - H[kk] > deepest) deepest = level - H[kk];
+            if (i + 1 < nx && !wet[kk + 1] && H[kk + 1] < level) { wet[kk + 1] = 1; stack[sp++] = kk + 1; }
+            if (i > 0 && !wet[kk - 1] && H[kk - 1] < level) { wet[kk - 1] = 1; stack[sp++] = kk - 1; }
+            if (j + 1 < nz && !wet[kk + nx] && H[kk + nx] < level) { wet[kk + nx] = 1; stack[sp++] = kk + nx; }
+            if (j > 0 && !wet[kk - nx] && H[kk - nx] < level) { wet[kk - nx] = 1; stack[sp++] = kk - nx; }
+            if ((++steps & 4095) === 0 && performance.now() - t0 > 9) { setTimeout(run, 0); return; }
+          }
+          basin.result = Object.assign(meta, { H, wet, count, touched, deepest, failed: false, area: count * step * step });
+          finish();
+        }
+        run();
+      }
+      function finish() { if (id !== basin.job) return; paintBasin(basin.result); updateBasinInfo(); drawBasinThumb(); render(); }
+      sample();
+    }
+    function paintBasin(r) {
+      const c = basin.canvas; c.width = r.nx; c.height = r.nz;
+      const g = c.getContext('2d'), img = g.createImageData(r.nx, r.nz);
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 0; k < r.H.length; k++) { if (r.H[k] < lo) lo = r.H[k]; if (r.H[k] > hi) hi = r.H[k]; }
+      const span = Math.max(1, hi - lo);
+      const inMask = (i, j) => { for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < r.nx && b < r.nz && r.wet[b * r.nx + a]) return true; } return false; };
+      for (let j = 0; j < r.nz; j++) for (let i = 0; i < r.nx; i++) {
+        const k = j * r.nx + i, o = ((r.nz - 1 - j) * r.nx + i) * 4;          // row 0 of the grid is the south edge: flip so north is up
+        const shade = 40 + 130 * ((r.H[k] - lo) / span);
+        if (r.wet && r.wet[k]) { img.data[o] = 0; img.data[o + 1] = 200; img.data[o + 2] = 255; img.data[o + 3] = 235; }
+        else if (r.wet && inMask(i, j)) { img.data[o] = 120; img.data[o + 1] = 220; img.data[o + 2] = 255; img.data[o + 3] = 110; }
+        else { img.data[o] = shade; img.data[o + 1] = shade * 0.95; img.data[o + 2] = shade * 0.8; img.data[o + 3] = 150; }
+      }
+      g.putImageData(img, 0, 0);
+    }
+    function updateBasinInfo() {
+      const el = document.getElementById('basin-info'), r = basin.result;
+      if (!document.getElementById('chk-basin').checked) { el.textContent = 'Basin preview is off.'; return; }
+      if (!config.Lakes[selectedIndex]) { el.textContent = 'Select a lake.'; return; }
+      if (!r) { el.textContent = 'Computing...'; return; }
+      if (r.sea) { el.textContent = 'This lake is at or under the sea level (30.2 m): nothing is built.'; drawBasinThumb(); return; }
+      const approx = r.approx ? ' APPROXIMATE: this is the Studio\'s preview terrain, not the game\'s ground (import the world\'s heightmap.png to see the game\'s own).' : ' (the terrain is an imported heightmap: the game\'s ground before Lands\' profile and the mountains)';
+      const cap = r.capped ? ' Preview capped at ' + BASIN_CAP + ' x ' + BASIN_CAP + ' samples: step ' + r.step.toFixed(1) + ' m instead of ' + (numOr(config.Lakes[selectedIndex].Radius, 60) < 40 ? 2 : 4) + ' m.' : ' Step ' + r.step + ' m.';
+      if (r.failed) el.textContent = 'No basin here: the ground at the centre (and within 12 m) is above the water level by ' + Math.max(0, r.dryBy).toFixed(1) + ' m. Dig a hollow with the painter\'s Lower tool in raised ground (land paint holds painted land at +18 m or more), lower the level, move the centre to the deepest point, or dig the bowl in game with F7 > Lakes > Excavate bowl & rim.' + cap + approx;
+      else el.textContent = 'wet ' + Math.round(r.area).toLocaleString('en-US') + ' m2, deepest ' + r.deepest.toFixed(1) + ' m, ' + (r.touched ? 'open at the box edge (the level is above the spill; the water is cut off at the box)' : 'closed') + '.' + cap + approx;
+    }
+    function drawBasinThumb() {
+      const tc = document.getElementById('basinCanvas'), g = tc.getContext('2d'), r = basin.result;
+      g.clearRect(0, 0, tc.width, tc.height); g.fillStyle = '#081119'; g.fillRect(0, 0, tc.width, tc.height);
+      if (!r || r.sea) return;
+      const sc = Math.min(tc.width / r.nx, tc.height / r.nz), w = r.nx * sc, h = r.nz * sc, ox = (tc.width - w) / 2, oy = (tc.height - h) / 2;
+      g.imageSmoothingEnabled = false; g.drawImage(basin.canvas, ox, oy, w, h);
+      const tx = (x) => ox + ((x - r.x0) / r.step + 0.5) * sc, tz = (z) => oy + (r.nz - 1 - (z - r.z0) / r.step + 0.5) * sc;
+      g.strokeStyle = '#fbbf24'; g.lineWidth = 1.5; g.beginPath(); g.arc(tx(r.center.x), tz(r.center.z), 4, 0, Math.PI * 2); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.6)'; g.setLineDash([4, 3]);
+      g.strokeRect(tx(r.box.minX), tz(r.box.maxZ), tx(r.box.maxX) - tx(r.box.minX), tz(r.box.minZ) - tz(r.box.maxZ)); g.setLineDash([]);
+    }
+    function drawBasinOnMap() {
+      const r = basin.result;
+      if (!r || r.sea || !basin.canvas.width || r.lakeId !== (config.Lakes[selectedIndex] || {}).Id) return;
+      const a = worldToScreen(r.x0 - r.step / 2, r.z0 + (r.nz - 0.5) * r.step), b = worldToScreen(r.x0 + (r.nx - 0.5) * r.step, r.z0 - r.step / 2);
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.beginPath(); ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2 - 2, 0, Math.PI * 2); ctx.clip();
+      ctx.drawImage(basin.canvas, a.sx, a.sy, b.sx - a.sx, b.sy - a.sy);
+      ctx.restore();
+    }
+    document.getElementById('chk-basin').addEventListener('change', () => scheduleBasin());
+    document.getElementById('btn-basin-run').addEventListener('click', () => { clearTimeout(basin.timer); startBasin(); });
+
+    function drawFlowArrows(ctx, sx1, sy1, sx2, sy2, phase) {
+      const dx = sx2 - sx1;
+      const dy = sy2 - sy1;
+      const len = Math.hypot(dx, dy);
+      if (len < 14) return;
+      const angle = Math.atan2(dy, dx);
+      const count = Math.max(1, Math.floor(len / 28));
+      for (let i = 0; i < count; i++) {
+        const t = (i + (phase % 1)) / count;
+        if (t < 0.1 || t > 0.92) continue;
+        const ax = sx1 + dx * t;
+        const ay = sy1 + dy * t;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(6, 0);
+        ctx.lineTo(-5, -4.5);
+        ctx.lineTo(-2.5, 0);
+        ctx.lineTo(-5, 4.5);
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // render() is also called by the shared overlay's refreshHost(); a single pending frame id keeps it from ever adding a loop.
+    let renderRaf = 0;
+    function render() {
+      if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+      animPhase += 0.025;
+      config = window.config;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = canvas.width / 2;
+
+      // 1. Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, cx, cy, r - 2, true);
+      if (document.getElementById('chk-basin').checked) drawBasinOnMap();
+
+      // 2. Draw Lakes & River Outlet Arrows
+      for (let i = 0; i < config.Lakes.length; i++) {
+        const lake = config.Lakes[i];
+        const isSel = i === selectedIndex;
+        const sp = worldToScreen(lake.Center.x, lake.Center.z);
+        const sr = Math.max(8, (lake.Radius / WORLD_RADIUS) * r);
+
+        // River outlet path & animated flow arrows
+        if (lake.HasRiverOutlet && Array.isArray(lake.OutletPoints) && lake.OutletPoints.length > 0) {
+          ctx.strokeStyle = isSel ? '#00e5ff' : '#38bdf8';
+          ctx.lineWidth = isSel ? 3.5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(sp.sx, sp.sy);
+          lake.OutletPoints.forEach(op => {
+            const osp = worldToScreen(op.x, op.z);
+            ctx.lineTo(osp.sx, osp.sy);
+          });
+          ctx.stroke();
+
+          // Arrows along river segments
+          let prev = sp;
+          lake.OutletPoints.forEach((op) => {
+            const osp = worldToScreen(op.x, op.z);
+            drawFlowArrows(ctx, prev.sx, prev.sy, osp.sx, osp.sy, animPhase);
+            prev = osp;
+
+            ctx.beginPath();
+            ctx.arc(osp.sx, osp.sy, isSel ? 5 : 3.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#00e5ff';
+            ctx.fill();
+            ctx.strokeStyle = '#081119';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+        }
+
+        // Lake surface circle
+        ctx.fillStyle = isSel ? 'rgba(0, 229, 255, 0.85)' : 'rgba(0, 160, 220, 0.72)';
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = isSel ? '#ffffff' : '#00e5ff';
+        ctx.lineWidth = isSel ? 2.5 : 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#e1e9f0';
+        ctx.font = 'bold 10px monospace';
+        const wl = lake.WaterLevel ?? lake.WaterSurfaceElevation ?? 85;
+        ctx.fillText(`${lake.Name} (${Math.round(wl)}m)`, sp.sx + sr + 5, sp.sy + 3);
+      }
+
+      // Rim
+      ctx.strokeStyle = '#1b2d3d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      renderRaf = requestAnimationFrame(render);
+    }
+
+    // Interactive Canvas Dragging & Plotting
+    let dragTarget = null; // { kind: 'lake'|'outlet', lakeIdx, ptIdx }
+
+    canvas.addEventListener('mousedown', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+
+      // 1. Check click on river outlet point
+      for (let i = 0; i < config.Lakes.length; i++) {
+        const lk = config.Lakes[i];
+        const ops = lk.OutletPoints || [];
+        for (let p = 0; p < ops.length; p++) {
+          const osp = worldToScreen(ops[p].x, ops[p].z);
+          if (Math.hypot(osp.sx - sx, osp.sy - sy) < 12) {
+            selectedIndex = i;
+            if (e.button === 2) {
+              ProjectStore.snapshot();
+              ops.splice(p, 1);
+              updateUI();
+              return;
+            }
+            ProjectStore.snapshot();
+            dragTarget = { kind: 'outlet', lakeIdx: i, ptIdx: p };
+            updateUI();
+            return;
+          }
+        }
+      }
+
+      // 2. Check click on existing lake
+      for (let i = 0; i < config.Lakes.length; i++) {
+        const lake = config.Lakes[i];
+        const sp = worldToScreen(lake.Center.x, lake.Center.z);
+        const sr = Math.max(14, (lake.Radius / WORLD_RADIUS) * (canvas.width / 2));
+        if (Math.hypot(sp.sx - sx, sp.sy - sy) < sr + 6) {
+          selectedIndex = i;
+          if (e.button === 2) {
+            ProjectStore.snapshot();
+            config.Lakes.splice(i, 1);
+            selectedIndex = Math.max(0, selectedIndex - 1);
+            updateUI();
+            return;
+          }
+          ProjectStore.snapshot();
+          dragTarget = { kind: 'lake', lakeIdx: i };
+          updateUI();
+          return;
+        }
+      }
+
+      // 3. Left-click empty map
+      if (e.button === 0) {
+        if (lakeToolMode === 'river') {
+          ProjectStore.snapshot();
+          const active = config.Lakes[selectedIndex];
+          if (active) {
+            active.HasRiverOutlet = true;
+            if (!Array.isArray(active.OutletPoints)) active.OutletPoints = [];
+            active.OutletPoints.push({ x: Math.round(w.wx), z: Math.round(w.wz) });
+            updateUI();
+          }
+        } else {
+          createNewLake(w.wx, w.wz);
+        }
+      }
+    });
+
+    window.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+      if (sx >= 0 && sx <= canvas.width && sy >= 0 && sy <= canvas.height) {
+        document.getElementById('hud-coord').textContent = `X: ${Math.round(w.wx)} m, Z: ${Math.round(w.wz)} m`;
+      }
+
+      if (!dragTarget) return;
+      if (dragTarget.kind === 'lake') {
+        const lk = config.Lakes[dragTarget.lakeIdx];
+        if (lk) {
+          const dx = Math.round(w.wx) - lk.Center.x;
+          const dz = Math.round(w.wz) - lk.Center.z;
+          lk.Center.x = Math.round(w.wx);
+          lk.Center.z = Math.round(w.wz);
+          if (Array.isArray(lk.OutletPoints)) {
+            lk.OutletPoints.forEach(op => { op.x += dx; op.z += dz; });
+          }
+          updateUI();
+        }
+      } else if (dragTarget.kind === 'outlet') {
+        const op = config.Lakes[dragTarget.lakeIdx]?.OutletPoints?.[dragTarget.ptIdx];
+        if (op) {
+          op.x = Math.round(w.wx);
+          op.z = Math.round(w.wz);
+          syncLakesToStore();
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      dragTarget = null;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Sidebar inputs
+    document.getElementById('lake-name').addEventListener('input', e => {
+      if (config.Lakes[selectedIndex]) {
+        config.Lakes[selectedIndex].Name = e.target.value;
+        updateUI();
+      }
+    });
+
+    document.getElementById('slider-level').addEventListener('input', e => {
+      if (config.Lakes[selectedIndex]) {
+        const val = parseFloat(e.target.value);
+        config.Lakes[selectedIndex].WaterLevel = val;
+        config.Lakes[selectedIndex].WaterSurfaceElevation = val;
+        config.Lakes[selectedIndex].CurrentLevel = val;
+        config.Lakes[selectedIndex].Center.y = val;
+        updateUI();
+      }
+    });
+
+    document.getElementById('slider-radius').addEventListener('input', e => {
+      if (config.Lakes[selectedIndex]) {
+        config.Lakes[selectedIndex].Radius = parseFloat(e.target.value);
+        updateUI();
+      }
+    });
+
+    document.getElementById('slider-depth').addEventListener('input', e => {
+      if (config.Lakes[selectedIndex]) {
+        const val = parseFloat(e.target.value);
+        config.Lakes[selectedIndex].BedDepth = val;
+        config.Lakes[selectedIndex].MaxBasinDepth = val;
+        updateUI();
+      }
+    });
+
+    document.getElementById('chk-outlet').addEventListener('change', e => {
+      if (config.Lakes[selectedIndex]) {
+        config.Lakes[selectedIndex].HasRiverOutlet = e.target.checked;
+        updateUI();
+      }
+    });
+    document.getElementById('chk-carvebasin').addEventListener('change', e => {
+      if (config.Lakes[selectedIndex]) {
+        config.Lakes[selectedIndex].CarveBasin = e.target.checked;
+        updateUI();
+      }
+    });
+
+    document.getElementById('btn-undo-river').addEventListener('click', () => {
+      const lk = config.Lakes[selectedIndex];
+      if (lk && Array.isArray(lk.OutletPoints) && lk.OutletPoints.length > 0) {
+        ProjectStore.snapshot();
+        lk.OutletPoints.pop();
+        updateUI();
+      }
+    });
+
+    document.getElementById('btn-clear-river').addEventListener('click', () => {
+      const lk = config.Lakes[selectedIndex];
+      if (lk) {
+        ProjectStore.snapshot();
+        lk.OutletPoints = [];
+        updateUI();
+      }
+    });
+
+    document.getElementById('slider-drain-scale').addEventListener('input', e => {
+      config.DrainageTimeScale = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    document.getElementById('slider-refill').addEventListener('input', e => {
+      config.RefillPerHour = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    document.getElementById('btn-add-lake').addEventListener('click', () => {
+      createNewLake((Math.random() - 0.5) * 3000, (Math.random() - 0.5) * 3000);
+    });
+
+    document.getElementById('btn-del-lake').addEventListener('click', () => {
+      if (config.Lakes.length === 0) return;
+      ProjectStore.snapshot();
+      config.Lakes.splice(selectedIndex, 1);
+      selectedIndex = Math.max(0, selectedIndex - 1);
+      updateUI();
+    });
+
+    // Export & Import
+    // Export: the exact LakeConfig/LakeDefinition fields, heights as absolute world Y (sea = 30).
+    function buildLakesExport() {
+      const clampNum = (v, d, lo, hi) => Math.min(hi, Math.max(lo, numOr(v, d)));
+      return {
+        FastMergeEnabled: config.FastMergeEnabled !== false,
+        ElevatedLakesEnabled: config.ElevatedLakesEnabled !== false,
+        RiversAndWaterfallsEnabled: config.RiversAndWaterfallsEnabled !== false,
+        LakeDrainageEnabled: config.LakeDrainageEnabled !== false,
+        DrainageTimeScale: numOr(config.DrainageTimeScale, 1.0),
+        RefillPerHour: numOr(config.RefillPerHour, 0.5),
+        LakeBodies: config.LakeBodies === 'disc' ? 'disc' : 'basin',
+        DepthScale: clampNum(config.DepthScale, 0.5, 0, 3),
+        LakeBedClearing: config.LakeBedClearing !== false,
+        LakeBedShore: clampNum(config.LakeBedShore, 2, 0, 10),
+        AutoStreams: config.AutoStreams === true,
+        AutoStreamWidth: clampNum(config.AutoStreamWidth, 4, 1, 30),
+        AutoStreamDepth: clampNum(config.AutoStreamDepth, 0.6, 0.2, 3),
+        AutoStreamMaxLength: clampNum(config.AutoStreamMaxLength, 3000, 50, 10000),
+        Lakes: config.Lakes.map(lk => {
+          // only the C# field names (LakeDefinition): the Studio's aliases WaterSurfaceElevation / MaxBasinDepth are never written
+          const wl = numOr(lk.WaterLevel, numOr(lk.WaterSurfaceElevation, 85));
+          const abs = Math.round((wl + SEA_Y) * 10) / 10;
+          const curStudio = numOr(lk.CurrentLevel, wl);
+          const curAbs = (curStudio < wl - 0.0005 && curStudio > 0) ? Math.round((curStudio + SEA_Y) * 100) / 100 : abs;      // a drained lake keeps its level
+          const o = {
+            Id: lk.Id,
+            Name: lk.Name,
+            Center: { x: Math.round(lk.Center.x), y: abs, z: Math.round(lk.Center.z) },
+            WaterLevel: abs,
+            Radius: numOr(lk.Radius, 380),
+            BedDepth: numOr(lk.BedDepth, numOr(lk.MaxBasinDepth, 14)),
+            CurrentLevel: curAbs,
+            HasRiverOutlet: !!lk.HasRiverOutlet
+          };
+          if (lk.OutletPos && Number.isFinite(lk.OutletPos.x) && Number.isFinite(lk.OutletPos.z)) o.OutletPos = { x: lk.OutletPos.x, y: Number.isFinite(lk.OutletPos.y) ? lk.OutletPos.y : abs, z: lk.OutletPos.z };
+          // the game reads OutletPoints[0] as the outlet position when OutletPos is unset
+          o.OutletPoints = (lk.OutletPoints || []).map(o2 => ({ x: Math.round(o2.x), z: Math.round(o2.z) }));
+          o.HasWaterfall = lk.HasWaterfall !== false;
+          o.CarveBasin = lk.CarveBasin === true;
+          o.Excavated = false;      // the game's runtime state, never a template value: a new world has not dug the bowl (the game also clears it on arrival)
+          const b = lk.Box;
+          if (b && [b.MinX, b.MinZ, b.MaxX, b.MaxZ].every(Number.isFinite)) o.Box = { MinX: Math.min(b.MinX, b.MaxX), MinZ: Math.min(b.MinZ, b.MaxZ), MaxX: Math.max(b.MinX, b.MaxX), MaxZ: Math.max(b.MinZ, b.MaxZ) };
+          const c = lk.Cut;
+          if (c && typeof c === 'object' && [c.X, c.Z, c.Floor, c.Width].every(Number.isFinite)) o.Cut = { X: c.X, Z: c.Z, Floor: c.Floor, Width: c.Width };      // written by the game; kept as it is (game Y)
+          return o;
+        })
+      };
+    }
+    window.buildLakesExport = buildLakesExport;
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const out = buildLakesExport();
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lakes.json';
+      a.click();
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          // keys are case-insensitive in the game (Newtonsoft): read them the same way
+          const ci = (o, name) => { if (!o || typeof o !== 'object') return undefined; if (name in o) return o[name]; const f = name.toLowerCase(); for (const k of Object.keys(o)) if (k.toLowerCase() === f) return o[k]; return undefined; };
+          const list = Array.isArray(ci(parsed, 'Lakes')) ? ci(parsed, 'Lakes') : null;
+          if (!list) throw new Error('no "Lakes" array in this file');
+          ProjectStore.snapshot();
+          const rng = (v, d, lo, hi) => Math.min(hi, Math.max(lo, numOr(v, d)));
+          window.config = {
+            FastMergeEnabled: ci(parsed, 'FastMergeEnabled') !== false,
+            ElevatedLakesEnabled: ci(parsed, 'ElevatedLakesEnabled') !== false,
+            RiversAndWaterfallsEnabled: ci(parsed, 'RiversAndWaterfallsEnabled') !== false,
+            LakeDrainageEnabled: ci(parsed, 'LakeDrainageEnabled') !== false,
+            DrainageTimeScale: numOr(ci(parsed, 'DrainageTimeScale'), 1.0),
+            RefillPerHour: numOr(ci(parsed, 'RefillPerHour'), 0.5),
+            LakeBodies: String(ci(parsed, 'LakeBodies') || '').toLowerCase() === 'disc' ? 'disc' : 'basin',
+            DepthScale: rng(ci(parsed, 'DepthScale'), 0.5, 0, 3),
+            LakeBedClearing: ci(parsed, 'LakeBedClearing') !== false,
+            LakeBedShore: rng(ci(parsed, 'LakeBedShore'), 2, 0, 10),
+            AutoStreams: ci(parsed, 'AutoStreams') === true,
+            AutoStreamWidth: rng(ci(parsed, 'AutoStreamWidth'), 4, 1, 30),
+            AutoStreamDepth: rng(ci(parsed, 'AutoStreamDepth'), 0.6, 0.2, 3),
+            AutoStreamMaxLength: rng(ci(parsed, 'AutoStreamMaxLength'), 3000, 50, 10000),
+            // game file -> studio datum (absolute Y - 30)
+            Lakes: list.map((l, i) => {
+              const c = ci(l, 'Center') || {};
+              const wl = numOr(ci(l, 'WaterLevel'), 50) - SEA_Y;
+              const bd = numOr(ci(l, 'BedDepth'), 12);
+              const op = ci(l, 'OutletPoints'), opos = ci(l, 'OutletPos');
+              const outlets = Array.isArray(op) ? op.map(o => ({ x: o.x, z: o.z }))
+                : ((opos && (opos.x || opos.z)) ? [{ x: opos.x, z: opos.z }] : []);
+              const lake = {
+                Id: ci(l, 'Id') || ('lake_' + Date.now() + '_' + i),
+                Name: ci(l, 'Name') || `Lake #${i + 1}`,
+                Center: { x: numOr(ci(c, 'x'), 0), y: wl, z: numOr(ci(c, 'z'), 0) },
+                WaterLevel: wl, WaterSurfaceElevation: wl,
+                CurrentLevel: (() => { const cl = numOr(ci(l, 'CurrentLevel'), 0); return (cl > 1 && cl < wl + SEA_Y - 0.0005) ? cl - SEA_Y : wl; })(),
+                Radius: numOr(ci(l, 'Radius'), 60),
+                BedDepth: bd, MaxBasinDepth: bd,
+                HasRiverOutlet: ci(l, 'HasRiverOutlet') !== false,
+                HasWaterfall: ci(l, 'HasWaterfall') !== false,
+                CarveBasin: ci(l, 'CarveBasin') === true,
+                Excavated: ci(l, 'Excavated') === true,
+                OutletPoints: outlets
+              };
+              if (opos && Number.isFinite(opos.x) && Number.isFinite(opos.z)) lake.OutletPos = { x: opos.x, y: numOr(opos.y, 0), z: opos.z };
+              const bx = ci(l, 'Box');
+              if (bx && typeof bx === 'object') { const b = { MinX: ci(bx, 'MinX'), MinZ: ci(bx, 'MinZ'), MaxX: ci(bx, 'MaxX'), MaxZ: ci(bx, 'MaxZ') }; if (Object.values(b).every(Number.isFinite)) lake.Box = b; }
+              const cu = ci(l, 'Cut');
+              if (cu && typeof cu === 'object') { const k = { X: ci(cu, 'X'), Z: ci(cu, 'Z'), Floor: ci(cu, 'Floor'), Width: ci(cu, 'Width') }; if (Object.values(k).every(Number.isFinite)) lake.Cut = k; }       // read-only, game Y as written
+              return lake;
+            })
+          };
+          config = window.config;
+          selectedIndex = 0;
+          updateUI();
+        } catch (err) {
+          alert('Failed to load JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    updateUI();
+    render();
+  </script>
+</body>
+</html>

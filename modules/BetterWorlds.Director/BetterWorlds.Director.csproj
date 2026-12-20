@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BetterWorlds.Director</RootNamespace>
+    <AssemblyName>BetterWorlds.Director</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.12.0</Version>
+    <Company>Wubarrk</Company>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The offline test harness (scratch, outside the repo) drives the transfer code through simulated links. Inert at runtime. -->
+    <InternalsVisibleTo Include="Harness" />
+  </ItemGroup>
+  <!-- BiomeUpgrade (wubarrk.biomeupgrade): the host adapter in Core/BiomeHost/BuHost.cs is compiled when its API assembly is found, and never shipped (Private=false: the plugin has its own package).
+       Looked for: -p:BiomeUpgradeDll=<path>, else $(LibsToolsDir)/BiomeUpgrade.dll (where the final build is put for every project that references it, like BetterWorlds.Dungeons.dll).
+       Without it the build still succeeds, the adapter is left out, and a game that has the plugin is told so in the log. A RELEASE must be built with the real DLL; the contract stub of the offline
+       tests (tools/test-harness/biomeupgrade/contract-stub) is never to be shipped against. -->
+  <PropertyGroup>
+    <BiomeUpgradeDll Condition="'$(BiomeUpgradeDll)' == '' And Exists('$(LibsToolsDir)/BiomeUpgrade.dll')">$(LibsToolsDir)/BiomeUpgrade.dll</BiomeUpgradeDll>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BiomeUpgradeDll)' != '' And Exists('$(BiomeUpgradeDll)')">
+    <Reference Include="BiomeUpgrade">
+      <HintPath>$(BiomeUpgradeDll)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <PropertyGroup Condition="'$(BiomeUpgradeDll)' != '' And Exists('$(BiomeUpgradeDll)')">
+    <DefineConstants>$(DefineConstants);HAS_BIOMEUPGRADE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ServerSync (BC 0.12.0 parity): compiled directly from libs-Tools, never a private copy. -->
+    <Compile Include="$(LibsToolsDir)/ServerSync.cs" Link="ServerSync.cs" />
+    <!-- MIT. PoleShaderBundle reads Valheim's SoftRef bundles with AssetsTools.NET; ILRepack merges & internalizes it and its net4.8 Span shims into BetterWorlds.Director.dll. -->
+    <PackageReference Update="System.Memory" Version="4.6.3" PrivateAssets="all" ExcludeAssets="none" />
+    <PackageReference Include="System.Buffers" Version="4.6.1" PrivateAssets="all" />
+    <PackageReference Include="System.Numerics.Vectors" Version="4.6.1" PrivateAssets="all" />
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" PrivateAssets="all" />
+    <PackageReference Include="AssetsTools.NET" Version="3.0.5" />
+    <PackageReference Include="ILRepack.Lib.MSBuild.Task" Version="2.0.44.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine.AssetBundleModule">
+      <HintPath>$(LibsToolsDir)/UnityEngine.AssetBundleModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- SteamNetworkingUtils.SetConfigValue: raises one connection's Steam send rate while map data is sent to a joining player, then restores it. -->
+    <Reference Include="steamworks.net">
+      <HintPath>$(LibsToolsDir)/steamworks.net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- PlatformManager.DistributionPlatform.MatchmakingProvider.SecretKeyOk: the invite-secret check of vanilla's RPC_PeerInfo, repeated by the join gate. -->
+    <Reference Include="Splatform">
+      <HintPath>$(LibsToolsDir)/Splatform.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

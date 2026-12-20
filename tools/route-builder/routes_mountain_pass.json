@@ -1,0 +1,36 @@
+{
+  "AutoCarveOnLoad": false,
+  "Routes": [
+    {
+      "Name": "Iron Ridge Pass",
+      "Style": 0,
+      "Width": 3.5,
+      "MaxGrade": 0.25,
+      "AutoBridges": true,
+      "Waypoints": [
+        {
+          "x": 0.0,
+          "y": 40.0,
+          "z": 0.0
+        },
+        {
+          "x": 300.0,
+          "y": 90.0,
+          "z": 600.0
+        },
+        {
+          "x": 800.0,
+          "y": 180.0,
+          "z": 1200.0
+        },
+        {
+          "x": 1400.0,
+          "y": 110.0,
+          "z": 2000.0
+        }
+      ],
+      "Id": "route_mountain-pass",
+      "Enabled": true
+    }
+  ]
+}

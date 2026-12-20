@@ -1,0 +1,96 @@
+Third-party notices for BetterWorlds 0.11.0
+===========================================
+
+BetterWorlds' own plugin DLLs (plugins/BetterWorlds.*.dll) do NOT embed or bundle any third-party library. They contain
+BetterWorlds code, plus code ported from the mods named in items 4 to 7 below, and FastNoiseLite's C# source (item 2c), compiled
+into BetterWorlds.Lands.dll. Every port is named here and in the header
+of each ported source file, and each is used with the permission of its authors. The notices below cover what
+BetterWorlds uses at runtime, what it ports, and what it ships as source.
+
+1. Newtonsoft.Json 13.0.x  (runtime dependency, NOT bundled)
+   https://www.newtonsoft.com/json   -   Copyright (c) 2007 James Newton-King
+   BetterWorlds reads and writes its JSON configs with it. Valheim 1.0 ships Newtonsoft.Json in valheim_Data/Managed,
+   and the manifest also declares the ValheimModding-JsonDotNET dependency, so a mod manager installs it for you.
+   License: MIT (below).
+
+2. Three.js r128 + OrbitControls  (shipped as source inside BetterWorlds-source.zip, tools/lib/)
+   https://threejs.org   -   Copyright 2010-2021 Three.js Authors
+   Used by the offline 3D preview page of the web Studio. License: MIT (below).
+
+2b. js-yaml 4.1.0  (shipped with the web Studio, tools/lib/js-yaml.min.js, unmodified)
+   https://github.com/nodeca/js-yaml   -   Copyright (C) 2011-2015 by Vitaly Puzrin
+   The Studio reads Expand World Data's expand_biomes*.yaml / expand_world*.yaml with it. License: MIT (below).
+
+2c. FastNoiseLite  (C# 1.0.1 compiled into BetterWorlds.Lands.dll; JavaScript 1.1.1 shipped with the web Studio, tools/lib/FastNoiseLite.js)
+   https://github.com/Auburn/FastNoiseLite   -   Copyright(c) 2020-2023 Jordan Peck and Contributors; JavaScript port by snowfoxsh (Patrick U)
+   Better Continents' noise stack (noisestack.json) runs on it. The C# file is the one Better Continents 10 ships, unchanged but for its
+   namespace; the JavaScript file is fastnoise-lite 1.1.1 from npm, wrapped so it loads as a plain script (its header says how). License: MIT (below).
+
+3. BepInEx 5 and HarmonyX / Harmony  (runtime dependencies, NOT bundled)
+   Provided by the denikson-BepInExPack_Valheim dependency. BepInEx is LGPL-2.1; Harmony is MIT.
+   BetterWorlds only references them at runtime.
+
+4. Better Continents 10  (ported code, palettes and map conventions)
+   https://github.com/RGlabs84/BetterContinents10   -   LGPL-2.1 (see LICENSE.md)
+   Copyright (C) 2021-2022 billw2012, (C) 2023-2026 Jere Kuusela, (C) 2026 Wubarrk and other contributors.
+   Ported with permission, with the header "Portions derived from Better Continents ... LGPL-2.1" (or "Derived from
+   Better Continents 10 (LGPL-2.1)") in each file:
+     - the world-size engine: the size of a world, the layout that stretches Valheim's own layout to it, the edge of the
+       world, and the sector schemes that keep a big world's save (the "wide" scheme is Better Continents 10's, line for line);
+     - the alt-biome engine (planting, the legend, the options and overrides, the 32 alt biomes and their colours);
+     - the bake layer: BetterBakes holds a town as world data in Better Continents' baked-placements format 1, drawn and
+       solid on every client, and follows Better Continents 10's design for it. That format began as Wubarrk's
+       VALtimaOnline town code, contributed to Better Continents under the LGPL-2.1;
+     - the Maps parts: big maps and tiled maps, fine heights, the heightmap.cfg reader, the forest map, the heat map and
+       the location map;
+     - High Terrain;
+     - the Ashlands water tint;
+     - the noise stack (its noise layers, blend modes, masks and seeding) and its four presets (Continents, Pangaea, Swirls,
+       Vanillaish): converted to noisestack.json, with Better Continents' own preview pictures, in Studio/presets.
+   BetterContinents.gpl and altbiome-palette.png, and the heightmap/biomemap colour conventions used by the Studio and
+   the Lands module, come from Better Continents too.
+
+5. Tarn 0.5.0  (water: lakes at any height, streams, waterfalls)
+   https://github.com/RavenIron-Games/Tarn   -   Raven Iron: NomadicWar and Wubarrk
+   BetterLakes ports Tarn's lake water, stream water and bed clearing. Ported with permission of Raven Iron, with the
+   header "Ported from Tarn 0.5.0 (Raven Iron: NomadicWar and Wubarrk), with permission." in each ported file. The ported
+   files are distributed with BetterWorlds under the GNU Lesser General Public License, version 2.1 (see LICENSE.md).
+   With the Tarn mod itself installed, BetterWorlds builds no lake or stream water and leaves it to Tarn.
+
+6. Ragnarok's Wrath 0.29.0  (storms and seasons)
+   https://github.com/RavenIron-Games/RagnaroksWrath   -   Raven Iron: NomadicWar and Wubarrk
+   BetterWeather ports the Devastating Storms (a scheduled random event, under the same event names) and the seasons clock
+   from Ragnarok's Wrath. Ported with permission of Raven Iron, with the header "Ported from Ragnarok's Wrath 0.29.0
+   (Raven Iron: NomadicWar and Wubarrk), with permission." in each ported file. The ported files are distributed with
+   BetterWorlds under the GNU Lesser General Public License, version 2.1 (see LICENSE.md). BetterWorlds' moving storm
+   cells, weather tracks, forced weather and wind are its own and are not from Ragnarok's Wrath. With Ragnarok's Wrath
+   installed, BetterWorlds schedules no storms of its own.
+
+7. Undertow  (ocean currents and tides; a fuller port is planned)
+   https://github.com/RavenIron-Games/Undertow   -   Raven Iron: NomadicWar and Wubarrk
+   Planned port, used with permission of Raven Iron. This release already carries one thing from it: BetterOceans'
+   current field (Core/CurrentField.cs) is Undertow 1.0.3's field maths, and the season and storm-surge numbers follow
+   Undertow's. The rest of Undertow (its ship forces, flotsam and drift lines) is not in this release. The files that
+   carry its maths (Core/CurrentField.cs, DriftForce.cs, DriftSampling.cs) have the header "Portions derived from
+   Undertow 1.0.3 (Raven Iron: NomadicWar and Wubarrk), with permission." and are distributed with BetterWorlds under
+   the GNU Lesser General Public License, version 2.1 (see LICENSE.md).
+
+8. Guide PDFs (only when a release is built with --include-guides): GNU GPL v3, see GUIDE-LICENSE.txt.
+
+Valheim, its assemblies and Unity are NOT distributed with BetterWorlds.
+
+--------------------------------------------------------------------------------
+MIT License  (applies to items 1, 2, 2b and 2c above; the copyright line is the one given for each item)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

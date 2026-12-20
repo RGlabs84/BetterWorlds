@@ -1,0 +1,10 @@
+{
+  "worldName": "Vanillaish (Better Continents preset)",
+  "settingsVersion": 13,
+  "kind": "betterworlds-preset",
+  "source": "Better Continents 10, assets/BCAssets/Presets/Vanillaish.BetterContinents (settings version 7), converted by BetterWorlds 0.11.2",
+  "files": [
+    "noisestack.json",
+    "heightmap.cfg"
+  ]
+}

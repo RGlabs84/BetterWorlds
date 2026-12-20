@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "world": "",
+  "settings": {
+    "resetHours": 3,
+    "resetGameDungeons": true,
+    "gameResetHours": 3,
+    "skipUntouched": true,
+    "pauseInDesignMode": true,
+    "respawnMultiplier": 1,
+    "extraChestScale": 1,
+    "maxResetsPerTick": 1
+  },
+  "dungeons": []
+}

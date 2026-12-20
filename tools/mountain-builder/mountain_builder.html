@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BetterMountains — Visual Mountain Range Builder</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0f141c;
+      --panel-bg: rgba(23, 30, 42, 0.94);
+      --border: #2a3b53;
+      --accent: #e5a93c;
+      --accent-glow: rgba(229, 169, 60, 0.4);
+      --text: #e6edf3;
+      --text-muted: #8b9bb4;
+      --corridor: rgba(65, 145, 255, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 380px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      gap: 12px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 1.25rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .badge {
+      font-size: 0.7rem;
+      background: #1c2b3e;
+      color: #58a6ff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #304867;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .range-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+      background: rgba(10, 14, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+    }
+    .range-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 5px;
+      background: #16202e;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: all 0.15s;
+    }
+    .range-item:hover {
+      border-color: #48658f;
+      background: #1d2b3e;
+    }
+    .range-item.active {
+      background: rgba(229, 169, 60, 0.18);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    label {
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text);
+    }
+    .val { color: var(--accent); font-weight: bold; font-family: monospace; }
+    input[type="range"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+      width: 100%;
+    }
+    input[type="text"] {
+      background: #121924;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      background: #212e42;
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+    }
+    button:hover {
+      background: #2c3e59;
+      border-color: #48658f;
+    }
+    button.primary {
+      background: #9e6a13;
+      border-color: #d29922;
+      color: #fff;
+    }
+    button.primary:hover {
+      background: #bb7f17;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    button.new-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+      color: #fff;
+    }
+    button.new-btn:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+    button.danger {
+      background: #441c22;
+      border-color: #822731;
+    }
+    button.danger:hover {
+      background: #5c232c;
+    }
+    #canvas-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #151d29 0%, #0a0d13 100%);
+    }
+    canvas {
+      box-shadow: 0 0 40px rgba(0,0,0,0.8);
+      border-radius: 50%;
+      background: #0d121a;
+      cursor: crosshair;
+    }
+    #hud-hint {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 20, 28, 0.9);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #hud-coords {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(15, 20, 28, 0.9);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    #hud-coords span { color: var(--accent); font-weight: bold; }
+    .preview-3d-box {
+      background: rgba(10, 14, 20, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preview-3d-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .preview-tab {
+      padding: 4px 6px;
+      font-size: 0.69rem;
+      border-radius: 4px;
+      background: #141f2d;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .preview-tab.active {
+      background: rgba(229, 169, 60, 0.25);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    #mountain3dCanvas {
+      width: 100%;
+      height: 190px;
+      border-radius: 6px;
+      background: #080d14;
+      border: 1px solid var(--border);
+      cursor: grab;
+      box-shadow: none;
+    }
+    #mountain3dCanvas:active {
+      cursor: grabbing;
+    }
+    #mountain3dHint {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: rgba(0,0,0,0.65);
+      padding: 2px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <h1>
+      <span>🏔️ BetterMountains</span>
+      <span class="badge">Spine Studio 1.2</span>
+    </h1>
+
+    <div class="section-title">
+      <span>1. Mountain Ranges (<span id="rangeCount">1</span>)</span>
+    </div>
+    <div class="btn-group">
+      <button class="new-btn" id="btnNewRange">➕ New Spine Range</button>
+      <button class="danger" id="btnDeleteRange" style="flex:0.6;">🗑️ Delete</button>
+    </div>
+    <div class="range-list" id="rangeList"></div>
+
+    <div class="section-title">2. Selected Range Settings</div>
+    <div class="field">
+      <label>Range Name</label>
+      <input type="text" id="rangeName" value="Dragonspine Mountains">
+    </div>
+
+    <div class="field">
+      <label>Corridor Width <span class="val" id="valWidth">600m</span></label>
+      <input type="range" id="paramWidth" min="150" max="2000" step="25" value="600">
+    </div>
+
+    <div class="field">
+      <label><input type="checkbox" id="rangeEnabled" checked style="margin-right:6px;">Range enabled (exported)</label>
+    </div>
+
+    <div class="field">
+      <label>Peak Altitude (all points) <span class="val" id="valHeight">300m</span></label>
+      <input type="range" id="paramHeight" min="20" max="570" step="10" value="300">
+      <div style="font-size:0.68rem; color:var(--text-muted); line-height:1.3;">Metres above sea level. Exported as game Y = value + 30. The game clamps every peak to Y 50-600, so this slider stops at 570. Moving it rescales all points together.</div>
+    </div>
+
+    <div class="field">
+      <label>Selected Point Altitude <span class="val" id="valPointHeight">click a point</span></label>
+      <input type="range" id="paramPointHeight" min="20" max="570" step="5" value="300" disabled>
+    </div>
+
+    <div class="field">
+      <label>Ridge Sharpness <span class="val" id="valSharpness">1.60</span></label>
+      <input type="range" id="paramSharpness" min="0.8" max="2.8" step="0.05" value="1.6">
+    </div>
+
+    <div class="field">
+      <label>Rock Cragginess <span class="val" id="valJaggedness">0.25</span></label>
+      <input type="range" id="paramJaggedness" min="0.0" max="0.5" step="0.02" value="0.25">
+    </div>
+
+    <!-- 3. 3D Mountain Inspector -->
+    <div class="section-title">
+      <span>3. 3D Elevation Inspector</span>
+      <span class="badge" id="slopeBadge" style="background:#1e3a5f; color:#38bdf8;">Slope: --</span>
+    </div>
+    <div class="preview-3d-box">
+      <div class="preview-3d-tabs">
+        <button class="preview-tab active" id="tab3dOrbit" onclick="setMountain3DMode('orbit')">🌐 3D Orbit</button>
+        <button class="preview-tab" id="tab3dSide" onclick="setMountain3DMode('side')">📐 Cross-Section</button>
+        <button class="preview-tab" id="tab3dRidge" onclick="setMountain3DMode('ridge')">📈 Ridge Profile</button>
+      </div>
+      <div style="position:relative;">
+        <canvas id="mountain3dCanvas" width="340" height="190"></canvas>
+        <div id="mountain3dHint">Drag mouse to orbit | Scroll to zoom</div>
+      </div>
+    </div>
+
+    <div class="section-title">4. Plot Points (Connect-The-Dots)</div>
+    <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">
+      Click anywhere on the circular map to plot mountain spine points. Drag points to reposition, or Right-Click a point to delete it.
+    </div>
+
+    <div class="btn-group">
+      <button id="btnUndo">↶ Undo Last Point</button>
+      <button class="danger" id="btnClear">✕ Clear Points</button>
+    </div>
+
+    <div class="section-title" style="margin-top:auto;">4. Live World Export</div>
+    <div class="btn-group">
+      <button class="primary" id="btnExport">💾 Export mountains.json</button>
+      <button id="btnImport">📂 Import JSON</button>
+    </div>
+    <input type="file" id="fileInput" accept=".json" style="display:none">
+  </div>
+
+  <div id="canvas-container">
+    <div id="hud-coords">
+      Cursor: <span id="coordText">X: 0 m, Z: 0 m</span><br>
+      Active Spine: <span id="activeSpineText">Dragonspine (4 pts)</span>
+    </div>
+    <canvas id="worldCanvas" width="740" height="740"></canvas>
+    <div id="hud-hint">Left-Click Map: Plot Spine Point | Drag Point: Move | Right-Click Point: Delete | ➕ New Spine Range to start another chain</div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop } = BetterWorldsEngine;
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+    const CX = canvas.width / 2;
+    const CY = canvas.height / 2;
+    let SCALE = CX / WORLD_RADIUS;
+
+    // Large worlds (up to a 100 km radius): a range's corridor may be wider than 2 km; 5000 m is the most the game accepts.
+    function applyWorldScale() {
+      const w = document.getElementById('paramWidth');
+      const want = Math.min(5000, Math.max(2000, Math.round(2000 * WORLD_RADIUS / 10000 / 50) * 50));
+      if (w && Number(w.max) < want) w.max = want;
+    }
+    applyWorldScale();
+
+    // ---- Datum & game limits -------------------------------------------------------------------------------
+    // The studio works in metres ABOVE SEA LEVEL (sea = 0). Game files use absolute world Y (sea = 30), and
+    // MountainSpineEngine clamps every node peak to Y 50..600, so the usable studio range is 20..570.
+    const SEA_Y = 30, PEAK_MIN_Y = 50, PEAK_MAX_Y = 600;
+    const H_MIN = PEAK_MIN_Y - SEA_Y, H_MAX = PEAK_MAX_Y - SEA_Y;
+    const PREVIEW_BASE_Y = 45;          // ground the previews assume under the range (a typical lowland, absolute Y)
+    const clampH = h => Math.min(H_MAX, Math.max(H_MIN, Number.isFinite(h) ? h : 300));
+    const toGameY = h => Math.min(PEAK_MAX_Y, Math.max(PEAK_MIN_Y, Math.round(h + SEA_Y)));
+    const fromGameY = y => clampH(y - SEA_Y);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const num = (v, d) => (typeof v === 'number' && Number.isFinite(v)) ? v : d;
+
+    // Studio-internal range (heights above sea). Used for ProjectStore data.
+    function normalizeRange(r, idx) {
+      const rawPts = r.points || r.nodes || [];
+      const maxH = clampH(num(r.maxHeight, num(r.peakElevation, num(r.PeakElevation, 300))));
+      const pts = rawPts.map(p => ({
+        x: Math.round(num(p.x, 0)),
+        z: Math.round(num(p.z, 0)),
+        height: Math.round(clampH(num(p.height, num(p.y, maxH))))
+      }));
+      return {
+        id: r.id || ('range_' + Date.now() + '_' + idx),
+        name: r.name || r.RangeName || `Mountain Spine #${idx + 1}`,
+        enabled: r.enabled !== false && r.Enabled !== false,
+        width: num(r.width, num(r.ridgeWidth, num(r.RidgeWidth, 600))),
+        maxHeight: maxH,
+        sharpness: num(r.sharpness, num(r.Sharpness, 1.2)),
+        jaggedness: num(r.jaggedness, num(r.Jaggedness, 0.2)),     // ?? semantics: 0 is a valid value
+        points: pts,
+        nodes: pts
+      };
+    }
+
+    // Normalise IN PLACE and return the same array: the shared selection overlay holds references to these point objects while
+    // dragging, so store echoes must never replace them with copies.
+    function adoptRanges(arr) {
+      arr.forEach((r, i) => {
+        const n = normalizeRange(r, i);
+        const pts = Array.isArray(r.points) ? r.points : (Array.isArray(r.nodes) ? r.nodes : []);
+        pts.forEach(pt => {
+          pt.x = Math.round(num(pt.x, 0)); pt.z = Math.round(num(pt.z, 0));
+          pt.height = Math.round(clampH(num(pt.height, num(pt.y, n.maxHeight))));
+        });
+        r.id = n.id; r.name = n.name; r.enabled = n.enabled; r.width = n.width; r.maxHeight = n.maxHeight;
+        r.sharpness = n.sharpness; r.jaggedness = n.jaggedness; r.points = pts; r.nodes = pts;
+      });
+      return arr;
+    }
+
+    // Range read from a GAME file (absolute Y): convert to the studio datum.
+    function importRange(r, idx) {
+      const rawPts = r.nodes || r.Nodes || r.points || [];
+      const maxY = num(r.maxHeight, num(r.PeakElevation, 300 + SEA_Y));
+      return normalizeRange({
+        name: r.name || r.RangeName,
+        enabled: r.enabled !== false && r.Enabled !== false,
+        width: num(r.width, num(r.RidgeWidth, 600)),
+        maxHeight: fromGameY(maxY),
+        sharpness: num(r.sharpness, num(r.Sharpness, 1.2)),
+        jaggedness: num(r.jaggedness, num(r.Jaggedness, 0.2)),
+        points: rawPts.map(p => ({ x: p.x, z: p.z, height: fromGameY(num(p.height, num(p.y, maxY))) }))
+      }, idx);
+    }
+
+    const storedMtn = ProjectStore.get().mountains;
+    // An empty list is a valid state (blank world, everything deleted); demo ranges only come from a brand-new store.
+    window.ranges = (storedMtn && Array.isArray(storedMtn.ranges)) ? adoptRanges(storedMtn.ranges) : [];
+
+    let selectedRangeIdx = 0;
+    let selectedPtIdx = -1;
+    window.dots = window.ranges.length ? window.ranges[0].points : [];
+
+    function getActiveRange() {
+      if (window.ranges.length === 0) {
+        // No ranges: return a detached placeholder so callers never crash; it is not part of the project.
+        const none = normalizeRange({ name: '(no range)', points: [] }, 0);
+        window.dots = none.points;
+        return none;
+      }
+      if (selectedRangeIdx < 0 || selectedRangeIdx >= window.ranges.length) {
+        selectedRangeIdx = 0;
+      }
+      const r = window.ranges[selectedRangeIdx];
+      r.nodes = r.points;
+      window.dots = r.points;
+      return r;
+    }
+
+    function syncRangesToStore() {
+      if (isSyncingFromStore) return;
+      window.ranges.forEach(r => {
+        r.nodes = r.points;
+        r.ridgeWidth = r.width;
+        r.peakElevation = r.maxHeight;
+      });
+      const p = ProjectStore.get();
+      p.mountains = { ranges: window.ranges };
+      ProjectStore.save(false);
+    }
+
+    function updateSidebarUI() {
+      const r = getActiveRange();
+      ['rangeName', 'paramWidth', 'paramHeight', 'paramSharpness', 'paramJaggedness', 'rangeEnabled', 'btnDeleteRange', 'btnUndo', 'btnClear']
+        .forEach(id => { document.getElementById(id).disabled = window.ranges.length === 0; });
+      document.getElementById('rangeCount').textContent = window.ranges.length;
+      document.getElementById('rangeName').value = r.name;
+      { const wEl = document.getElementById('paramWidth'); if (r.width > Number(wEl.max)) wEl.max = Math.min(5000, Math.ceil(r.width / 25) * 25); wEl.value = r.width; }
+      document.getElementById('valWidth').textContent = `${Math.round(r.width)}m`;
+      document.getElementById('paramHeight').value = r.maxHeight;
+      document.getElementById('valHeight').textContent = `${Math.round(r.maxHeight)}m`;
+      document.getElementById('rangeEnabled').checked = r.enabled !== false;
+      const ptSlider = document.getElementById('paramPointHeight');
+      if (selectedPtIdx >= 0 && selectedPtIdx < r.points.length) {
+        ptSlider.disabled = false;
+        ptSlider.value = r.points[selectedPtIdx].height;
+        document.getElementById('valPointHeight').textContent = `P${selectedPtIdx + 1}: ${Math.round(r.points[selectedPtIdx].height)}m`;
+      } else {
+        ptSlider.disabled = true;
+        document.getElementById('valPointHeight').textContent = 'click a point';
+      }
+      document.getElementById('paramSharpness').value = r.sharpness;
+      document.getElementById('valSharpness').textContent = Number(r.sharpness).toFixed(2);
+      document.getElementById('paramJaggedness').value = r.jaggedness;
+      document.getElementById('valJaggedness').textContent = Number(r.jaggedness).toFixed(2);
+      document.getElementById('activeSpineText').textContent = `${r.name} (${r.points.length} pts)`;
+
+      const listEl = document.getElementById('rangeList');
+      listEl.innerHTML = '';
+      window.ranges.forEach((rng, idx) => {
+        const div = document.createElement('div');
+        div.className = 'range-item' + (idx === selectedRangeIdx ? ' active' : '');
+        div.innerHTML = `
+          <span>🏔️ ${esc(rng.name)}${rng.enabled === false ? ' (disabled)' : ''}</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">${rng.points.length} pts · ${rng.maxHeight}m</span>
+        `;
+        div.addEventListener('click', () => {
+          selectedRangeIdx = idx;
+          selectedPtIdx = -1;
+          updateSidebarUI();
+          draw();
+        });
+        listEl.appendChild(div);
+      });
+    }
+
+    function createNewRange() {
+      ProjectStore.snapshot();
+      const num = window.ranges.length + 1;
+      const nr = normalizeRange({
+        name: `Alpine Spine #${num}`,
+        width: 550,
+        maxHeight: 300,
+        sharpness: 1.6,
+        jaggedness: 0.25,
+        points: []
+      }, num);
+      window.ranges.push(nr);
+      selectedRangeIdx = window.ranges.length - 1;
+      selectedPtIdx = -1;
+      updateSidebarUI();
+      draw();
+    }
+    window.onBwNewItem = createNewRange;
+
+    document.getElementById('btnNewRange').addEventListener('click', createNewRange);
+    document.getElementById('btnDeleteRange').addEventListener('click', () => {
+      if (window.ranges.length > 0) {
+        ProjectStore.snapshot();
+        window.ranges.splice(selectedRangeIdx, 1);
+        selectedRangeIdx = Math.max(0, selectedRangeIdx - 1);
+        selectedPtIdx = -1;
+      }
+      updateSidebarUI();
+      draw();
+    });
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('canvas-container'), {
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+        SCALE = CX / WORLD_RADIUS;
+        applyWorldScale();
+        draw();
+      },
+      onModeChange: () => draw(),
+      onOpacityChange: () => draw(),
+      onNewItem: createNewRange
+    });
+
+    let isSyncingFromStore = false;
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        const storedMtn = ProjectStore.get().mountains;
+        if (storedMtn && Array.isArray(storedMtn.ranges) && storedMtn.ranges !== window.ranges) {   // own writes echo the same array
+          window.ranges = adoptRanges(storedMtn.ranges);
+          if (selectedRangeIdx >= window.ranges.length) selectedRangeIdx = Math.max(0, window.ranges.length - 1);
+          updateSidebarUI();
+        }
+        draw();
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      SCALE = CX / WORLD_RADIUS;
+      applyWorldScale();
+      // The store is authoritative (a New World may have replaced it without notifying): re-read before drawing,
+      // otherwise draw() would write this page's old ranges back over the new project.
+      const s = ProjectStore.get().mountains;
+      if (s && Array.isArray(s.ranges) && s.ranges !== window.ranges) {
+        window.ranges = adoptRanges(s.ranges);
+        if (selectedRangeIdx >= window.ranges.length) selectedRangeIdx = Math.max(0, window.ranges.length - 1);
+        selectedPtIdx = -1;
+        updateSidebarUI();
+      }
+      draw();
+    });
+
+    let draggingRangeIdx = -1;
+    let draggingPtIdx = -1;
+
+    function worldToCanvas(wx, wz) {
+      return {
+        cx: CX + wx * SCALE,
+        cy: CY - wz * SCALE
+      };
+    }
+
+    function canvasToWorld(cx, cy) {
+      return {
+        wx: (cx - CX) / SCALE,
+        wz: (CY - cy) / SCALE
+      };
+    }
+
+    function draw() {
+      getActiveRange();
+      syncRangesToStore();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 1. Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, CX, CY, CX - 2, true);
+
+      // 2. Render all Mountain Ranges
+      window.ranges.forEach((rng, rIdx) => {
+        const isSel = rIdx === selectedRangeIdx;
+        const pts = rng.points;
+        const halfWidthPx = (rng.width * 0.5) * SCALE;
+
+        if (pts.length >= 2) {
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p1 = worldToCanvas(pts[i].x, pts[i].z);
+            const p2 = worldToCanvas(pts[i + 1].x, pts[i + 1].z);
+
+            const dx = p2.cx - p1.cx;
+            const dy = p2.cy - p1.cy;
+            const len = Math.hypot(dx, dy);
+            if (len < 1) continue;
+
+            const nx = (-dy / len) * halfWidthPx;
+            const ny = (dx / len) * halfWidthPx;
+
+            ctx.beginPath();
+            ctx.moveTo(p1.cx + nx, p1.cy + ny);
+            ctx.lineTo(p2.cx + nx, p2.cy + ny);
+            ctx.lineTo(p2.cx - nx, p2.cy - ny);
+            ctx.lineTo(p1.cx - nx, p1.cy - ny);
+            ctx.closePath();
+            ctx.fillStyle = rng.enabled === false ? 'rgba(120,120,120,0.08)' : (isSel ? 'rgba(229, 169, 60, 0.16)' : 'rgba(75, 145, 255, 0.10)');
+            ctx.fill();
+            ctx.strokeStyle = isSel ? 'rgba(229, 169, 60, 0.45)' : 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+
+          // Spine Ridge Line
+          ctx.save();
+          ctx.beginPath();
+          const start = worldToCanvas(pts[0].x, pts[0].z);
+          ctx.moveTo(start.cx, start.cy);
+          for (let i = 1; i < pts.length; i++) {
+            const pt = worldToCanvas(pts[i].x, pts[i].z);
+            ctx.lineTo(pt.cx, pt.cy);
+          }
+          ctx.strokeStyle = isSel ? '#e5a93c' : '#94a3b8';
+          ctx.lineWidth = isSel ? 3.5 : 2.2;
+          if (isSel) {
+            ctx.shadowColor = '#e5a93c';
+            ctx.shadowBlur = 10;
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Spine Nodes
+        pts.forEach((dot, idx) => {
+          const pt = worldToCanvas(dot.x, dot.z);
+          ctx.beginPath();
+          ctx.arc(pt.cx, pt.cy, isSel ? 8.5 : 6, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? (idx === 0 || idx === pts.length - 1 ? '#ff5252' : '#ffc107') : '#cbd5e1';
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = isSel ? 2 : 1;
+          ctx.stroke();
+
+          if (isSel && idx === selectedPtIdx) {
+            ctx.beginPath();
+            ctx.arc(pt.cx, pt.cy, 13, 0, Math.PI * 2);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          if (isSel) {
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(`${Math.round(dot.height != null ? dot.height : rng.maxHeight)}m`, pt.cx + 11, pt.cy + 4);
+          }
+        });
+      });
+
+      const active = getActiveRange();
+      document.getElementById('activeSpineText').textContent = `${active.name} (${active.points.length} pts)`;
+      renderMountain3DPreview();
+    }
+
+    // --- 3D Elevation Inspector Engine ---
+    let mountain3dMode = 'orbit'; // 'orbit' | 'side' | 'ridge'
+    let camAzimuth = Math.PI * 0.25; // 45 deg yaw
+    let camPitch = Math.PI * 0.18;   // ~32 deg pitch
+    let camZoom = 1.0;
+    let isDragging3D = false;
+    let drag3DLastX = 0, drag3DLastY = 0;
+
+    const canvas3D = document.getElementById('mountain3dCanvas');
+    const ctx3D = canvas3D.getContext('2d');
+
+    function setMountain3DMode(mode) {
+      mountain3dMode = mode;
+      document.querySelectorAll('.preview-tab').forEach(b => b.classList.remove('active'));
+      if (mode === 'orbit') document.getElementById('tab3dOrbit')?.classList.add('active');
+      else if (mode === 'side') document.getElementById('tab3dSide')?.classList.add('active');
+      else if (mode === 'ridge') document.getElementById('tab3dRidge')?.classList.add('active');
+      renderMountain3DPreview();
+    }
+    window.setMountain3DMode = setMountain3DMode;
+
+    canvas3D.addEventListener('mousedown', (e) => {
+      isDragging3D = true;
+      drag3DLastX = e.clientX;
+      drag3DLastY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => { isDragging3D = false; });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging3D) return;
+      const dx = e.clientX - drag3DLastX;
+      const dy = e.clientY - drag3DLastY;
+      drag3DLastX = e.clientX;
+      drag3DLastY = e.clientY;
+      camAzimuth += dx * 0.015;
+      camPitch = Math.max(0.05, Math.min(Math.PI * 0.48, camPitch + dy * 0.015));
+      renderMountain3DPreview();
+    });
+
+    canvas3D.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camZoom = Math.max(0.4, Math.min(3.5, camZoom * (e.deltaY > 0 ? 0.9 : 1.1)));
+      renderMountain3DPreview();
+    }, { passive: false });
+
+    // ---- Game profile (mirrors MountainSpineEngine.EvaluateRangeElevation; Y values are absolute) -------------
+    const clamp01 = v => Math.min(1, Math.max(0, v));
+    // Peak ceiling along a segment: lerp of the node peaks (clamped 50..600) with up to a 15% saddle dip mid-way.
+    function segPeakY(aH, bH, t) {
+      const peak = Math.min(PEAK_MAX_Y, Math.max(PEAK_MIN_Y, toGameY(aH) + (toGameY(bH) - toGameY(aH)) * t));
+      return peak * (1 - Math.sin(t * Math.PI) * 0.15);
+    }
+    // Terrain Y at normalised distance d (0 = spine, 1 = corridor edge) from the spine. cragN in -1..1 (0 = clean).
+    function profileY(range, d, peakY, cragN) {
+      const sharp = Math.min(3, Math.max(0.5, range.sharpness));
+      let f = Math.pow(Math.cos(Math.min(1, Math.max(0, d)) * Math.PI * 0.5), sharp);
+      if (range.jaggedness > 0.01) f = clamp01(f + cragN * (range.jaggedness * 0.18) * Math.sin(d * Math.PI));
+      if (peakY <= PREVIEW_BASE_Y) return PREVIEW_BASE_Y;
+      return Math.min(peakY, PREVIEW_BASE_Y + (peakY - PREVIEW_BASE_Y) * f);
+    }
+    // Deterministic stand-in for Unity's Perlin crag noise (the real noise cannot be reproduced outside Unity).
+    function cragNoise(x, z) { return Math.sin(x * 0.0731 + 1.3) * Math.cos(z * 0.0643 + 0.7); }
+
+    function renderMountain3DPreview() {
+      if (!canvas3D || !ctx3D) return;
+      const active = getActiveRange();
+      const W = canvas3D.width;
+      const H = canvas3D.height;
+      ctx3D.clearRect(0, 0, W, H);
+      ctx3D.textAlign = 'left';
+
+      const halfW = Math.max((active.width || 600) * 0.5, 10);
+      const peakNodeY = toGameY(active.maxHeight);
+      const hint = document.getElementById('mountain3dHint');
+
+      // Steepest slope of the clean cross-section at a node (where the peak is highest)
+      let maxGrad = 0;
+      const sN = 80;
+      for (let i = 0; i < sN; i++) {
+        const y0 = profileY(active, i / sN, peakNodeY, 0);
+        const y1 = profileY(active, (i + 1) / sN, peakNodeY, 0);
+        maxGrad = Math.max(maxGrad, Math.abs(y1 - y0) / (halfW / sN));
+      }
+      const slopeDeg = Math.round(Math.atan(maxGrad) * (180 / Math.PI));
+      const badge = document.getElementById('slopeBadge');
+      if (badge) {
+        badge.textContent = `Max slope: ${slopeDeg}° (${slopeDeg > 55 ? 'Sheer Cliff' : (slopeDeg > 38 ? 'Steep Crag' : 'Talus Slope')})`;
+        badge.style.color = slopeDeg > 55 ? '#f43f5e' : (slopeDeg > 38 ? '#f59e0b' : '#34d399');
+      }
+
+      if (mountain3dMode === 'side') {
+        // --- TRANSVERSE CROSS-SECTION: the game's exact profile, assuming ground at Y 45 -------------------
+        if (hint) hint.textContent = 'Game profile at a peak node (solid) and mid-segment saddle (dashed)';
+        const padX = 34, padY = 22;
+        const graphW = W - padX * 2, graphH = H - padY * 2, baseY = H - padY;
+        const topY = Math.max(peakNodeY * 1.1, 120);
+        const yOf = yy => baseY - (yy / topY) * graphH;
+
+        ctx3D.font = '9px monospace';
+        ctx3D.lineWidth = 1;
+        for (let alt = 0; alt <= topY; alt += 100) {
+          ctx3D.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx3D.beginPath(); ctx3D.moveTo(padX, yOf(alt)); ctx3D.lineTo(W - padX, yOf(alt)); ctx3D.stroke();
+          ctx3D.fillStyle = '#64748b';
+          ctx3D.fillText(`Y${alt}`, 2, yOf(alt) + 3);
+        }
+        // Sea level (Y 30)
+        ctx3D.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx3D.setLineDash([4, 4]);
+        ctx3D.beginPath(); ctx3D.moveTo(padX, yOf(SEA_Y)); ctx3D.lineTo(W - padX, yOf(SEA_Y)); ctx3D.stroke();
+        ctx3D.setLineDash([]);
+        ctx3D.fillStyle = '#38bdf8';
+        ctx3D.fillText('sea level (Y30)', W - padX - 70, yOf(SEA_Y) - 3);
+
+        const steps = 80;
+        const curve = (peakY, cragSign) => {
+          const out = [];
+          for (let i = 0; i <= steps; i++) {
+            const u = (i / steps) * 2 - 1;
+            const d = Math.abs(u);
+            out.push({ x: padX + (i / steps) * graphW, y: yOf(profileY(active, d, peakY, cragSign)) });
+          }
+          return out;
+        };
+        const clean = curve(peakNodeY, 0);
+        const gradFill = ctx3D.createLinearGradient(0, yOf(topY), 0, baseY);
+        gradFill.addColorStop(0, '#cbd5e1'); gradFill.addColorStop(0.5, '#64748b'); gradFill.addColorStop(1, '#0f172a');
+        ctx3D.beginPath(); ctx3D.moveTo(padX, baseY);
+        clean.forEach(p => ctx3D.lineTo(p.x, p.y));
+        ctx3D.lineTo(W - padX, baseY); ctx3D.closePath();
+        ctx3D.fillStyle = gradFill; ctx3D.fill();
+
+        // Crag envelope (+-): where jaggedness can push the surface
+        if (active.jaggedness > 0.01) {
+          ctx3D.strokeStyle = 'rgba(248,250,252,0.35)';
+          ctx3D.setLineDash([2, 3]);
+          [1, -1].forEach(sg => {
+            const env = curve(peakNodeY, sg);
+            ctx3D.beginPath(); env.forEach((p, i) => i ? ctx3D.lineTo(p.x, p.y) : ctx3D.moveTo(p.x, p.y)); ctx3D.stroke();
+          });
+          ctx3D.setLineDash([]);
+        }
+        // Mid-segment saddle (15% lower peak)
+        const saddleY = segPeakY(active.maxHeight, active.maxHeight, 0.5);
+        const saddle = curve(saddleY, 0);
+        ctx3D.strokeStyle = '#94a3b8'; ctx3D.lineWidth = 1.5; ctx3D.setLineDash([5, 4]);
+        ctx3D.beginPath(); saddle.forEach((p, i) => i ? ctx3D.lineTo(p.x, p.y) : ctx3D.moveTo(p.x, p.y)); ctx3D.stroke();
+        ctx3D.setLineDash([]);
+        ctx3D.strokeStyle = '#f59e0b'; ctx3D.lineWidth = 2.5;
+        ctx3D.beginPath(); clean.forEach((p, i) => i ? ctx3D.lineTo(p.x, p.y) : ctx3D.moveTo(p.x, p.y)); ctx3D.stroke();
+
+        // 70% corridor = Mountain biome in the game
+        ctx3D.strokeStyle = 'rgba(16,185,129,0.6)'; ctx3D.lineWidth = 1;
+        [-0.7, 0.7].forEach(u => {
+          const x = padX + ((u + 1) / 2) * graphW;
+          ctx3D.beginPath(); ctx3D.moveTo(x, baseY); ctx3D.lineTo(x, padY); ctx3D.stroke();
+        });
+        ctx3D.fillStyle = '#10b981';
+        ctx3D.fillText('Mountain biome (inner 70%)', padX + 4, padY + 8);
+
+        ctx3D.fillStyle = '#ffffff'; ctx3D.font = 'bold 10px sans-serif'; ctx3D.textAlign = 'center';
+        ctx3D.fillText(`Summit: Y${peakNodeY} (+${peakNodeY - SEA_Y} m)`, W / 2, clean[steps / 2].y - 7);
+        ctx3D.fillStyle = '#94a3b8'; ctx3D.font = '9px monospace';
+        ctx3D.fillText(`Corridor ${Math.round(active.width)} m wide; ground assumed at Y${PREVIEW_BASE_Y}`, W / 2, baseY + 14);
+
+      } else if (mountain3dMode === 'ridge') {
+        // --- LONGITUDINAL RIDGE: crest height along the spine incl. the 15% saddle between nodes ---------
+        if (hint) hint.textContent = 'Crest ceiling along the spine (game saddle included)';
+        const padX = 34, padY = 24;
+        const graphW = W - padX * 2, graphH = H - padY * 2, baseY = H - padY;
+        const pts = active.points || [];
+        ctx3D.fillStyle = '#64748b'; ctx3D.font = '9px monospace';
+        ctx3D.fillText('Crest ceiling along spine, point 1 to N (absolute Y)', padX, 14);
+        if (pts.length < 2) {
+          ctx3D.fillStyle = '#94a3b8'; ctx3D.font = '10px sans-serif'; ctx3D.textAlign = 'center';
+          ctx3D.fillText('Plot at least 2 points on map to see the ridge profile.', W / 2, H / 2);
+          return;
+        }
+        const topY = PEAK_MAX_Y * 1.05;
+        const yOf = yy => baseY - (yy / topY) * graphH;
+        const segLen = [];
+        let total = 0;
+        for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z); segLen.push(l); total += l; }
+        total = Math.max(total, 1);
+        const xAt = (i, t) => { let acc = 0; for (let k = 0; k < i; k++) acc += segLen[k]; return padX + ((acc + segLen[i] * t) / total) * graphW; };
+
+        ctx3D.strokeStyle = 'rgba(255,255,255,0.08)'; ctx3D.lineWidth = 1;
+        [100, 200, 300, 400, 500, 600].forEach(alt => {
+          ctx3D.beginPath(); ctx3D.moveTo(padX, yOf(alt)); ctx3D.lineTo(W - padX, yOf(alt)); ctx3D.stroke();
+          ctx3D.fillStyle = '#64748b'; ctx3D.fillText(`Y${alt}`, 2, yOf(alt) + 3);
+        });
+        ctx3D.beginPath(); ctx3D.moveTo(padX, baseY);
+        const line = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          for (let s = 0; s <= 20; s++) { const t = s / 20; line.push({ x: xAt(i, t), y: yOf(segPeakY(pts[i].height, pts[i + 1].height, t)) }); }
+        }
+        line.forEach(p => ctx3D.lineTo(p.x, p.y));
+        ctx3D.lineTo(W - padX, baseY); ctx3D.closePath();
+        ctx3D.fillStyle = 'rgba(245, 158, 11, 0.15)'; ctx3D.fill();
+        ctx3D.strokeStyle = '#e5a93c'; ctx3D.lineWidth = 2.5;
+        ctx3D.beginPath(); line.forEach((p, i) => i ? ctx3D.lineTo(p.x, p.y) : ctx3D.moveTo(p.x, p.y)); ctx3D.stroke();
+        ctx3D.textAlign = 'center';
+        pts.forEach((p, idx) => {
+          const x = idx === 0 ? xAt(0, 0) : xAt(idx - 1, 1);
+          const y = yOf(toGameY(p.height));
+          ctx3D.fillStyle = idx === selectedPtIdx ? '#38bdf8' : '#fff';
+          ctx3D.beginPath(); ctx3D.arc(x, y, 4, 0, Math.PI * 2); ctx3D.fill();
+          ctx3D.fillStyle = '#fff'; ctx3D.font = '9px monospace';
+          ctx3D.fillText(`Y${toGameY(p.height)}`, x, y - 8);
+        });
+
+      } else {
+        // --- 3D ORBIT: ribs across each segment, heights from the game profile (crags approximated) -------
+        if (hint) hint.textContent = 'Drag mouse to orbit | Scroll to zoom';
+        const pts = active.points || [];
+        if (pts.length < 2) {
+          ctx3D.fillStyle = '#94a3b8'; ctx3D.font = '10px sans-serif'; ctx3D.textAlign = 'center';
+          ctx3D.fillText('Plot mountain points on map to inspect in 3D.', W / 2, H / 2);
+          return;
+        }
+        let avgX = 0, avgZ = 0;
+        pts.forEach(p => { avgX += p.x; avgZ += p.z; });
+        avgX /= pts.length; avgZ /= pts.length;
+
+        const cosA = Math.cos(camAzimuth), sinA = Math.sin(camAzimuth);
+        const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+        let extent = 1200;
+        pts.forEach(p => { extent = Math.max(extent, Math.hypot(p.x - avgX, p.z - avgZ) + active.width); });
+        const scale3D = (W / (extent * 2.2)) * camZoom;
+        const vScale = 1.6;      // vertical exaggeration so low ranges stay readable
+
+        function project3D(wx, wy, wz) {
+          const rx = wx - avgX, rz = wz - avgZ, ry = wy * vScale;
+          const x1 = rx * cosA - rz * sinA;
+          const z1 = rx * sinA + rz * cosA;
+          const y2 = ry * cosP - z1 * sinP;
+          const z2 = ry * sinP + z1 * cosP;
+          return { sx: W / 2 + x1 * scale3D, sy: H / 2 + 35 - y2 * scale3D * 0.45, depth: z2 };
+        }
+
+        ctx3D.strokeStyle = 'rgba(255, 255, 255, 0.05)'; ctx3D.lineWidth = 1;
+        const gridSize = extent * 1.2, gStep = gridSize / 6;
+        for (let gx = -gridSize; gx <= gridSize; gx += gStep) {
+          const a = project3D(avgX + gx, 0, avgZ - gridSize), b = project3D(avgX + gx, 0, avgZ + gridSize);
+          ctx3D.beginPath(); ctx3D.moveTo(a.sx, a.sy); ctx3D.lineTo(b.sx, b.sy); ctx3D.stroke();
+        }
+        for (let gz = -gridSize; gz <= gridSize; gz += gStep) {
+          const a = project3D(avgX - gridSize, 0, avgZ + gz), b = project3D(avgX + gridSize, 0, avgZ + gz);
+          ctx3D.beginPath(); ctx3D.moveTo(a.sx, a.sy); ctx3D.lineTo(b.sx, b.sy); ctx3D.stroke();
+        }
+
+        const ribSlices = [];
+        const ribsPerSeg = 8, crossSteps = 10;
+        for (let s = 0; s < pts.length - 1; s++) {
+          const p1 = pts[s], p2 = pts[s + 1];
+          const dx = p2.x - p1.x, dz = p2.z - p1.z;
+          const len = Math.hypot(dx, dz);
+          if (len < 1) continue;
+          const nx = -dz / len, nz = dx / len;
+          for (let r = (s === 0 ? 0 : 1); r <= ribsPerSeg; r++) {
+            const t = r / ribsPerSeg;
+            const sx = p1.x + dx * t, sz = p1.z + dz * t;
+            const peakY = segPeakY(p1.height, p2.height, t);
+            const rib = [];
+            for (let c = 0; c <= crossSteps; c++) {
+              const u = (c / crossSteps) * 2 - 1;
+              const wx = sx + nx * (u * halfW), wz = sz + nz * (u * halfW);
+              const yAbs = profileY(active, Math.abs(u), peakY, cragNoise(wx, wz));
+              const wy = yAbs - PREVIEW_BASE_Y;
+              rib.push({ wy, yAbs, u, proj: project3D(wx, wy, wz) });
+            }
+            ribSlices.push(rib);
+          }
+        }
+        // painter's order: far quads first
+        const quads = [];
+        for (let i = 0; i < ribSlices.length - 1; i++) {
+          if (!ribSlices[i] || !ribSlices[i + 1]) continue;
+          for (let c = 0; c < crossSteps; c++) {
+            const A0 = ribSlices[i][c], A1 = ribSlices[i][c + 1], B0 = ribSlices[i + 1][c], B1 = ribSlices[i + 1][c + 1];
+            quads.push({ A0, A1, B0, B1, depth: (A0.proj.depth + A1.proj.depth + B0.proj.depth + B1.proj.depth) / 4 });
+          }
+        }
+        quads.sort((a, b) => b.depth - a.depth);
+        const relief = Math.max(1, peakNodeY - PREVIEW_BASE_Y);
+        quads.forEach(q => {
+          const avgRel = ((q.A0.yAbs + q.A1.yAbs + q.B0.yAbs + q.B1.yAbs) / 4 - PREVIEW_BASE_Y) / relief;
+          const inBiome = Math.abs((q.A0.u + q.A1.u) / 2) <= 0.7;       // inner 70% becomes Mountain biome in the game
+          const shade = Math.round(40 + avgRel * 170);
+          ctx3D.beginPath();
+          ctx3D.moveTo(q.A0.proj.sx, q.A0.proj.sy); ctx3D.lineTo(q.A1.proj.sx, q.A1.proj.sy);
+          ctx3D.lineTo(q.B1.proj.sx, q.B1.proj.sy); ctx3D.lineTo(q.B0.proj.sx, q.B0.proj.sy);
+          ctx3D.closePath();
+          ctx3D.fillStyle = inBiome ? `rgba(${shade}, ${shade + 12}, ${shade + 28}, 0.92)` : `rgba(${shade - 10}, ${shade + 20}, ${shade - 10}, 0.85)`;
+          ctx3D.fill();
+          ctx3D.strokeStyle = 'rgba(148, 163, 184, 0.12)'; ctx3D.lineWidth = 0.8; ctx3D.stroke();
+        });
+
+        ctx3D.strokeStyle = '#f59e0b'; ctx3D.lineWidth = 2.4;
+        ctx3D.beginPath();
+        pts.forEach((p, idx) => {
+          const pr = project3D(p.x, toGameY(p.height) - PREVIEW_BASE_Y, p.z);
+          if (idx === 0) ctx3D.moveTo(pr.sx, pr.sy); else ctx3D.lineTo(pr.sx, pr.sy);
+        });
+        ctx3D.stroke();
+        ctx3D.textAlign = 'left';
+        pts.forEach((p, idx) => {
+          const pr = project3D(p.x, toGameY(p.height) - PREVIEW_BASE_Y, p.z);
+          ctx3D.fillStyle = idx === selectedPtIdx ? '#38bdf8' : ((idx === 0 || idx === pts.length - 1) ? '#ff5252' : '#ffc107');
+          ctx3D.beginPath(); ctx3D.arc(pr.sx, pr.sy, 4.5, 0, Math.PI * 2); ctx3D.fill();
+          ctx3D.strokeStyle = '#fff'; ctx3D.lineWidth = 1.2; ctx3D.stroke();
+          ctx3D.fillStyle = '#ffffff'; ctx3D.font = 'bold 9px sans-serif';
+          ctx3D.fillText(`P${idx + 1}: Y${toGameY(p.height)}`, pr.sx + 7, pr.sy - 3);
+        });
+        ctx3D.fillStyle = '#94a3b8'; ctx3D.font = '8px monospace';
+        ctx3D.fillText('green = outer 30% (stays lowland biome); crags approximate; height x1.6', 6, H - 6);
+      }
+    }
+
+    // Input Events
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      // Check if clicking an existing dot across any range
+      for (let rIdx = 0; rIdx < window.ranges.length; rIdx++) {
+        const pts = window.ranges[rIdx].points;
+        for (let i = 0; i < pts.length; i++) {
+          const pt = worldToCanvas(pts[i].x, pts[i].z);
+          if (Math.hypot(cx - pt.cx, cy - pt.cy) < 14) {
+            selectedRangeIdx = rIdx;
+            if (e.button === 2) { // Right-click to delete dot
+              ProjectStore.snapshot();
+              pts.splice(i, 1);
+              selectedPtIdx = -1;
+              updateSidebarUI();
+              draw();
+              return;
+            }
+            ProjectStore.snapshot();
+            draggingRangeIdx = rIdx;
+            draggingPtIdx = i;
+            selectedPtIdx = i;
+            updateSidebarUI();
+            draw();
+            return;
+          }
+        }
+      }
+
+      if (e.button === 0) {
+        ProjectStore.snapshot();
+        const w = canvasToWorld(cx, cy);
+        if (window.ranges.length === 0) createNewRange();      // clicking the map on an empty project starts a range
+        const active = getActiveRange();
+        active.points.push({
+          x: Math.round(w.wx),
+          z: Math.round(w.wz),
+          height: Math.round(active.maxHeight)
+        });
+        selectedPtIdx = active.points.length - 1;
+        updateSidebarUI();
+        draw();
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      if (cx >= 0 && cx <= canvas.width && cy >= 0 && cy <= canvas.height) {
+        const w = canvasToWorld(cx, cy);
+        document.getElementById('coordText').textContent = `X: ${Math.round(w.wx)} m, Z: ${Math.round(w.wz)} m`;
+      }
+
+      if (draggingRangeIdx >= 0 && draggingPtIdx >= 0) {
+        const pts = window.ranges[draggingRangeIdx]?.points;
+        if (pts && pts[draggingPtIdx]) {
+          const w = canvasToWorld(cx, cy);
+          pts[draggingPtIdx].x = Math.round(w.wx);
+          pts[draggingPtIdx].z = Math.round(w.wz);
+          draw();
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      draggingRangeIdx = -1;
+      draggingPtIdx = -1;
+    });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Sidebar Controls
+    document.getElementById('rangeName').addEventListener('input', (e) => {
+      getActiveRange().name = e.target.value;
+      updateSidebarUI();
+      draw();
+    });
+
+    document.getElementById('paramWidth').addEventListener('input', (e) => {
+      getActiveRange().width = parseFloat(e.target.value);
+      document.getElementById('valWidth').textContent = e.target.value + 'm';
+      draw();
+    });
+
+    document.getElementById('paramHeight').addEventListener('input', (e) => {
+      const h = clampH(parseFloat(e.target.value));
+      const r = getActiveRange();
+      // Rescale every point with the slider (keeps the shape of an imported/edited ridge instead of flattening it).
+      const old = Math.max(1, r.maxHeight);
+      r.points.forEach(p => { p.height = Math.round(clampH(p.height * (h / old))); });
+      r.maxHeight = h;
+      document.getElementById('valHeight').textContent = Math.round(h) + 'm';
+      updateSidebarUI();
+      draw();
+    });
+
+    document.getElementById('paramPointHeight').addEventListener('input', (e) => {
+      const r = getActiveRange();
+      if (selectedPtIdx >= 0 && selectedPtIdx < r.points.length) {
+        r.points[selectedPtIdx].height = Math.round(clampH(parseFloat(e.target.value)));
+        document.getElementById('valPointHeight').textContent = `P${selectedPtIdx + 1}: ${r.points[selectedPtIdx].height}m`;
+        draw();
+      }
+    });
+
+    document.getElementById('rangeEnabled').addEventListener('change', (e) => {
+      getActiveRange().enabled = e.target.checked;
+      updateSidebarUI();
+      draw();
+    });
+
+    document.getElementById('paramSharpness').addEventListener('input', (e) => {
+      getActiveRange().sharpness = parseFloat(e.target.value);
+      document.getElementById('valSharpness').textContent = parseFloat(e.target.value).toFixed(2);
+      draw();
+    });
+
+    document.getElementById('paramJaggedness').addEventListener('input', (e) => {
+      getActiveRange().jaggedness = parseFloat(e.target.value);
+      document.getElementById('valJaggedness').textContent = parseFloat(e.target.value).toFixed(2);
+      draw();
+    });
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      const r = getActiveRange();
+      if (r.points.length > 0) {
+        ProjectStore.snapshot();
+        r.points.pop();
+        selectedPtIdx = -1;
+        updateSidebarUI();
+        draw();
+      }
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      const r = getActiveRange();
+      ProjectStore.snapshot();
+      r.points.length = 0;
+      selectedPtIdx = -1;
+      updateSidebarUI();
+      draw();
+    });
+
+    // Export JSON - exactly the schema MountainSpineEngine reads, in ABSOLUTE world Y (sea = 30, peaks clamped 50..600).
+    // Never add alias keys (Nodes/points/...): Newtonsoft matches names case-insensitively and would append the
+    // duplicate list to the same field, doubling the spine in-game (audit C4).
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const exportedRanges = window.ranges.map(r => ({
+        name: r.name,
+        enabled: r.enabled !== false,
+        width: Math.round(r.width),
+        maxHeight: toGameY(r.maxHeight),
+        sharpness: r.sharpness,
+        jaggedness: r.jaggedness,
+        nodes: r.points.map(d => ({ x: Math.round(d.x), z: Math.round(d.z), height: toGameY(d.height != null ? d.height : r.maxHeight) }))
+      }));
+      const data = JSON.stringify({ ranges: exportedRanges }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mountains.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Import JSON
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('fileInput').click();
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const list = parsed.ranges || parsed.Spines || (Array.isArray(parsed) ? parsed : []);
+          if (list.length > 0) {
+            ProjectStore.snapshot();
+            window.ranges = list.map((r, i) => importRange(r, i));
+            selectedRangeIdx = 0;
+            selectedPtIdx = -1;
+            updateSidebarUI();
+            draw();
+          }
+        } catch (err) {
+          alert('Failed to parse mountains.json: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    window.onBwNewItem = () => document.getElementById('btnNewRange').click();
+    updateSidebarUI();
+    draw();
+  </script>
+</body>
+</html>

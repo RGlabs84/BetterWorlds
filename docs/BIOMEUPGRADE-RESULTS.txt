@@ -1,0 +1,82 @@
+BetterWorlds 0.11.5 host adapter: test results, 2026-11-24 (working tree, nothing committed)
+Build tested: Director md5 7f2182a8cdb109bddf1f88f493ee6f63, Lands md5 b68fb2bd7902c1e39f41dc6872f2960f, built with -p:BiomeUpgradeDll=<real BiomeUpgrade.dll md5 f1798d598122ff546c72491e4a6b380e>
+
+== Bakes harness (tools/test-harness/bakes), BEFORE the change (git HEAD sources): 4262/4262 checks passed in 153 tests; 24 tests skipped, VALtima's placements.bcp is not in this copy (NOT ASSESSED)
+== Bakes harness, AFTER (rebuilt against the new Director): 4262/4262 checks passed in 153 tests (same skips)
+== Director / Lands / Lakes / alt-biome harnesses named in CHANGELOG 0.11.2: not in this copy of the repository: NOT ASSESSED before and after
+
+== old-director-check (Director of git HEAD, 0.11.3): old-director-check: 9 pass of 9 checks, 0 failed
+
+== biomeupgrade harness (tools/test-harness/biomeupgrade/run.sh), full output:
+== soft dependency: without the plugin, BetterWorlds never loads BiomeUpgrade's assembly; with it, the host registers
+   log: [Info] [BiomeUpgrade] BetterWorlds registered as a host: it keeps the upgrade state of the worlds it manages in their profile folders, and its painted biome map decides the points it paints.
+-- A0_SoftDependencyTest: ok (100 ms)
+== adoption: a Better Continents world gets an isolated 'legacy-bc' marker and adopts NOTHING (BC's host owns it)
+-- Adoption_BetterContinentsTest: ok (103 ms)
+== adoption: AdoptTemplatesIntoLegacyWorlds = false makes the legacy world's profile an empty, isolated one
+-- Adoption_LegacyWorldOptOutTest: ok (6 ms)
+== adoption: a LEGACY world (a save, no profile) DOES adopt the current templates once (default AdoptTemplatesIntoLegacyWorlds = true) - but not roads, rivers or size
+-- Adoption_LegacyWorldTest: ok (6 ms)
+== adoption: a NEW world (no save, no profile) adopts every template, the size too, and starts in design mode
+-- Adoption_NewWorldTest: ok (325 ms)
+== adoption: a client of somebody else's server makes no profile folder at all
+-- Adoption_RemoteClientTest: ok (49 ms)
+== adoption: a world with a profile never adopts again, whatever the templates say now
+-- Adoption_SecondLoadTest: ok (5 ms)
+== CoversPoint: the painted biome map decides a point where it has an opinion, and nowhere else
+-- Coverage_PaintedMapTest: ok (6 ms)
+== the pin: a painted biome BiomeUpgrade gates has no opinion on legacy ground, and brings its heights elsewhere
+-- Coverage_PinTest: ok (1 ms)
+== builder-thread rules: the coverage and pin functions allocate nothing, take no lock and survive a throwing probe
+-- Coverage_ThreadRulesTest: ok (39 ms)
+== EWD biomes: the map stores a legend index; the bit comes from EWD's NAME at run time, whatever order its yaml loads in
+-- Ewd_ByNameNotByIdTest: ok (1 ms)
+== EWD biomes: EWD 1.79 moved BiomeManager and WorldInfo into namespaces; both names are bound, the new one first
+-- Ewd_TypeMoveTest: ok (5 ms)
+== EWD biomes: a name EWD does not know is warned about by name; a name that disappears after a reload is a loud error
+-- Ewd_UnresolvedAndLostTest: ok (1 ms)
+== EWD biomes: `wastes` has a fixed legend colour (217, 153, 64) that is valid, free and chosen by the brush
+-- Ewd_WastesLegendEntryTest: ok (1 ms)
+== host: the backup copies the save (db + fwl and their .old, or a chunked world's folder) and the profile folder, checks every copy, and leaves no half-done folder
+-- Host_BackupTest: ok (13 ms)
+== host: BetterWorlds keeps the state of every world it gives a profile, not of a Better Continents world, and on a client only when the server runs BetterWorlds
+-- Host_OwnsTest: ok (1 ms)
+== host: SaveState / LoadState keep the state in the world's profile folder, and never disturb how a world is adopted
+-- Host_StateInProfileTest: ok (174 ms)
+== ordering: real Harmony on a stand-in: EWD's answer first, then Lands, Mountains, Oceans, and BiomeUpgrade last, whatever order they were applied in
+-- Ordering_ExecutionTest: ok (45 ms)
+== ordering: BetterWorlds' GetBiome patches, read from the real classes, run Lands > Mountains > Oceans and all before BiomeUpgrade's Priority.Last
+   found BetterWorlds.Lands: Patch_GetBiome.Postfix (postfix) priority 700
+   found BetterWorlds.Mountains: Patch_Mountains_GetBiome.Postfix (postfix) priority 600
+   found BetterWorlds.Oceans: WorldGenPolarPatch.GetBiome_Postfix (postfix) priority 200
+-- Ordering_RealPriorityTest: ok (9 ms)
+== state file: a damaged file falls back to the .bak, and a damaged file never overwrites a good .bak
+-- State_DamagedTest: ok (2 ms)
+== state file: a NEWER schema with fields this version does not know still loads (readers use >=, never ==)
+-- State_ForwardCompatTest: ok (1 ms)
+== state file: a write that dies halfway leaves the old file whole
+-- State_InterruptedWriteTest: ok (0 ms)
+== state file: what counts as a state
+-- State_PeekTest: ok (1 ms)
+== state file: BetterWorlds' world store never adopts, resets or shares it, syncs it as a worldgen file, and an older BetterWorlds knows no such name
+-- State_StoreRulesTest: ok (12 ms)
+== state file: written atomically, the previous version kept as .bak, read back, never garbage
+-- State_WriteReadTest: ok (31 ms)
+== sync (client): the profile's state is checked before the world starts: refused when this game cannot honour it, said when it cannot know
+-- Sync_ClientCheckTest: ok (1 ms)
+== sync (server): the state file is part of the join profile of a world that has one, and absent from the others
+-- Sync_JoinProfileCarriesItTest: ok (3 ms)
+== sync (client): the server's copy of the state is what the client reads, from the join profile, with no file on the client's disk
+-- Sync_ProfileFlowTest: ok (2 ms)
+== sync (server): a world with a BiomeUpgrade state refuses a BetterWorlds that cannot carry it, as it refuses a worldgen-algorithm mismatch
+-- Sync_ServerGateTest: ok (1 ms)
+NOT ASSESSED: BuHost.BackupWorld(World): needs the game's SaveSystem paths (World.GetSavePaths, saves folder); the copying it calls (BuBackup.Make) is tested above
+biomeupgrade-harness: 217 pass of 217 checks, 0 failed, 29 tests, 1 not assessed
+
+== Studio (tools/ewd.js, node): assignColours([wastes, frost], the nine base colours) gives wastes (217, 153, 64) = 2 of 2 as expected (frost gets a generated colour); control: with (217, 153, 64) reserved wastes gets another colour (219, 64, 154). Run by hand, not part of run.sh.
+
+== RE-RUN against the rebuilt plugin (BiomeUpgrade.dll md5 6c3922cd8ff44eecb30576dc42529e6a), from a clean scratch + overlay (make-overlay.sh, then run.sh / run-old.sh, HEAVY_ONE_LANE=1):
+   biomeupgrade-harness: 217 pass of 217 checks, 0 failed, 29 tests, 1 not assessed; old-director-check: 9 pass of 9 checks, 0 failed
+   Director md5 7f2182a8cdb109bddf1f88f493ee6f63, Lands md5 b68fb2bd7902c1e39f41dc6872f2960f
+
+== 2026-11-24, after adding Tests.Templates.cs (in-game template maps): biomeupgrade-harness: 226 pass of 226 checks, 0 failed, 30 tests, 1 not assessed (real BiomeUpgrade.dll md5 6c3922cd8ff44eecb30576dc42529e6a; Director 7f2182a8cdb109bddf1f88f493ee6f63, Lands b68fb2bd7902c1e39f41dc6872f2960f)

@@ -1,0 +1,35 @@
+<!-- A STAND-IN for BiomeUpgrade.dll, for BetterWorlds' offline tests and for compiling the host adapter while the real plugin is unfinished. NEVER shipped, never to be built against for a release.
+     Core types (UpgradeState and its codec, ZoneId, WorldMode, PinKind, PinMap, planner): the core agent's own sources, linked, so the tests run the real codec.
+     API types (Api, IUpgradeHost, RelabelContext): written here from BiomeUpgrade's DESIGN.md section 4 (checked against src/Game/Api.cs of 2026-11-24), with bodies that tests can steer.
+     Build: dotnet build -c Release -p:LibsToolsDir=<libs-Tools>   (through ~/valheim-testbed/heavy.sh 4G). Output: bin/Release/net48/BiomeUpgrade.dll. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>BiomeUpgrade</AssemblyName>
+    <RootNamespace>BiomeUpgrade</RootNamespace>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>false</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.0.0</Version>
+    <Deterministic>true</Deterministic>
+    <NoWarn>$(NoWarn);CS8632</NoWarn>
+    <!-- the repo-level props (BepInEx references, publicizer) are not wanted here -->
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <LibsToolsDir Condition="'$(LibsToolsDir)' == ''">$(MSBuildThisFileDirectory)../../../../../libs-Tools</LibsToolsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="ApiContract.cs" />
+    <Compile Include="../../../../../BiomeUpgrade/src/Core/ZoneId.cs" Link="Core/ZoneId.cs" />
+    <Compile Include="../../../../../BiomeUpgrade/src/Core/UpgradeState.cs" Link="Core/UpgradeState.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="assembly_valheim"><HintPath>$(LibsToolsDir)/assembly_valheim.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(LibsToolsDir)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(LibsToolsDir)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(LibsToolsDir)/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(LibsToolsDir)/netstandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

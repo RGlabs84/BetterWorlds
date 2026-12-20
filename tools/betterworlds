@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# BetterWorlds Studio launcher (Linux / macOS). Usage: ./betterworlds [--no-browser] [--port N] [--config PATH] [--list-targets] [--install SRC --target T [--world W]]
+# A mod manager may drop this file's execute bit: then run it as  bash betterworlds  or  python3 betterworlds.py  (same thing).
+# Resolve symlinks so the launcher also works when invoked through a link on PATH.
+SELF="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")"
+DIR="$(dirname "$SELF")"
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+    PY="$c"
+    break
+  fi
+done
+if [ -z "$PY" ]; then
+  echo "[ERROR] Python 3 (3.8 or newer) is required to run the BetterWorlds Studio launcher, and none was found." >&2
+  echo "Install it from https://www.python.org/downloads/ (or your system's package manager) and run this again." >&2
+  echo "Without the launcher you can still open index.html in a browser: everything works except Send to Game / Load from Game." >&2
+  exit 1
+fi
+# -u: the banner shows at once (no buffering); -B: no __pycache__ beside the Studio
+export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+exec "$PY" -B -u "$DIR/betterworlds.py" "$@"

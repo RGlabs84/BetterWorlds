@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterWorlds Studio — Dedicated World Painter & Crafting Studio</title>
+  <script src="palette.js"></script>
+  <script src="world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg: #070b11;
+      --card-bg: rgba(15, 23, 36, 0.92);
+      --card-border: #1e2e42;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --gold: #fbbf24;
+      --green: #34d399;
+      --red: #f43f5e;
+      --purple: #a855f7;
+      --text: #e2e8f0;
+      --text-muted: #889bb0;
+      --panel-dark: #0b1118;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 400px;
+      min-width: 360px;
+      background: var(--panel-dark);
+      border-right: 1px solid var(--card-border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 100;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .header-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header-title p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .nav-btn {
+      padding: 5px 9px;
+      background: #152232;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: #20344d; border-color: var(--accent); color: #fff; }
+    .nav-btn.primary { background: rgba(56, 189, 248, 0.2); border-color: var(--accent); color: #7dd3fc; }
+    .nav-btn.green { background: rgba(52, 211, 153, 0.2); border-color: var(--green); color: #6ee7b7; }
+
+    .control-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .tool-btn {
+      padding: 8px 10px;
+      background: #111a26;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .tool-btn:hover { border-color: var(--accent); color: #fff; }
+    .tool-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+    .slider-val { font-family: monospace; color: var(--accent); font-weight: bold; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="text"] {
+      width: 100%;
+      background: #090e15;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      outline: none;
+    }
+
+    .swatch-active-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0b121c;
+      border: 1px solid var(--card-border);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .swatch-active-preview {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      flex-shrink: 0;
+    }
+    .palette-categories {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .cat-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 4px;
+    }
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #0e1622;
+      border: 1px solid var(--card-border);
+      color: #cbd5e1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+    .swatch-item:hover { border-color: var(--accent); color: #fff; }
+    .swatch-item.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    #viewport {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #0b131f 0%, #04070c 100%);
+      overflow: hidden;
+    }
+    canvas#paintCanvas {
+      border: 1px solid #1e3347;
+      border-radius: 50%;
+      background: #060b12;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+      cursor: crosshair;
+    }
+    .telemetry-hud {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(11, 17, 26, 0.92);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      z-index: 50;
+    }
+    .telemetry-hud span { color: var(--accent); font-weight: bold; }
+
+    .zoom-toolbar {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      background: rgba(11, 17, 26, 0.92);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: 8px;
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      z-index: 50;
+    }
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      background: #152232;
+      border: 1px solid var(--card-border);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zoom-btn:hover { background: #20344d; border-color: var(--accent); }
+
+    .atlas-legend {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      left: 132px;
+      max-width: calc(100% - 148px);
+      background: rgba(11, 17, 26, 0.92);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #132030;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT SIDEBAR: CRAFTING & PALETTE TOOLS -->
+  <div id="sidebar">
+    <div class="header-bar">
+      <div class="header-title">
+        <h1>🖌️ World Painter & Studio</h1>
+        <p>Dynamic Biome Atlas & Terrain Sculptor</p>
+      </div>
+      <div style="display:flex; gap:5px;">
+        <a href="index.html" class="nav-btn" title="Return to Overview Hub">⮌ Hub</a>
+        <button type="button" class="nav-btn green" onclick="WorldBackdrop.openNewWorldModal()" title="Start New World">➕ New</button>
+      </div>
+    </div>
+
+    <!-- 1. Master Crafting Mode -->
+    <div class="control-card">
+      <div class="card-title">
+        <span>1. Tool Mode</span>
+        <span style="font-size:0.68rem; color:#64748b;" id="lblToolMode">BIOME PAINT</span>
+      </div>
+      <div class="tool-grid">
+        <button class="tool-btn active" id="tool-paint" onclick="setPainterMode('paint')">🎨 Biome Brush</button>
+        <button class="tool-btn" id="tool-raise" onclick="setPainterMode('raise')">⛰️ Raise Terrain</button>
+        <button class="tool-btn" id="tool-lower" onclick="setPainterMode('lower')" title="Lower the terrain. On the Studio's own terrain, ground inside land paint cannot go below the paint's level (+18 m; mountains 160 m): dig raised ground above it.">🕳️ Lower / Trench</button>
+        <button class="tool-btn" id="tool-level" onclick="setPainterMode('level')">📐 Level to Target</button>
+        <button class="tool-btn" id="tool-smooth" onclick="setPainterMode('smooth')">🌊 Smooth Terrain</button>
+        <button class="tool-btn" id="tool-lasso" onclick="setPainterMode('lasso')">➰ Lasso Fill</button>
+        <button class="tool-btn" id="tool-heat" onclick="setPainterMode('heat')" title="Paint Ashlands heat (heatmap.png): where heat is above 0 the game makes the Ashlands (lava hazards on land, boiling sea). Strength = Brush Intensity.">🔥 Heat Brush</button>
+        <button class="tool-btn" id="tool-cold" onclick="setPainterMode('cold')" title="Paint Deep North cold (coldmap.png): where cold is above 0 the game makes the Deep North (freezing, polar water). Strength = Brush Intensity.">❄️ Cold Brush</button>
+        <button class="tool-btn" id="tool-lava" onclick="setPainterMode('lava')" title="Paint lava (lavamap.png): where the Ashlands ground is lava. Lava only burns inside the Ashlands, so give the area heat too.">🌋 Lava Brush</button>
+        <button class="tool-btn" id="tool-rough" onclick="setPainterMode('rough')" title="Paint roughness (roughmap.png, Better Continents): where it is white the biome's own rough ground shows through the heightmap. Only with Heightmap Override All off (World settings). Strength = Brush Intensity.">🪨 Roughness</button>
+        <button class="tool-btn" id="tool-gameterrain" onclick="setPainterMode('gameterrain')" title="Paint where the game's own terrain shows (heightmap.png's alpha, Better Continents' Heightmap Alpha): the heightmap is blended with the game's terrain by the strength. Only with Heightmap Alpha on (World settings).">🌄 Game Terrain</button>
+        <button class="tool-btn" id="tool-bcm:paint" onclick="setPainterMode('bcm:paint')" title="Paint the ground paint (paintmap.png, Better Continents): dirt, cultivated, paved, deep snow, no grass. Pick the colour in the Paint Map card below. Worlds created by 0.11.2 or later.">🖍️ Paint Map</button>
+        <button class="tool-btn" id="tool-bcm:moss" onclick="setPainterMode('bcm:moss')" title="Paint the Mistlands moss (mossmap.png, Better Continents). Strength = Brush Intensity. Worlds created by 0.11.2 or later.">🌿 Moss Map</button>
+        <button class="tool-btn" id="tool-bcm:terrain" onclick="setPainterMode('bcm:terrain')" title="Paint ground textures apart from the biomes (terrainmap.png, Better Continents): pick the ground in the Terrain Map card below. Worlds created by 0.11.2 or later.">🧱 Terrain Map</button>
+        <button class="tool-btn" id="tool-bcm:forest" onclick="setPainterMode('bcm:forest')" title="Paint the forest map (forestmap.png): whiter = more forest. Strength = Brush Intensity. Every world reads it.">🌳 Forest Map</button>
+      </div>
+    </div>
+
+    <!-- 1d. Better Continents' paint, moss, terrain and forest maps (bc_maps.js: brush, legend, export, Load from Game, overlay) -->
+    <div class="control-card" id="bcMapsCard">
+      <div class="card-title">
+        <span>Paint, Moss, Terrain &amp; Forest Maps</span>
+        <span style="font-size:0.66rem; color:#64748b;">Better Continents</span>
+      </div>
+      <div style="font-size:0.66rem; color:#64748b; line-height:1.4;">Brush radius and strength: Brush Dynamics below. Export ALL and Send to Game carry these maps (Terrain maps); Load from Game reads them back. The paint, moss and terrain maps apply to worlds created by BetterWorlds 0.11.2 or later.</div>
+      <div id="bcMapsHost" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+
+    <!-- 1b. Heat, cold and lava maps (heatmap.png / coldmap.png / lavamap.png) -->
+    <div class="control-card" id="hazardCard">
+      <div class="card-title">
+        <span>Heat, Cold &amp; Lava Maps</span>
+        <label style="font-size:0.68rem; color:#94a3b8; display:flex; align-items:center; gap:4px;" title="Show the heat (red), cold (cyan) and lava (orange hatching) the export writes"><input type="checkbox" id="chkHazardOverlay" onchange="onHazardOverlay(this.checked)"> overlay</label>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; font-size:0.72rem;">
+        <span>Brush</span>
+        <select id="selHazardMode" style="flex:1;" title="Paint raises the value to the brush strength; Erase cools what is there (also the game's own ring and an imported map)">
+          <option value="paint">Paint</option><option value="erase">Erase</option>
+        </select>
+        <button class="nav-btn" style="padding:3px 7px; font-size:0.68rem;" onclick="clearHazardStrokes()" title="Remove every heat / cold / lava brush stroke (Ctrl+Z undoes it)">🧹 Brush strokes</button>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; font-size:0.72rem; margin-top:4px;">
+        <label title="Heatmap Scale in heightmap.cfg: heat = scale x value (0-100, Better Continents' default 10)">Heatmap Scale <input type="number" id="numHeatScale" min="0" max="100" step="1" style="width:56px;" onchange="onHazardOption('heatScale', this.value)"></label>
+        <label title="Coldmap Scale in heightmap.cfg: cold = scale x value (0-100, default 10)">Coldmap Scale <input type="number" id="numColdScale" min="0" max="100" step="1" style="width:56px;" onchange="onHazardOption('coldScale', this.value)"></label>
+        <label title="Write heatmap.png from the Ashlands of this design (painted Ashlands, lava crust, the game's own ring where nothing is painted) even with no heat paint"><input type="checkbox" id="chkDeriveHeat" onchange="onHazardOption('deriveHeat', this.checked)"> Heat from the Ashlands</label>
+        <label title="Write coldmap.png from the Deep North of this design (painted Deep North, polar ice, the game's own ring where nothing is painted) even with no cold paint"><input type="checkbox" id="chkDeriveCold" onchange="onHazardOption('deriveCold', this.checked)"> Cold from the Deep North</label>
+      </div>
+      <div id="hazardStatus" style="font-size:0.7rem; color:var(--text-muted); line-height:1.4; margin-top:4px;"></div>
+      <div style="font-size:0.66rem; color:#64748b; line-height:1.4; margin-top:2px;">Where a world has no heat (cold) map the game's own Ashlands (Deep North) ring applies. Worlds created by BetterWorlds 0.11.2 or later take the hazards from the painted biomes by themselves; a map overrides that, everywhere. So a map the Studio writes holds all the heat (cold) of the design: the Boiling Hot Ocean / Polar Ice / Pack Ice swatches, painted Ashlands / Deep North, and the ring where nothing is painted.</div>
+    </div>
+
+    <!-- 1c. Better Continents' roughmap.png and heightmap.png's alpha (World settings > Better Continents Keys) -->
+    <div class="control-card" id="bcLayerCard">
+      <div class="card-title">
+        <span>Roughness &amp; Game Terrain</span>
+        <label style="font-size:0.68rem; color:#94a3b8; display:flex; align-items:center; gap:4px;" title="Show the roughness (violet) and where the game's own terrain shows (green hatching)"><input type="checkbox" id="chkBcLayerOverlay" onchange="WorldState.set({ bcLayerOverlay: this.checked })"> overlay</label>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; font-size:0.72rem;">
+        <span>Brush</span>
+        <select id="selBcLayerMode" style="flex:1;" title="Paint raises the value to the brush strength; Erase lowers what is there (also an imported roughmap.png or heightmap.png alpha)">
+          <option value="paint">Paint</option><option value="erase">Erase</option>
+        </select>
+        <button class="nav-btn" style="padding:3px 7px; font-size:0.68rem;" onclick="clearBcLayerStrokes()" title="Remove every roughness / game-terrain brush stroke (Ctrl+Z undoes it)">🧹 Brush strokes</button>
+      </div>
+      <div id="bcLayerStatus" style="font-size:0.7rem; color:var(--text-muted); line-height:1.4; margin-top:4px;"></div>
+      <div style="font-size:0.66rem; color:#64748b; line-height:1.4; margin-top:2px;">Better Continents' rough map (roughmap.png) and Heightmap Alpha. Roughness works only with Heightmap Override All off: there the game's own biome terrain is made over your heights, and the roughmap says where it may roughen them (black keeps your heightmap smooth). Game Terrain works only with Heightmap Alpha on: where you paint it the game's own terrain replaces the heightmap. Both apply to worlds created by BetterWorlds 0.11.2 or later; switch the keys in World settings (hub, Better Continents Keys).</div>
+    </div>
+
+    <!-- 2. Brush Parameters -->
+    <div class="control-card">
+      <div class="card-title">
+        <span>2. Brush Dynamics</span>
+        <span class="slider-val" id="valBrushRadius">450 m</span>
+      </div>
+      <div class="slider-row">
+        <span>Brush Radius</span>
+        <span class="slider-val" id="lblBrushRadius">450 m</span>
+      </div>
+      <input type="range" id="sliderBrushRadius" min="50" max="2500" step="25" value="450" oninput="onBrushRadiusChange(this.value)">
+
+      <div class="slider-row" style="margin-top:4px;">
+        <span>Brush Intensity</span>
+        <span class="slider-val" id="valBrushStrength">75%</span>
+      </div>
+      <input type="range" id="sliderBrushStrength" min="0.05" max="1.0" step="0.05" value="0.75" oninput="onBrushStrengthChange(this.value)">
+
+      <div id="levelParams" style="display:none; flex-direction:column; gap:4px; margin-top:4px;">
+        <div class="slider-row">
+          <span>Target Elevation</span>
+          <span class="slider-val" id="valTargetElev">35 m</span>
+        </div>
+        <input type="range" id="sliderTargetElev" min="-60" max="280" step="5" value="35" oninput="onTargetElevChange(this.value)">
+      </div>
+    </div>
+
+    <!-- 2b. Coast width: how a land or mountain brush meets the sea -->
+    <div class="control-card">
+      <div class="card-title">
+        <span>Coast Width</span>
+        <span class="slider-val" id="valCoastWidth">140 m</span>
+      </div>
+      <input type="range" id="sliderCoastWidth" min="0" max="1000" step="10" value="140" oninput="onCoastWidthInput(this.value)" onchange="onCoastWidthChange(this.value)">
+      <div id="coastHelp" style="font-size:0.7rem; color:var(--text-muted); line-height:1.4;"></div>
+    </div>
+
+    <!-- 3. Active Swatch Preview -->
+    <div class="control-card">
+      <div class="card-title">
+        <span>3. Active Biome Swatch</span>
+        <span style="font-size:0.68rem; color:var(--accent);" id="lblActiveCategory">Base Biomes</span>
+      </div>
+      <div class="swatch-active-box">
+        <div class="swatch-active-preview" id="activeSwatchPreview" style="background:#4ADE80;"></div>
+        <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
+          <span style="font-weight:700; color:#fff; font-size:0.8rem;" id="activeSwatchLabel">Meadows</span>
+          <span style="font-size:0.68rem; font-family:monospace; color:#94a3b8;" id="activeSwatchHex">#4ADE80</span>
+        </div>
+        <button class="nav-btn primary" style="padding:4px 8px; font-size:0.7rem;" onclick="fillActiveLasso()">🌈 Fill Lasso</button>
+      </div>
+
+      <!-- Search Filter -->
+      <input type="text" id="swatchSearch" placeholder="🔍 Filter biomes & alt-biomes..." oninput="filterSwatches(this.value)">
+
+      <!-- Categorized Swatch List -->
+      <div class="palette-categories" id="paletteCategoriesContainer"></div>
+    </div>
+
+    <!-- 3b. Expand World Data: its biomes as swatches, "Game decides", and the preview of what it places -->
+    <div class="control-card" id="ewdCard">
+      <div class="card-title">
+        <span>Expand World Data</span>
+        <span style="font-size:0.68rem; color:#94a3b8;" id="ewdBadge">no files</span>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:0.72rem;">
+        <select id="selEwdProfile" style="flex:1; min-width:120px; display:none;" title="The profile whose BepInEx/config/expand_world/*.yaml to read"></select>
+        <button class="nav-btn" id="btnEwdProfile" style="display:none;" onclick="ewdFromProfile()" title="Read expand_biomes*.yaml, expand_world*.yaml and expand_world_data.cfg from this profile (read only)">⬇ From profile</button>
+        <button class="nav-btn" onclick="document.getElementById('ewdFilesInput').click()" title="Pick the files from BepInEx/config/expand_world (expand_biomes*.yaml, expand_world*.yaml) and, if you like, BepInEx/config/expand_world_data.cfg">📄 Load EWD files…</button>
+        <button class="nav-btn" onclick="document.getElementById('ewdFolderInput').click()" title="Pick the BepInEx/config/expand_world folder (keeps its subfolders, so the file order is EWD's)">📁 Folder…</button>
+        <button class="nav-btn" onclick="ewdForget()" title="Forget the loaded files (Ctrl+Z undoes it); painted EWD biomes stay">✖</button>
+        <input type="file" id="ewdFilesInput" multiple accept=".yaml,.yml,.cfg" style="display:none;" onchange="ewdFromFiles(this.files); this.value='';">
+        <input type="file" id="ewdFolderInput" webkitdirectory multiple style="display:none;" onchange="ewdFromFiles(this.files); this.value='';">
+      </div>
+      <label style="font-size:0.72rem; display:flex; gap:6px; align-items:flex-start; margin-top:4px;" title="biomemap.png is black wherever nothing is painted, so Expand World Data's expand_world.yaml decides there in game">
+        <input type="checkbox" id="chkEwdWorld" onchange="TerrainGenerator.setEwdWorld(this.checked); syncEwdUI(); redraw();"> <span><b>EWD world</b>: wherever nothing is painted, Expand World Data decides (black in biomemap.png)</span>
+      </label>
+      <div id="ewdStatus" style="font-size:0.7rem; color:var(--text-muted); line-height:1.4; margin-top:4px;"></div>
+      <div id="ewdDrop" style="font-size:0.66rem; color:#64748b; line-height:1.4; margin-top:3px; border:1px dashed #334155; border-radius:6px; padding:4px 6px;">Drop expand_biomes*.yaml / expand_world*.yaml / expand_world_data.cfg here. The preview shows what the game places in the hatched "Game decides" areas (EWD's own rules at this project's world seed and size, then BetterWorlds' relabelling of deep water and peaks). EWD biome heights are approximate: the game applies its altitude rules to its own terrain.</div>
+    </div>
+
+    <!-- 4. History, Export & Sync -->
+    <div class="control-card">
+      <div class="card-title">
+        <span>4. History & Direct Export</span>
+        <span style="font-size:0.68rem; color:#64748b;" id="strokeCount">0 strokes</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="nav-btn" style="flex:1;" onclick="undoStroke()" title="Undo Last Stroke (Ctrl+Z)">↩️ Undo</button>
+        <button class="nav-btn" style="flex:1;" onclick="redoStroke()" title="Redo (Ctrl+Y)">↪️ Redo</button>
+        <button class="nav-btn" style="color:#f43f5e;" onclick="clearAllStrokes()" title="Clear Painted Strokes">🧹 Clear</button>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:2px;">
+        <button class="nav-btn primary" style="flex:1;" onclick="exportBiomemapPNG()" title="Export biomemap.png (Better Continents legend colours, full square)">🗺️ Biomemap PNG</button>
+        <button class="nav-btn" style="flex:1;" onclick="exportHeightmapPNG()" title="Export the game heightmap: 16-bit full-square PNG plus heightmap.cfg (also downloads the cfg)">🌑 Heightmap PNG + cfg</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: BIG HIGH-RESOLUTION WORLD VIEWPORT -->
+  <div id="viewport">
+    <canvas id="paintCanvas" width="900" height="900" data-bw-own-zoom="1"></canvas>
+
+    <!-- Floating Live Telemetry HUD -->
+    <div class="telemetry-hud" id="telemetryHud">
+      <div>Coordinates: <span id="hudCoords">X: 0 m, Z: 0 m</span></div>
+      <div>Elevation: <span id="hudElev">32 m</span></div>
+      <div>Biome: <span id="hudBiome">Meadows</span></div>
+      <div>Brush Radius: <span id="hudBrushRad">450 m</span></div>
+    </div>
+
+    <!-- Floating Zoom Controls -->
+    <div class="zoom-toolbar">
+      <button class="zoom-btn" onclick="zoomIn()" title="Zoom In">+</button>
+      <button class="zoom-btn" onclick="zoomOut()" title="Zoom Out">−</button>
+      <button class="zoom-btn" onclick="resetZoom()" title="Reset View">⛶</button>
+    </div>
+
+    <!-- Floating Biome Atlas Legend -->
+    <div class="atlas-legend">
+      <span style="font-weight:700; color:#38bdf8; margin-right:2px;">Atlas:</span>
+      <span class="legend-chip" style="color:#4ade80;"><span style="width:8px;height:8px;border-radius:2px;background:#4ade80;"></span>Meadows</span>
+      <span class="legend-chip" style="color:#22c55e;"><span style="width:8px;height:8px;border-radius:2px;background:#15803d;"></span>Black Forest</span>
+      <span class="legend-chip" style="color:#ca8a04;"><span style="width:8px;height:8px;border-radius:2px;background:#854d0e;"></span>Swamp</span>
+      <span class="legend-chip" style="color:#f8fafc;"><span style="width:8px;height:8px;border-radius:2px;background:#f8fafc;"></span>Mountain</span>
+      <span class="legend-chip" style="color:#facc15;"><span style="width:8px;height:8px;border-radius:2px;background:#facc15;"></span>Plains</span>
+      <span class="legend-chip" style="color:#c084fc;"><span style="width:8px;height:8px;border-radius:2px;background:#a855f7;"></span>Mistlands</span>
+      <span class="legend-chip" style="color:#f87171;"><span style="width:8px;height:8px;border-radius:2px;background:#dc2626;"></span>Ashlands</span>
+      <span class="legend-chip" style="color:#bae6fd;"><span style="width:8px;height:8px;border-radius:2px;background:#0284c7;"></span>Deep North</span>
+      <span class="legend-chip" style="color:#60a5fa;"><span style="width:8px;height:8px;border-radius:2px;background:#1d4ed8;"></span>Ocean</span>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('paintCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const { WorldState, ProjectStore, TerrainGenerator, WorldBackdrop, isPointInPolygon2D } = BetterWorldsEngine;
+
+    let painterMode = 'paint'; // 'paint' | 'raise' | 'lower' | 'level' | 'smooth' | 'lasso'
+    let brushRadius = 450;     // in meters
+    let brushStrength = 0.75;
+    let targetElevation = 35;
+    let activeSwatchId = 'meadows';
+
+    let isPointerDown = false;
+    let spaceDown = false;
+    let sculptLast = null;
+    let currentStroke = null;
+    let hazardStroke = null;   // the heat / cold / lava brush stroke being drawn
+    let lassoPoints = [];
+    const HAZARD_MODES = ['heat', 'cold', 'lava'];
+    const BC_LAYER_MODE = { rough: 'rough', gameterrain: 'game' };     // painter mode -> the layer of proj.bcLayers (world_backdrop.js section 4H)
+    const HAZARD_COLOR = { heat: '#ef4444', cold: '#22d3ee', lava: '#f97316', rough: '#a855f7', game: '#4ade80', gameterrain: '#4ade80' };
+    // Better Continents' paint, moss, terrain and forest maps (bc_maps.js): painter modes 'bcm:<kind>', one card each (#bcMapsHost)
+    const BcMaps = BetterWorldsEngine.BcMaps;
+    const BC_MAP_KINDS = ['paint', 'moss', 'terrain', 'forest'];
+    const bcMapKind = (mode) => (typeof mode === 'string' && mode.startsWith('bcm:') && BC_MAP_KINDS.includes(mode.slice(4))) ? mode.slice(4) : null;
+    const bcMapCards = [];
+
+    let view = {
+      zoom: 1.0,
+      panX: 0,
+      panY: 0,
+      isPanning: false,
+      startX: 0,
+      startY: 0
+    };
+
+    // Attach floating header widget
+    // The painter zooms/pans its own view (view.zoom/panX/panY), so the shared selection overlay must use the same mapping,
+    // the shared wheel-zoom must stay off (data-bw-own-zoom), and the painter owns the keyboard shortcuts (no double undo).
+    const painterViewToWorld = (sx, sy) => {
+      const cx = canvas.width / 2 + view.panX, cy = canvas.height / 2 + view.panY;
+      const r = (canvas.width / 2) * view.zoom, R = WorldState.get().worldSize;
+      return { wx: ((sx - cx) / r) * R, wz: -((sy - cy) / r) * R };
+    };
+    const painterWorldToView = (wx, wz) => {
+      const cx = canvas.width / 2 + view.panX, cy = canvas.height / 2 + view.panY;
+      const r = (canvas.width / 2) * view.zoom, R = WorldState.get().worldSize;
+      return { sx: cx + (wx / R) * r, sy: cy - (wz / R) * r };
+    };
+    WorldBackdrop.attachControls(document.getElementById('viewport'), {
+      canvas: canvas,
+      screenToWorld: painterViewToWorld,
+      worldToScreen: painterWorldToView,
+      disableKeys: true,
+      onWorldSizeChange: () => redraw(),
+      onModeChange: () => redraw(),
+      onOpacityChange: () => redraw()
+    });
+
+    function initPainter() {
+      renderPalette();
+      updateActiveSwatchUI();
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      redraw();
+    }
+
+    function resizeCanvas() {
+      const vp = document.getElementById('viewport');
+      const size = Math.min(vp.clientWidth - 40, vp.clientHeight - 40, 1024);
+      canvas.width = size;
+      canvas.height = size;
+      redraw();
+    }
+
+    function renderPalette(filterText = '') {
+      const container = document.getElementById('paletteCategoriesContainer');
+      container.innerHTML = '';
+      const swatches = (WorldPalette && Array.isArray(WorldPalette.paintSwatches)) ? WorldPalette.paintSwatches : [];
+      const cats = (WorldPalette && typeof WorldPalette.getCategories === 'function')
+        ? WorldPalette.getCategories()
+        : [...new Set(swatches.map(s => s.category))];
+
+      cats.forEach(cat => {
+        let items = swatches.filter(s => s.category === cat);
+        if (filterText) {
+          items = items.filter(s => s.label.toLowerCase().includes(filterText.toLowerCase()) || s.id.toLowerCase().includes(filterText.toLowerCase()));
+        }
+        if (items.length === 0) return;
+
+        const catBlock = document.createElement('div');
+        catBlock.innerHTML = `<div class="cat-title"><span>${cat}</span><span>${items.length}</span></div>`;
+        const grid = document.createElement('div');
+        grid.className = 'swatch-grid';
+
+        items.forEach(sw => {
+          const btn = document.createElement('div');
+          btn.className = 'swatch-item' + (sw.id === activeSwatchId ? ' active' : '');
+          btn.onclick = () => selectSwatch(sw.id);
+          if (sw.alt && WorldPalette.describeAlt) btn.title = WorldPalette.describeAlt(sw);      // alt biomes: parents, the base biome it sets, the game's own numbers
+          else if (sw.tip) btn.title = sw.tip;                                                    // what the swatch writes into the game's files
+          btn.innerHTML = `
+            <span class="swatch-dot" style="background:${sw.color};"></span>
+            <span${sw.alt || sw.tip ? '' : ` title="${sw.label}"`}>${sw.label}</span>
+          `;
+          grid.appendChild(btn);
+        });
+
+        catBlock.appendChild(grid);
+        container.appendChild(catBlock);
+      });
+    }
+
+    function filterSwatches(val) {
+      renderPalette(val);
+    }
+
+    function selectSwatch(swatchId) {
+      activeSwatchId = swatchId;
+      setPainterMode('paint');
+      updateActiveSwatchUI();
+      renderPalette(document.getElementById('swatchSearch').value);
+    }
+
+    function updateActiveSwatchUI() {
+      const sw = (WorldPalette && WorldPalette.getSwatch) ? WorldPalette.getSwatch(activeSwatchId) : { label: 'Meadows', color: '#4ADE80', category: 'Base Biomes' };
+      document.getElementById('activeSwatchPreview').style.background = sw.color;
+      document.getElementById('activeSwatchLabel').textContent = sw.label;
+      document.getElementById('activeSwatchHex').textContent = sw.color.toUpperCase();
+      document.getElementById('lblActiveCategory').textContent = sw.category || 'Biomes';
+      const box = document.querySelector('.swatch-active-box');
+      if (box) box.title = (sw.alt && WorldPalette.describeAlt) ? WorldPalette.describeAlt(sw) : (sw.tip || '');
+    }
+
+    function setPainterMode(mode) {
+      painterMode = mode;
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.id === `tool-${mode}`);
+      });
+      document.getElementById('lblToolMode').textContent = HAZARD_MODES.includes(mode) ? mode.toUpperCase() + ' MAP' : (mode === 'rough' ? 'ROUGHNESS' : mode === 'gameterrain' ? 'GAME TERRAIN'
+        : (bcMapKind(mode) ? bcMapKind(mode).toUpperCase() + ' MAP' : mode.toUpperCase()));
+      bcMapCards.forEach(c => c.refresh());                     // the Better Continents map cards show which one paints
+      if (HAZARD_MODES.includes(mode) && !WorldState.get().hazardOverlay) { WorldState.set({ hazardOverlay: true }); syncHazardUI(); }      // show what the brush writes
+      if (BC_LAYER_MODE[mode] && !WorldState.get().bcLayerOverlay) { WorldState.set({ bcLayerOverlay: true }); syncBcLayerUI(); }
+      document.getElementById('levelParams').style.display = mode === 'level' ? 'flex' : 'none';
+      canvas.style.cursor = mode === 'lasso' ? 'crosshair' : 'crosshair';
+    }
+
+    // The brush range and the zoom limit grow with the world (a 100 km radius is ten times the 10 km one), never below the 10 km values.
+    function applyWorldScale() {
+      const scale = BetterWorldsEngine.WorldSizeInfo.uiScale(WorldState.get());
+      const el = document.getElementById('sliderBrushRadius');
+      if (!el) return;
+      const step = 25 * Math.max(1, Math.round(scale));
+      el.step = step; el.max = Math.round(2500 * scale / step) * step;
+      if (parseInt(el.value, 10) > parseInt(el.max, 10)) onBrushRadiusChange(el.max);
+    }
+    const maxPainterZoom = () => 16.0 * BetterWorldsEngine.WorldSizeInfo.uiScale(WorldState.get());
+
+    function onBrushRadiusChange(val) {
+      brushRadius = parseInt(val, 10);
+      document.getElementById('valBrushRadius').textContent = `${brushRadius} m`;
+      document.getElementById('lblBrushRadius').textContent = `${brushRadius} m`;
+      document.getElementById('hudBrushRad').textContent = `${brushRadius} m`;
+      redraw();
+    }
+
+    function onBrushStrengthChange(val) {
+      brushStrength = parseFloat(val);
+      document.getElementById('valBrushStrength').textContent = `${Math.round(brushStrength * 100)}%`;
+    }
+
+    function onTargetElevChange(val) {
+      targetElevation = parseInt(val, 10);
+      document.getElementById('valTargetElev').textContent = `${targetElevation} m`;
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (clientY - rect.top) * (canvas.height / rect.height);
+      const cx = canvas.width / 2 + view.panX;
+      const cy = canvas.height / 2 + view.panY;
+      const r = (canvas.width / 2) * view.zoom;
+      const R = WorldState.get().worldSize;
+
+      return {
+        wx: ((sx - cx) / r) * R,
+        wz: -((sy - cy) / r) * R,
+        sx, sy
+      };
+    }
+
+    function worldToScreen(wx, wz) {
+      const cx = canvas.width / 2 + view.panX;
+      const cy = canvas.height / 2 + view.panY;
+      const r = (canvas.width / 2) * view.zoom;
+      const R = WorldState.get().worldSize;
+
+      return {
+        sx: cx + (wx / R) * r,
+        sy: cy - (wz / R) * r
+      };
+    }
+
+    // Canvas Events
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button === 1 || (e.button === 0 && spaceDown)) {
+        view.isPanning = true;
+        view.startX = e.clientX - view.panX;
+        view.startY = e.clientY - view.panY;
+        return;
+      }
+
+      if (e.button === 0) {
+        isPointerDown = true;
+        const w = screenToWorld(e.clientX, e.clientY);
+
+        if (painterMode === 'lasso') {
+          lassoPoints = [{ x: w.wx, z: w.wz, sx: w.sx, sy: w.sy }];
+          redraw();
+          return;
+        }
+
+        if (painterMode === 'paint') {
+          ProjectStore.snapshot();
+          const proj = ProjectStore.get();
+          if (!Array.isArray(proj.paintStrokes)) proj.paintStrokes = [];
+          const sw = (WorldPalette && WorldPalette.getSwatch) ? WorldPalette.getSwatch(activeSwatchId) : { id: 'meadows', color: '#4ADE80' };
+          currentStroke = {
+            id: 'paint_' + Date.now(),
+            swatchId: sw.id,
+            color: sw.color,
+            radius: brushRadius,
+            strength: brushStrength,
+            points: [{ x: Math.round(w.wx), z: Math.round(w.wz) }]
+          };
+          proj.paintStrokes.push(currentStroke);
+          TerrainGenerator.deferRegen = true;       // one regeneration when the stroke ends
+          redraw();
+        } else if (HAZARD_MODES.includes(painterMode)) {
+          // Heat / cold / lava brush: a stroke in proj.hazards (undoable, saved with the project); exported through heatmap.png / coldmap.png / lavamap.png
+          ProjectStore.snapshot();
+          const proj = ProjectStore.get();
+          if (!proj.hazards || typeof proj.hazards !== 'object') proj.hazards = {};
+          if (!Array.isArray(proj.hazards.strokes)) proj.hazards.strokes = [];
+          hazardStroke = { id: 'haz_' + Date.now(), layer: painterMode, mode: document.getElementById('selHazardMode').value === 'erase' ? 'erase' : 'paint',
+            strength: brushStrength, radius: brushRadius, points: [{ x: Math.round(w.wx), z: Math.round(w.wz) }] };
+          proj.hazards.strokes.push(hazardStroke);
+          TerrainGenerator.deferRegen = true;
+          redraw();
+        } else if (BC_LAYER_MODE[painterMode]) {
+          // Roughness / game-terrain brush: a stroke in proj.bcLayers (undoable, saved with the project); exported as roughmap.png / heightmap.png's alpha
+          ProjectStore.snapshot();
+          const proj = ProjectStore.get();
+          if (!proj.bcLayers || typeof proj.bcLayers !== 'object') proj.bcLayers = {};
+          if (!Array.isArray(proj.bcLayers.strokes)) proj.bcLayers.strokes = [];
+          hazardStroke = { id: 'bcl_' + Date.now(), layer: BC_LAYER_MODE[painterMode], mode: document.getElementById('selBcLayerMode').value === 'erase' ? 'erase' : 'paint',
+            strength: brushStrength, radius: brushRadius, points: [{ x: Math.round(w.wx), z: Math.round(w.wz) }] };
+          proj.bcLayers.strokes.push(hazardStroke);
+          TerrainGenerator.deferRegen = true;
+          redraw();
+        } else if (['raise', 'lower', 'level', 'smooth'].includes(painterMode)) {
+          // Height sculpt stroke: edits the terrain raster (accumulating, undoable); exported through heightmap.png
+          ProjectStore.snapshot();
+          TerrainGenerator.beginSculptStroke(WorldState.get());
+          TerrainGenerator.liveSize = 256;          // cheap preview while the brush is down, full quality on release
+          sculptLast = null;
+          applySculptStep(w.wx, w.wz);
+          redraw();
+        }
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const w = screenToWorld(e.clientX, e.clientY);
+      updateTelemetry(w.wx, w.wz);
+
+      if (view.isPanning) {
+        view.panX = e.clientX - view.startX;
+        view.panY = e.clientY - view.startY;
+        redraw();
+        return;
+      }
+
+      if (isPointerDown) {
+        if (painterMode === 'lasso') {
+          const last = lassoPoints[lassoPoints.length - 1];
+          if (!last || Math.hypot(w.wx - last.x, w.wz - last.z) > 40 * BetterWorldsEngine.WorldSizeInfo.uiScale(WorldState.get())) {
+            lassoPoints.push({ x: w.wx, z: w.wz, sx: w.sx, sy: w.sy });
+            redraw();
+          }
+        } else if (painterMode === 'paint' && currentStroke) {
+          const last = currentStroke.points[currentStroke.points.length - 1];
+          if (!last || Math.hypot(w.wx - last.x, w.wz - last.z) > 35 * BetterWorldsEngine.WorldSizeInfo.uiScale(WorldState.get())) {
+            currentStroke.points.push({ x: Math.round(w.wx), z: Math.round(w.wz) });
+            delete currentStroke._aabb;
+            redraw();
+          }
+        } else if (hazardStroke) {
+          const last = hazardStroke.points[hazardStroke.points.length - 1];
+          if (!last || Math.hypot(w.wx - last.x, w.wz - last.z) > 35 * BetterWorldsEngine.WorldSizeInfo.uiScale(WorldState.get())) {
+            hazardStroke.points.push({ x: Math.round(w.wx), z: Math.round(w.wz) });
+            redraw();
+          }
+        } else if (['raise', 'lower', 'level', 'smooth'].includes(painterMode)) {
+          if (!sculptLast || Math.hypot(w.wx - sculptLast.x, w.wz - sculptLast.z) > brushRadius * 0.2) {
+            applySculptStep(w.wx, w.wz);
+            redraw();
+          }
+        }
+      } else {
+        // Redraw cursor circle
+        redraw(w);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      const wasSculpting = isPointerDown && ['raise', 'lower', 'level', 'smooth'].includes(painterMode);
+      const hadStroke = !!currentStroke || !!hazardStroke;
+      hazardStroke = null;
+      isPointerDown = false;
+      view.isPanning = false;
+      if (currentStroke) delete currentStroke._aabb;
+      currentStroke = null;
+      if (wasSculpting) {
+        TerrainGenerator.endSculptStroke();
+        TerrainGenerator.liveSize = 0;
+      }
+      if (hadStroke || wasSculpting) {
+        TerrainGenerator.deferRegen = false;
+        TerrainGenerator.invalidateCache();
+        ProjectStore.save();                    // persist the stroke / sculpt (the old code only kept it in memory)
+        redraw();
+      }
+      updateStrokeBadge();
+      if (hadStroke) { syncHazardUI(); syncBcLayerUI(); }
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = Math.max(-100, Math.min(100, e.deltaY));
+      const zoomFactor = Math.pow(0.998, delta);
+      view.zoom = Math.max(0.2, Math.min(maxPainterZoom(), view.zoom * zoomFactor));
+      redraw();
+    });
+
+    // Real height brush: a cosine-falloff stamp on the terrain raster. Stamps accumulate, are undoable (Ctrl+Z restores the
+    // raster), and reach the game through heightmap.png.
+    function applySculptStep(wx, wz) {
+      sculptLast = { x: wx, z: wz };
+      TerrainGenerator.sculptStamp(wx, wz, brushRadius, painterMode, brushStrength, targetElevation, WorldState.get());
+    }
+
+    function fillActiveLasso() {
+      if (!lassoPoints || lassoPoints.length < 3) {
+        alert("Draw a region first using the ➰ Lasso Fill tool!");
+        return;
+      }
+      ProjectStore.snapshot();
+      const proj = ProjectStore.get();
+      if (!Array.isArray(proj.paintStrokes)) proj.paintStrokes = [];
+      const sw = (WorldPalette && WorldPalette.getSwatch) ? WorldPalette.getSwatch(activeSwatchId) : { id: 'meadows', color: '#4ADE80' };
+      proj.paintStrokes.push({
+        id: 'paint_poly_' + Date.now(),
+        swatchId: sw.id,
+        color: sw.color,
+        polygon: lassoPoints.map(p => ({ x: Math.round(p.x), z: Math.round(p.z) }))
+      });
+      lassoPoints = [];
+      TerrainGenerator.invalidateCache();
+      ProjectStore.save();
+      redraw();
+    }
+
+    function undoStroke() {
+      if (ProjectStore.undo()) {
+        TerrainGenerator.invalidateCache();
+        redraw();
+        updateStrokeBadge();
+      }
+    }
+
+    function redoStroke() {
+      if (ProjectStore.redo()) {
+        TerrainGenerator.invalidateCache();
+        redraw();
+        updateStrokeBadge();
+      }
+    }
+
+    function clearAllStrokes() {
+      if (!confirm("Clear all painted biome and water strokes?")) return;
+      ProjectStore.snapshot();
+      const proj = ProjectStore.get();
+      proj.paintStrokes = [];
+      TerrainGenerator.invalidateCache();
+      ProjectStore.save();
+      redraw();
+      updateStrokeBadge();
+    }
+
+    // Coast width (saved with the project, undoable): land and mountain paint over the sea climbs from the sea floor to full height over this distance inside its edge
+    function syncCoastUI() {
+      const info = TerrainGenerator.coastInfo(WorldState.get());
+      const sl = document.getElementById('sliderCoastWidth');
+      sl.max = Math.min(2000, Math.max(1000, Math.ceil(info.width / 100) * 100));
+      sl.value = info.width;
+      document.getElementById('valCoastWidth').textContent = Math.round(info.width) + ' m';
+      document.getElementById('coastHelp').textContent = info.width <= 0
+        ? 'A sheer wall: painted land rises from the sea floor within one map pixel.'
+        : 'Painted land (+18 m) and mountains (160 m) climb from the ground to their level over this distance, measured inwards from the paint edge (the waterline falls about half way). 0 is a sheer wall. Narrow strips and islets still rise, but steeply. On the Studio\'s own terrain land paint also fills hollows up to its level, so Lower digs only raised ground above it; an imported heightmap keeps its land.'
+          + (info.effective > info.width + 0.5 ? ' Applied here: ' + Math.round(info.effective) + ' m (the ramp is never narrower than 3 pixels of the ' + info.pixel.toFixed(0) + ' m heightmap).' : '');
+    }
+    function onCoastWidthInput(v) { document.getElementById('valCoastWidth').textContent = v + ' m'; }
+    function onCoastWidthChange(v) { TerrainGenerator.setCoastWidth(Number(v)); syncCoastUI(); redraw(); }
+
+    // Expand World Data: load its files (a profile through the launcher, picked files, a folder or a drop), the "EWD world" switch, the status
+    const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    function ewdReport(r, from) {
+      const msgs = [];
+      msgs.push(`Loaded ${r.biomes} Expand World Data biome${r.biomes === 1 ? '' : 's'} from ${from}.`);
+      if (r.missing.length) msgs.push('⚠ This design paints EWD biomes the new files do not have: ' + r.missing.join(', ') + '. They keep their colour and name; the game reads them as no opinion unless its EWD knows them.');
+      if (r.warnings.length) msgs.push(r.warnings.length + ' warning(s): see below.');
+      alert(msgs.join('\n\n'));
+    }
+    async function ewdFromFiles(list) {
+      const arr = Array.from(list || []);
+      const files = [], cfg = [];
+      for (const fl of arr) {
+        const rel = String(fl.webkitRelativePath || fl.name).replace(/\\/g, '/');
+        const name = rel.split('/').pop().toLowerCase();
+        if (name === 'expand_world_data.cfg') { cfg.push(await fl.text()); continue; }
+        if (!/\.ya?ml$/.test(name)) continue;
+        // a picked folder: paths relative to the expand_world folder (below a folder named expand_world, else below the picked folder itself)
+        const parts = rel.split('/');
+        let at = -1;
+        for (let i = 0; i < parts.length - 1; i++) if (/^expand_world$/i.test(parts[i])) at = i;
+        const path = fl.webkitRelativePath ? parts.slice(at >= 0 ? at + 1 : Math.min(1, parts.length - 1)).join('/') : fl.name;
+        files.push({ path, text: await fl.text() });
+      }
+      if (!files.length && !cfg.length) { alert('No Expand World Data files there (expand_biomes*.yaml, expand_world*.yaml, expand_world_data.cfg).'); return; }
+      try { ewdReport(TerrainGenerator.loadEwdFiles(files, cfg[0] || null, files.length ? 'files' : 'expand_world_data.cfg'), files.length + ' file(s)'); }
+      catch (e) { alert('Could not load the EWD files: ' + (e && e.message ? e.message : e)); }
+      syncEwdUI(); renderPalette(document.getElementById('swatchSearch').value); redraw();
+    }
+    async function ewdFromProfile() {
+      const sel = document.getElementById('selEwdProfile');
+      const id = sel.value; if (!id) return;
+      const r = await BetterWorldsEngine.Launcher.fetchEwd(id);
+      if (!r.ok) { alert('Could not read the profile: ' + (r.error || 'no answer')); return; }
+      const d = r.data || {};
+      if (!d.present || !(d.files || []).length) { alert('This profile has no Expand World Data files (' + (d.dir || 'BepInEx/config/expand_world') + ').'); return; }
+      try { ewdReport(TerrainGenerator.loadEwdFiles(d.files, d.cfg || null, 'profile ' + sel.options[sel.selectedIndex].textContent), 'the profile (' + d.files.length + ' file(s))'); }
+      catch (e) { alert('Could not load the EWD files: ' + (e && e.message ? e.message : e)); }
+      syncEwdUI(); renderPalette(document.getElementById('swatchSearch').value); redraw();
+    }
+    function ewdForget() {
+      if (!ProjectStore.get().ewd) return;
+      TerrainGenerator.clearEwd();
+      syncEwdUI(); renderPalette(document.getElementById('swatchSearch').value); redraw();
+    }
+    async function initEwdProfiles() {
+      const L = BetterWorldsEngine.Launcher;
+      const info = await L.detect();
+      if (!info || !info.available) return;
+      const r = await L.listTargets();
+      if (!r.ok || !r.targets.length) return;
+      const sel = document.getElementById('selEwdProfile');
+      sel.innerHTML = '';
+      r.targets.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name + (t.here ? ' (this profile)' : ''); sel.appendChild(o); });
+      sel.value = (L._shared && L._shared.hereId) || r.defaultId || r.targets[0].id;
+      sel.style.display = ''; document.getElementById('btnEwdProfile').style.display = '';
+    }
+    function syncEwdUI() {
+      const sum = TerrainGenerator.ewdSummary();
+      document.getElementById('chkEwdWorld').checked = sum.ewdWorld;
+      document.getElementById('ewdBadge').textContent = sum.loaded ? `${sum.biomes} biome${sum.biomes === 1 ? '' : 's'}` : 'no files';
+      const lines = [];
+      if (sum.loaded) {
+        lines.push(`From ${esc(sum.source)} (${esc(new Date(sum.loadedAt).toLocaleString())}): ${sum.biomes} added biome${sum.biomes === 1 ? '' : 's'}, ` +
+          (sum.worldRules ? `${sum.worldRules} world rule${sum.worldRules === 1 ? '' : 's'} (expand_world*.yaml)` : 'EWD\'s default world rules (no expand_world.yaml)') +
+          (sum.legacy ? ', Legacy generation on' : '') + (sum.worldData ? '' : ', <b>World data off</b> (the game\'s own rules)') + '.');
+        const ord = sum.order || {};
+        if ((ord.biomes || []).length > 1 || (ord.world || []).length > 1)
+          lines.push('File order (EWD reads them as Windows lists them, reversed; a Linux server may differ): ' + esc([].concat(ord.biomes || [], ord.world || []).join(', ')));
+        lines.push('Seed for the preview: <b>' + esc(WorldState.get().worldSeed) + '</b> (World Settings). Create the game world with the same seed name to match.');
+      } else lines.push('No Expand World Data files: "Game decides" areas show Valheim\'s own biomes. Load the files to paint EWD biomes.');
+      if (sum.missing.length) lines.push('<span style="color:#fbbf24;">⚠ Painted but not in the files: ' + esc(sum.missing.join(', ')) + '</span>');
+      sum.warnings.forEach(w => lines.push('<span style="color:#fbbf24;">⚠ ' + esc(w) + '</span>'));
+      document.getElementById('ewdStatus').innerHTML = lines.join('<br>');
+    }
+    (function wireEwdDrop() {
+      const card = document.getElementById('ewdCard');
+      card.addEventListener('dragover', (e) => { e.preventDefault(); card.style.outline = '1px dashed #38bdf8'; });
+      card.addEventListener('dragleave', () => { card.style.outline = ''; });
+      card.addEventListener('drop', (e) => { e.preventDefault(); card.style.outline = ''; if (e.dataTransfer && e.dataTransfer.files) ewdFromFiles(e.dataTransfer.files); });
+    })();
+
+    // Heat / cold / lava maps: the project's options (proj.hazards, undoable) and what the export will write
+    function onHazardOverlay(on) { WorldState.set({ hazardOverlay: !!on }); }
+    function onHazardOption(key, val) {
+      ProjectStore.snapshot();
+      const proj = ProjectStore.get();
+      if (!proj.hazards || typeof proj.hazards !== 'object') proj.hazards = {};
+      proj.hazards[key] = (key === 'heatScale' || key === 'coldScale') ? Math.min(100, Math.max(0, Number(val) || 0)) : !!val;
+      TerrainGenerator.invalidateCache();
+      ProjectStore.save();
+      syncHazardUI(); redraw();
+    }
+    function clearHazardStrokes() {
+      const proj = ProjectStore.get();
+      if (!proj.hazards || !Array.isArray(proj.hazards.strokes) || !proj.hazards.strokes.length) return;
+      ProjectStore.snapshot();
+      proj.hazards.strokes = [];
+      TerrainGenerator.invalidateCache();
+      ProjectStore.save();
+      syncHazardUI(); redraw();
+    }
+    function syncHazardUI() {
+      const proj = ProjectStore.get(), o = BetterWorldsEngine.hazardOptions(proj), st = WorldState.get();
+      document.getElementById('numHeatScale').value = o.heatScale;
+      document.getElementById('numColdScale').value = o.coldScale;
+      document.getElementById('chkDeriveHeat').checked = o.deriveHeat;
+      document.getElementById('chkDeriveCold').checked = o.deriveCold;
+      document.getElementById('chkHazardOverlay').checked = !!st.hazardOverlay;
+      const layers = TerrainGenerator.hazardLayers(), parts = [];
+      BetterWorldsEngine.HAZARD_KINDS.forEach(k => {
+        if (!TerrainGenerator.hazardContent(k, proj)) return;
+        const n = o.strokes.filter(s => s.layer === k).length;
+        parts.push('<b>' + BetterWorldsEngine.HAZARD_FILE[k] + '</b>' + (k === 'heat' ? ' (Heatmap Scale ' + o.heatScale + ')' : k === 'cold' ? ' (Coldmap Scale ' + o.coldScale + ')' : '') +
+          (layers[k] ? ', from the game' : '') + (n ? ', ' + n + ' brush stroke' + (n === 1 ? '' : 's') : ''));
+      });
+      if (TerrainGenerator.hazardContent('lava', proj)) parts.push('<span style="color:#fdba74;">lavamap.png decides the lava where you painted Lava Crust or used the Lava Brush (Erase = no lava there); everywhere else the game keeps its own lava (0.11.2+ worlds)</span>');
+      document.getElementById('hazardStatus').innerHTML = parts.length ? 'The export writes ' + parts.join('; ') + '.'
+        : 'No heat, cold or lava map: the game\'s own rules apply. Paint Boiling Hot Ocean / Polar Ice / Pack Ice / Lava Crust, use a brush above, or tick a box to write one.';
+    }
+
+    // Roughness / game-terrain layers (proj.bcLayers.strokes, undoable) and what the export writes
+    function clearBcLayerStrokes() {
+      const proj = ProjectStore.get();
+      if (!proj.bcLayers || !Array.isArray(proj.bcLayers.strokes) || !proj.bcLayers.strokes.length) return;
+      ProjectStore.snapshot();
+      proj.bcLayers.strokes = [];
+      TerrainGenerator.invalidateCache();
+      ProjectStore.save();
+      syncBcLayerUI(); redraw();
+    }
+    function syncBcLayerUI() {
+      const proj = ProjectStore.get(), st = WorldState.get(), keys = BetterWorldsEngine.bcKeysOf(st);
+      const strokes = BetterWorldsEngine.bcLayerOptions(proj).strokes, L = TerrainGenerator.bcLayers(), parts = [];
+      document.getElementById('chkBcLayerOverlay').checked = !!st.bcLayerOverlay;
+      const n = (k) => strokes.filter(s => s.layer === k).length;
+      if (TerrainGenerator.bcLayerContent('rough', proj)) {
+        parts.push('<b>roughmap.png</b>' + (L.rough ? ', from the game' : '') + (n('rough') ? ', ' + n('rough') + ' brush stroke' + (n('rough') === 1 ? '' : 's') : '') +
+          (keys.overrideAll ? ' <span style="color:#fca5a5;">(no effect while Heightmap Override All is on)</span>' : ' (Roughmap Blend ' + keys.roughmapBlend + ')'));
+      }
+      if (TerrainGenerator.bcLayerContent('game', proj)) {
+        parts.push('<b>heightmap.png alpha</b>' + (L.game ? ', from the game' : '') + (n('game') ? ', ' + n('game') + ' brush stroke' + (n('game') === 1 ? '' : 's') : '') +
+          (keys.heightmapAlpha ? '' : ' <span style="color:#fca5a5;">(written only with Heightmap Alpha on)</span>'));
+      }
+      document.getElementById('bcLayerStatus').innerHTML = parts.length ? 'The export writes ' + parts.join('; ') + '.'
+        : 'No roughness and no game terrain: the heightmap decides everywhere.' + (keys.heightmapAlpha ? ' Heightmap Alpha is on, so heightmap.png gets an opaque alpha.' : '');
+    }
+
+    function updateStrokeBadge() {
+      const proj = ProjectStore.get();
+      const count = Array.isArray(proj.paintStrokes) ? proj.paintStrokes.length : 0;
+      document.getElementById('strokeCount').textContent = `${count} strokes`;
+    }
+
+    function updateTelemetry(wx, wz) {
+      const R = WorldState.get().worldSize;
+      const d = Math.hypot(wx, wz);
+      document.getElementById('hudCoords').textContent = `X: ${Math.round(wx)} m, Z: ${Math.round(wz)} m`;
+      if (d <= R) {
+        const elev = TerrainGenerator.sampleElevation(wx, wz, WorldState.get());
+        const b = TerrainGenerator.displayBiome(wx, wz, elev, WorldState.get());
+        const sw = WorldPalette.paintSwatches.find(s => s.id === b.label);
+        document.getElementById('hudElev').textContent = `${Math.round(elev)} m`;
+        document.getElementById('hudBiome').textContent = (b.gameDecides ? 'Game decides: ' : '') + (sw ? sw.label : b.label);
+      }
+    }
+
+    function zoomIn() { view.zoom = Math.min(6.0, view.zoom * 1.25); redraw(); }
+    function zoomOut() { view.zoom = Math.max(0.4, view.zoom / 1.25); redraw(); }
+    function resetZoom() { view.zoom = 1.0; view.panX = 0; view.panY = 0; redraw(); }
+
+    function redraw(hoverPos = null) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2 + view.panX;
+      const cy = canvas.height / 2 + view.panY;
+      const r = (canvas.width / 2) * view.zoom;
+
+      // Draw synchronized backdrop
+      WorldBackdrop.draw(ctx, cx, cy, r - 2, true);
+      // Better Continents' paint / moss / terrain / forest maps (their overlay checkboxes) and the stroke being drawn
+      if (BcMaps) BcMaps.drawOverlay(ctx, BC_MAP_KINDS, worldToScreen, WorldState.get());
+
+      // In-progress paint stroke (the backdrop is not regenerated while the brush is down)
+      if (currentStroke && currentStroke.points.length) {
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.globalAlpha = 0.7;
+        ctx.strokeStyle = ctx.fillStyle = currentStroke.color || '#4ade80';
+        ctx.lineWidth = Math.max(3, (currentStroke.radius / WorldState.get().worldSize) * r * 2);
+        if (currentStroke.points.length === 1) {
+          const sp0 = worldToScreen(currentStroke.points[0].x, currentStroke.points[0].z);
+          ctx.beginPath(); ctx.arc(sp0.sx, sp0.sy, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath();
+          currentStroke.points.forEach((pt, i) => { const sp0 = worldToScreen(pt.x, pt.z); if (i === 0) ctx.moveTo(sp0.sx, sp0.sy); else ctx.lineTo(sp0.sx, sp0.sy); });
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // In-progress heat / cold / lava stroke
+      if (hazardStroke && hazardStroke.points.length) {
+        ctx.save();
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.globalAlpha = hazardStroke.mode === 'erase' ? 0.35 : 0.5;
+        ctx.strokeStyle = ctx.fillStyle = hazardStroke.mode === 'erase' ? '#94a3b8' : HAZARD_COLOR[hazardStroke.layer];
+        ctx.lineWidth = Math.max(3, (hazardStroke.radius / WorldState.get().worldSize) * r * 2);
+        ctx.beginPath();
+        hazardStroke.points.forEach((pt, i) => { const sp0 = worldToScreen(pt.x, pt.z); if (i === 0) ctx.moveTo(sp0.sx, sp0.sy); else ctx.lineTo(sp0.sx, sp0.sy); });
+        if (hazardStroke.points.length === 1) { const sp0 = worldToScreen(hazardStroke.points[0].x, hazardStroke.points[0].z); ctx.arc(sp0.sx, sp0.sy, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); }
+        else ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw active lasso polygon
+      if (lassoPoints.length > 1) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.2)';
+        ctx.beginPath();
+        lassoPoints.forEach((p, idx) => {
+          const sp = worldToScreen(p.x, p.z);
+          if (idx === 0) ctx.moveTo(sp.sx, sp.sy);
+          else ctx.lineTo(sp.sx, sp.sy);
+        });
+        if (lassoPoints.length >= 3) {
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw on-canvas live brush circle cursor
+      if (hoverPos && hoverPos.wx !== undefined) {
+        const sp = worldToScreen(hoverPos.wx, hoverPos.wz);
+        const radPx = (brushRadius / WorldState.get().worldSize) * r;
+        ctx.strokeStyle = (painterMode === 'paint') ? ((WorldPalette && WorldPalette.getSwatch(activeSwatchId))?.color || '#38bdf8') : (HAZARD_COLOR[painterMode] || '#ffffff');
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, radPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Small center pip
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Game-ready exports (same encoders as the hub): full square 2*(World Size + Edge Size), top = north.
+    let exporting = false;
+    async function runPainterExport(label, fn) {
+      if (exporting) return;
+      exporting = true;
+      const badge = document.getElementById('strokeCount');
+      const prev = badge ? badge.textContent : '';
+      try { await fn((p) => { if (badge) badge.textContent = `${label} ${Math.round(p * 100)}%`; }); }
+      catch (err) { console.error(err); alert(`${label} failed: ${err && err.message ? err.message : err}`); }
+      finally { exporting = false; updateStrokeBadge(); if (badge && !badge.textContent) badge.textContent = prev; }
+    }
+    function exportBiomemapPNG() {
+      return runPainterExport('biomemap', async (onProgress) => {
+        const bm = await GameExport.biomeMaps(WorldState.get(), { resolution: 2048, onProgress });
+        GameExport.download('biomemap.png', bm.biomemap, 'image/png');
+        if (bm.names) GameExport.download('biomemap_names.json', JSON.stringify(bm.names, null, 2) + '\n', 'application/json');   // EWD biomes: the game finds them by name
+      });
+    }
+    function exportHeightmapPNG() {
+      return runPainterExport('heightmap', async (onProgress) => {
+        const hm = await GameExport.heightmap(WorldState.get(), { resolution: 2048, onProgress });
+        GameExport.download('heightmap.png', hm.png, 'image/png');
+        GameExport.download('heightmap.cfg', hm.cfg, 'text/plain');
+      });
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+      if (e.code === 'Space') { spaceDown = true; e.preventDefault(); return; }
+      const ctrl = e.ctrlKey || e.metaKey;
+      const key = e.key.toLowerCase();
+      if (!ctrl && key === 'b') setPainterMode('paint');
+      else if (!ctrl && key === 'l') setPainterMode('lasso');
+      else if (ctrl && key === 'z' && !e.shiftKey) { e.preventDefault(); undoStroke(); }
+      else if (ctrl && (key === 'y' || (key === 'z' && e.shiftKey))) { e.preventDefault(); redoStroke(); }
+    });
+    window.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceDown = false; });
+    window.addEventListener('blur', () => { spaceDown = false; });
+
+    WorldState.addListener(() => { applyWorldScale(); syncCoastUI(); syncHazardUI(); syncBcLayerUI(); syncEwdUI(); redraw(); });
+    applyWorldScale();
+    let ewdPaletteVersion = -1;
+    ProjectStore.addListener(() => {
+      const Diag = BetterWorldsEngine.StudioDiag, t0 = performance.now();
+      syncCoastUI(); syncHazardUI(); syncBcLayerUI();
+      const t1 = performance.now();
+      TerrainGenerator.syncEwd();
+      const t2 = performance.now();
+      if (WorldPalette.ewdVersion !== ewdPaletteVersion) { ewdPaletteVersion = WorldPalette.ewdVersion; renderPalette(document.getElementById('swatchSearch').value); }
+      const t3 = performance.now();
+      syncEwdUI();
+      const t4 = performance.now();
+      redraw();
+      const t5 = performance.now();
+      const total = t5 - t0;
+      if (total > 300) Diag.mark('warn', 'painter.onProjectChange.slow', {
+        totalMs: Math.round(total), coastHazardBcMs: Math.round(t1 - t0), syncEwdMs: Math.round(t2 - t1),
+        renderPaletteMs: Math.round(t3 - t2), syncEwdUIMs: Math.round(t4 - t3), redrawMs: Math.round(t5 - t4)
+      });
+    });
+    syncCoastUI();
+    syncHazardUI();
+    syncBcLayerUI();
+    TerrainGenerator.syncEwd(); ewdPaletteVersion = WorldPalette.ewdVersion;
+    syncEwdUI();
+    initEwdProfiles();
+
+    // Better Continents' paint / moss / terrain / forest maps: a card each, and the brush on the canvas while a 'bcm:' mode is on (radius and strength: Brush Dynamics)
+    if (BcMaps) {
+      const host = document.getElementById('bcMapsHost');
+      BC_MAP_KINDS.forEach(k => {
+        const c = BcMaps.mountCard(host, k, { brush: false, redraw: () => redraw(), arm: (kind, on) => setPainterMode(on ? 'bcm:' + kind : 'paint'), armed: (kind) => painterMode === 'bcm:' + kind });
+        if (c) bcMapCards.push(c);
+      });
+      BcMaps.attachPainter(canvas, { kind: () => bcMapKind(painterMode), toWorld: (sx, sy) => painterViewToWorld(sx, sy), radius: () => brushRadius, strength: () => brushStrength, redraw: () => redraw() });
+    } else {
+      document.getElementById('bcMapsCard').style.display = 'none';
+      BC_MAP_KINDS.forEach(k => { const b = document.getElementById('tool-bcm:' + k); if (b) b.style.display = 'none'; });
+    }
+
+    initPainter();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,13 @@
+{
+  "enableEcology": true,
+  "globalSpawnMultiplier": 1.2,
+  "liftPeakAltitude": false,
+  "peakMaxAltitude": 5000.0,
+  "peakMaxTilt": 80.0,
+  "enableSanctuary": false,
+  "sanctuaryRadius": 400.0,
+  "enableApexWilderness": false,
+  "apexWildernessRadius": 5000.0,
+  "apexStarBonus": 0.35,
+  "peakStartAltitude": 100.0
+}

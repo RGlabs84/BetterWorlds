@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>BetterWorlds.Locations</RootNamespace>
+    <AssemblyName>BetterWorlds.Locations</AssemblyName>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.11.2</Version>
+    <Company>Wubarrk</Company>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Valheim types that appear in public signatures we call (Minimap.AddPin, ZoneLocation.m_prefab). -->
+    <Reference Include="Splatform">
+      <HintPath>$(LibsToolsDir)/Splatform.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SoftReferenceableAssets">
+      <HintPath>$(LibsToolsDir)/SoftReferenceableAssets.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BetterWorlds.Director\BetterWorlds.Director.csproj" />
+  </ItemGroup>
+</Project>

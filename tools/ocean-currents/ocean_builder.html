@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterOceans Studio | Vector Currents & Polar Ice Visualizer</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <style>
+    :root {
+      --bg: #0b1118;
+      --panel: #131d27;
+      --border: #1e2f40;
+      --accent-cyan: #00e5ff;
+      --accent-ice: #99ebff;
+      --accent-fire: #ff5522;
+      --accent-green: #10b981;
+      --text: #e2e8f0;
+      --muted: #8899a6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 380px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 10;
+    }
+    h1 { font-size: 1.15rem; color: var(--accent-cyan); letter-spacing: 0.5px; }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+    .section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .title-cyan { color: var(--accent-cyan); }
+    .title-fire { color: var(--accent-fire); }
+    .title-ice { color: var(--accent-ice); }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+    .slider-val { font-family: monospace; color: var(--accent-cyan); font-weight: bold; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      margin-top: 3px;
+    }
+    input[type="text"] {
+      width: 100%;
+      background: #0d151e;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+    .btn-row { display: flex; gap: 6px; margin-top: 2px; }
+    button {
+      flex: 1;
+      padding: 7px 10px;
+      background: #1b2836;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { background: #243649; border-color: var(--accent-cyan); }
+    button.primary { background: #007799; color: #fff; border-color: var(--accent-cyan); }
+    button.primary:hover { background: #0099cc; }
+    button.new-btn {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent-green);
+      color: #6ee7b7;
+    }
+    button.new-btn:hover {
+      background: var(--accent-green);
+      color: #062219;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    button.danger:hover {
+      background: #ef4444;
+      color: #fff;
+    }
+    .current-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .current-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: #0e1620;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .current-item:hover {
+      border-color: var(--accent-cyan);
+    }
+    .current-item.active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--accent-cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+    .current-badge {
+      font-size: 0.7rem;
+      font-family: monospace;
+      color: var(--accent-cyan);
+      background: rgba(0, 229, 255, 0.12);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+    #viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #0e1722 0%, #06090e 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: #09121a;
+      box-shadow: 0 0 50px rgba(0, 229, 255, 0.08);
+      cursor: crosshair;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(19, 29, 39, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .hud-overlay span { color: var(--accent-cyan); }
+    #hud-hint {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 21, 30, 0.92);
+      border: 1px solid var(--border);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>🌊 BetterOceans Studio</h1>
+      <div class="subtitle">Interactive Vector Current Streams & Polar Sea Sim</div>
+    </div>
+
+    <!-- 1. Interactive Vector Current Streams -->
+    <div class="section">
+      <div class="section-title title-cyan">1. Ocean Current Streams (Click Map to Plot)</div>
+      <div class="btn-row">
+        <button class="new-btn" id="btnNewCurrent">➕ New Current Stream</button>
+        <button class="danger" id="btnDeleteCurrent" style="flex:0 0 auto;">🗑️ Delete</button>
+      </div>
+      <div id="currentList" class="current-list"></div>
+
+      <div>
+        <div class="control-row"><span>Stream Name</span></div>
+        <input type="text" id="curName" value="Boreal Gulf Stream">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Stream Flow Velocity</span>
+          <span class="slider-val" id="val-cur-speed">12.0 kts</span>
+        </div>
+        <input type="range" id="slider-cur-speed" min="2.0" max="25.0" step="0.5" value="12.0">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Current Corridor Width</span>
+          <span class="slider-val" id="val-cur-width">950 m</span>
+        </div>
+        <input type="range" id="slider-cur-width" min="300" max="2500" step="50" value="950">
+      </div>
+      <div class="btn-row">
+        <button id="btnReverseCurrent" title="Flip arrow direction of this stream">⇄ Reverse Arrows</button>
+        <button id="btnUndoPoint" title="Remove last point">↶ Undo Pt</button>
+        <button class="danger" id="btnClearPoints" title="Clear all points in active stream">✕ Clear</button>
+      </div>
+    </div>
+
+    <!-- 2. Global Undertow & Tide -->
+    <div class="section">
+      <div class="section-title title-cyan">2. Global Undertow & Tides</div>
+      <div>
+        <div class="control-row">
+          <span>Background Undertow Speed</span>
+          <span class="slider-val" id="val-speed">1.25 m/s</span>
+        </div>
+        <input type="range" id="slider-speed" min="0.2" max="3.0" step="0.05" value="1.25">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Tide Period</span>
+          <span class="slider-val" id="val-tide">20 min</span>
+        </div>
+        <input type="range" id="slider-tide" min="5" max="60" step="1" value="20">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Coastal Steering</span>
+          <span class="slider-val" id="val-coastal">0.65x</span>
+        </div>
+        <input type="range" id="slider-coastal" min="0.0" max="1.5" step="0.05" value="0.65">
+      </div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-weather-currents" checked> Season and storms change the currents <em style="color:var(--muted);">(needs BetterWeather)</em></label>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Storm Surge</span>
+          <span class="slider-val" id="val-surge">up to 1.60x</span>
+        </div>
+        <input type="range" id="slider-surge" min="1" max="4" step="0.05" value="1.6">
+      </div>
+    </div>
+
+    <!-- 3. Ashlands & Deep North -->
+    <div class="section">
+      <div class="section-title title-fire">3. Ashlands & Polar Seas</div>
+      <div class="control-row">
+        <span>Thermal Sea Edge <em style="color:var(--muted);">(preview only)</em></span>
+        <span class="slider-val" id="val-ash-offset">0 m</span>
+      </div>
+      <input type="range" id="slider-ash-offset" min="-2000" max="2000" step="50" value="0">
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;">Preview only: moves the boiling edge drawn on this map. The game does not use <code>BoilingOceanDistanceOffset</code>.</div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-ashlands" checked> Ashlands boiling water (hazard on/off)</label>
+      </div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-boil-swimmers" checked> Boiling water hurts swimmers</label>
+      </div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-boil-ships" checked> Boiling water damages ships</label>
+      </div>
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;">These two hazard switches are applied in game.</div>
+
+      <div style="background: rgba(255, 85, 34, 0.08); border: 1px solid rgba(255, 85, 34, 0.25); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:#ffa88b; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="chk-remove-ashlands"> 🔥 Remove Ashlands (True Ocean)
+        </label>
+        <span style="font-size:0.7rem; color:var(--muted); line-height:1.3;">Converts southern rim to navigable open ocean, removes the boiling water hazard, and depresses terrain to -28m seabed.</span>
+        <span style="font-size:0.7rem; color:#ffcf99; line-height:1.3;"><strong>World-creation setting:</strong> it is baked into a world the first time that world loads (<code>oceans_worldgen.json</code>). Changing it later does not affect an existing world.</span>
+      </div>
+
+      <div style="background: rgba(153, 235, 255, 0.08); border: 1px solid rgba(153, 235, 255, 0.25); border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:0.75rem; color:#b0f0ff; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="chk-remove-deepnorth"> ❄️ Remove Deep North (True Ocean)
+        </label>
+        <span style="font-size:0.7rem; color:var(--muted); line-height:1.3;">Converts northern rim to open ocean and depresses polar ice mountains to -28m deep ocean floor.</span>
+        <span style="font-size:0.7rem; color:#ffcf99; line-height:1.3;"><strong>World-creation setting:</strong> it is baked into a world the first time that world loads (<code>oceans_worldgen.json</code>). Changing it later does not affect an existing world.</span>
+      </div>
+
+      <div>
+        <div class="control-row">
+          <span>Deep North Pack Ice Density</span>
+          <span class="slider-val" id="val-ice-density">60%</span>
+        </div>
+        <input type="range" id="slider-ice-density" min="0.1" max="1.0" step="0.05" value="0.60">
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Polar Wave Calmness <em style="color:var(--muted);">(preview only)</em></span>
+          <span class="slider-val" id="val-wave-calm">85%</span>
+        </div>
+        <input type="range" id="slider-wave-calm" min="0.0" max="1.0" step="0.05" value="0.85">
+        <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;">Not used by the game: ocean waves are computed on the GPU, so <code>DeepNorthWaveCalmFactor</code> is ignored.</div>
+      </div>
+      <div>
+        <div class="control-row">
+          <span>Ice Drift Speed</span>
+          <span class="slider-val" id="val-ice-drift">0.20x</span>
+        </div>
+        <input type="range" id="slider-ice-drift" min="0.05" max="0.8" step="0.05" value="0.20">
+      </div>
+    </div>
+
+    <!-- Preview-only / debug options -->
+    <div class="section">
+      <div class="section-title">Other options</div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-flotsam" checked> Flotsam &amp; driftage <em style="color:var(--muted);">(preview only)</em></label>
+      </div>
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;">The game does not spawn flotsam; <code>FlotsamEnabled</code> / <code>FlotsamDensity</code> are kept in the file for compatibility.</div>
+      <div class="control-row">
+        <label><input type="checkbox" id="chk-driftlines" checked> Drift lines <em style="color:var(--muted);">(in-game debug gizmos only)</em></label>
+      </div>
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;"><code>VisualDriftLines</code> only toggles debug gizmos in game; it does not change any current.</div>
+    </div>
+
+    <!-- Export / Import -->
+    <div class="section">
+      <div class="section-title">4. Import / Export</div>
+      <div class="btn-row">
+        <button class="primary" id="btn-export">💾 Export oceans.json</button>
+        <button id="btn-import">📂 Import JSON</button>
+      </div>
+      <input type="file" id="file-input" style="display:none;" accept=".json">
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div class="hud-overlay">
+      Cursor: <span id="hud-coord">X: 0 m, Z: 0 m</span><br>
+      Active Stream: <span id="hud-stream">Boreal Gulf Stream</span><br>
+      Water Speed: <span id="hud-speed">0.00 m/s</span> (<span id="hud-term">Slack</span>)
+    </div>
+    <canvas id="oceanCanvas" width="720" height="720"></canvas>
+    <div id="hud-hint">Left-Click Map: Plot Current Waypoint & Arrow ➔ | Drag Point: Move | Right-Click Point: Delete | ➕ New Current Stream for another flow</div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop, distToSegment2D } = BetterWorldsEngine;
+    const canvas = document.getElementById('oceanCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+
+    // Large worlds (up to a 100 km radius): a current's corridor may be wider than 2.5 km; 5000 m is the most the game accepts.
+    function applyWorldScale() {
+      const w = document.getElementById('slider-cur-width');
+      const want = Math.min(5000, Math.max(2500, Math.round(2500 * WORLD_RADIUS / 10000 / 50) * 50));
+      if (w && Number(w.max) < want) w.max = want;
+    }
+    applyWorldScale();
+
+    const STREAM_COLORS = ['#00e5ff', '#38bdf8', '#2dd4bf', '#a78bfa', '#f472b6', '#fbbf24'];
+
+    const storedOceans = ProjectStore.get().oceans || {};
+    // An empty list is a valid state (blank world, everything deleted); demo streams only come from a brand-new store.
+    // Normalise IN PLACE (same array, same objects): the shared overlay holds references while dragging.
+    function adoptCurrents(arr) {
+      arr.forEach((c, idx) => {
+        c.id = c.id || ('cur_' + idx);
+        c.name = (c.name || `Ocean Stream #${idx + 1}`).trim();
+        c.speed = c.speed || 12.0;
+        c.width = c.width || 950;
+        c.color = c.color || STREAM_COLORS[idx % STREAM_COLORS.length];
+        if (!Array.isArray(c.points)) c.points = [];
+        c.points.forEach(pt => { pt.x = Math.round(pt.x); pt.z = Math.round(pt.z); });
+      });
+      return arr;
+    }
+    window.currents = Array.isArray(storedOceans.currents) ? adoptCurrents(storedOceans.currents) : [];
+
+    let selectedCurrentIdx = 0;
+
+    // With no streams this returns a detached placeholder (never added to the project) so callers cannot crash.
+    function getActiveCurrent() {
+      if (window.currents.length === 0) {
+        return { id: 'none', name: '(no stream)', speed: 12.0, width: 950, color: STREAM_COLORS[0], points: [] };
+      }
+      if (selectedCurrentIdx < 0 || selectedCurrentIdx >= window.currents.length) {
+        selectedCurrentIdx = 0;
+      }
+      return window.currents[selectedCurrentIdx];
+    }
+
+    let isSyncingFromStore = false;
+
+    function syncOceansToProjectStore() {
+      if (isSyncingFromStore) return;
+      const proj = ProjectStore.get();
+      if (!proj.oceans) proj.oceans = {};
+      proj.oceans.enabled = true;
+      proj.oceans.gyreSpeed = getActiveCurrent().speed || 12.0;
+      proj.oceans.currents = window.currents;
+      proj.oceans.RemoveAshlands = !!config.RemoveAshlands;
+      proj.oceans.RemoveDeepNorth = !!config.RemoveDeepNorth;
+      proj.oceans.config = Object.assign({}, config);
+      ProjectStore.save(false);
+    }
+
+    function renderCurrentListUI() {
+      const listEl = document.getElementById('currentList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      const active = getActiveCurrent();
+
+      window.currents.forEach((cur, idx) => {
+        const item = document.createElement('div');
+        item.className = 'current-item' + (idx === selectedCurrentIdx ? ' active' : '');
+        item.innerHTML = `
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(cur.color || '#00e5ff')};"></span>
+            <span>${esc(cur.name || ('Stream #' + (idx + 1)))}</span>
+          </span>
+          <span class="current-badge">${cur.points.length} pts · ${cur.speed.toFixed(1)} kt</span>
+        `;
+        item.addEventListener('click', () => {
+          selectedCurrentIdx = idx;
+          renderCurrentListUI();
+        });
+        listEl.appendChild(item);
+      });
+
+      ['curName', 'slider-cur-speed', 'slider-cur-width', 'btnDeleteCurrent', 'btnUndoPoint', 'btnClearPoints']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.disabled = window.currents.length === 0; });
+      document.getElementById('curName').value = active.name;
+      document.getElementById('slider-cur-speed').value = active.speed;
+      document.getElementById('val-cur-speed').textContent = `${active.speed.toFixed(1)} kts`;
+      { const wEl = document.getElementById('slider-cur-width'); if (active.width > Number(wEl.max)) wEl.max = Math.min(5000, Math.ceil(active.width / 50) * 50); wEl.value = active.width; }
+      document.getElementById('val-cur-width').textContent = `${Math.round(active.width)} m`;
+      document.getElementById('hud-stream').textContent = `${active.name} (${active.points.length} pts)`;
+      syncOceansToProjectStore();
+    }
+
+    function createNewCurrentStream() {
+      ProjectStore.snapshot();
+      const idx = window.currents.length + 1;
+      window.currents.push({
+        id: 'cur_' + Date.now(),
+        name: `Ocean Current #${idx}`,
+        speed: 12.0,
+        width: 950,
+        color: STREAM_COLORS[(idx - 1) % STREAM_COLORS.length],
+        points: []
+      });
+      selectedCurrentIdx = window.currents.length - 1;
+      renderCurrentListUI();
+    }
+
+    window.onBwNewItem = createNewCurrentStream;
+
+    document.getElementById('btnNewCurrent').addEventListener('click', createNewCurrentStream);
+
+    document.getElementById('btnDeleteCurrent').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      if (window.currents.length > 0) {
+        window.currents.splice(selectedCurrentIdx, 1);
+        selectedCurrentIdx = Math.max(0, selectedCurrentIdx - 1);
+      }
+      renderCurrentListUI();
+    });
+
+    document.getElementById('curName').addEventListener('input', e => {
+      getActiveCurrent().name = e.target.value;
+      renderCurrentListUI();
+    });
+
+    document.getElementById('slider-cur-speed').addEventListener('input', e => {
+      getActiveCurrent().speed = parseFloat(e.target.value);
+      renderCurrentListUI();
+    });
+
+    document.getElementById('slider-cur-width').addEventListener('input', e => {
+      getActiveCurrent().width = parseFloat(e.target.value);
+      renderCurrentListUI();
+    });
+
+    document.getElementById('btnReverseCurrent').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      getActiveCurrent().points.reverse();
+      renderCurrentListUI();
+    });
+
+    document.getElementById('btnUndoPoint').addEventListener('click', () => {
+      const cur = getActiveCurrent();
+      if (cur.points.length > 0) {
+        ProjectStore.snapshot();
+        cur.points.pop();
+        renderCurrentListUI();
+      }
+    });
+
+    document.getElementById('btnClearPoints').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      getActiveCurrent().points = [];
+      renderCurrentListUI();
+    });
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('viewport'), {
+      onNewItem: createNewCurrentStream,
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+        applyWorldScale();
+        particles.forEach(p => resetParticle(p));
+      },
+      onModeChange: () => {},
+      onOpacityChange: () => {},
+      onRefresh: () => syncOceansToProjectStore()
+    });
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        const storedOceans = ProjectStore.get().oceans || {};
+        // Skip our own echo: replacing the array would orphan the overlay's selected-item references mid-drag.
+        if (Array.isArray(storedOceans.currents) && storedOceans.currents !== window.currents) {
+          window.currents = adoptCurrents(storedOceans.currents);
+          if (selectedCurrentIdx >= window.currents.length) selectedCurrentIdx = Math.max(0, window.currents.length - 1);
+          renderCurrentListUI();
+        }
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      applyWorldScale();
+      particles.forEach(p => resetParticle(p));
+    });
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Every OceanConfig field (same names as the C# class). Fields without a slider keep the C# default.
+    const OCEAN_DEFAULTS = {
+      CurrentsEnabled: true, MaxCurrentSpeed: 1.25, TidePeriodSeconds: 1200, TideAmplitude: 0.35, CoastalStrength: 0.65,
+      SwimmerDriftFactor: 0.25, ShipDriftFactor: 0.85, VisualDriftLines: true,
+      WeatherCurrentsEnabled: true, StormSurgeMultiplier: 1.6,
+      FlotsamEnabled: true, FlotsamDensity: 0.5,
+      RemoveAshlands: false, RemoveDeepNorth: false,
+      AshlandsWaterEnabled: true, BoilingDamageSwimmers: true, BoilingDamageShips: true, BoilingOceanDistanceOffset: 0,
+      DeepNorthPolarEnabled: true, DeepNorthWaveCalmFactor: 0.85, DeepNorthPackIceEnabled: true, DeepNorthIceDensity: 0.60,
+      DeepNorthIceDriftSpeed: 0.20, DeepNorthIceHullDamage: true, DeepNorthIceDamageMultiplier: 1.5,
+      DeepNorthHypothermiaEnabled: true, DeepNorthHypothermiaRate: 2.0
+    };
+    function pickKnown(src) {
+      const out = {};
+      Object.keys(OCEAN_DEFAULTS).forEach(k => {
+        const v = src ? src[k] : undefined;
+        out[k] = (typeof v === typeof OCEAN_DEFAULTS[k] && (typeof v !== 'number' || Number.isFinite(v))) ? v : OCEAN_DEFAULTS[k];
+      });
+      out.StormSurgeMultiplier = Math.min(4, Math.max(1, out.StormSurgeMultiplier));     // the game clamps 1..4 as well
+      return out;
+    }
+    let config = pickKnown(Object.assign({}, storedOceans.config || {}, {
+      RemoveAshlands: !!storedOceans.RemoveAshlands, RemoveDeepNorth: !!storedOceans.RemoveDeepNorth
+    }));
+
+    // Particle flow system
+    const NUM_PARTICLES = 320;
+    const particles = [];
+    for (let i = 0; i < NUM_PARTICLES; i++) {
+      particles.push(resetParticle({}));
+    }
+
+    function resetParticle(p) {
+      // 45% chance to spawn inside one of the user's plotted current streams so streams look alive!
+      const streamsWithSegs = window.currents.filter(c => c.points && c.points.length >= 2);
+      if (streamsWithSegs.length > 0 && Math.random() < 0.45) {
+        const s = streamsWithSegs[Math.floor(Math.random() * streamsWithSegs.length)];
+        const segIdx = Math.floor(Math.random() * (s.points.length - 1));
+        const a = s.points[segIdx];
+        const b = s.points[segIdx + 1];
+        const t = Math.random();
+        const spread = (Math.random() - 0.5) * (s.width || 800) * 0.7;
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const len = Math.hypot(dx, dz) || 1;
+        p.x = a.x + dx * t - (dz / len) * spread;
+        p.z = a.z + dz * t + (dx / len) * spread;
+        p.life = Math.random() * 75 + 45;
+        p.maxLife = p.life;
+        return p;
+      }
+      const angle = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * WORLD_RADIUS * 0.95;
+      p.x = Math.cos(angle) * r;
+      p.z = Math.sin(angle) * r;
+      p.life = Math.random() * 80 + 40;
+      p.maxLife = p.life;
+      return p;
+    }
+
+    // Stream gradient simulation + user-plotted directional vector currents!
+    function evaluateCurrent(x, z, time) {
+      const w1 = 6000, w2 = 3500, w3 = 1800;
+      let u = 0, v = 0;
+
+      function addWave(wl, wt, seed) {
+        const k = (2 * Math.PI) / wl;
+        const angle = seed * 0.7919;
+        const phase = seed * 1.0472;
+        const dirX = Math.cos(angle);
+        const dirZ = Math.sin(angle);
+        const arg = k * (x * dirX + z * dirZ) + phase;
+        const c = Math.cos(arg);
+        u += wt * dirZ * c;
+        v += -wt * dirX * c;
+      }
+
+      addWave(w1, 1.0, 42);
+      addWave(w2, 0.6, 99);
+      addWave(w3, 0.35, 137);
+
+      const norm = 1.0 + 0.6 + 0.35;
+      u = (u / norm) * config.MaxCurrentSpeed;
+      v = (v / norm) * config.MaxCurrentSpeed;
+
+      // Add velocity contribution from user-plotted Ocean Current Streams
+      for (const cur of window.currents) {
+        const pts = cur.points;
+        if (!pts || pts.length < 2) continue;
+        const corridor = cur.width || 950;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const d = distToSegment2D(x, z, a.x, a.z, b.x, b.z);
+          if (d < corridor) {
+            const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+            const dirX = (b.x - a.x) / len;
+            const dirZ = (b.z - a.z) / len;
+            const falloff = 1 - (d / corridor);
+            const boost = (cur.speed / 8.0) * config.MaxCurrentSpeed * falloff * 1.6;
+            u += dirX * boost;
+            v += dirZ * boost;
+          }
+        }
+      }
+
+      const speed = Math.sqrt(u * u + v * v);
+      return { u, v, speed };
+    }
+
+    function worldToScreen(wx, wz) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        sx: cx + wx * scale,
+        sy: cy - wz * scale
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        wx: (sx - cx) / scale,
+        wz: -(sy - cy) / scale
+      };
+    }
+
+    // Helper to draw directional arrowheads along a screen segment (sx1, sy1) -> (sx2, sy2)
+    function drawSegmentArrows(ctx, sx1, sy1, sx2, sy2, color, isSelected, animPhase) {
+      const dx = sx2 - sx1;
+      const dy = sy2 - sy1;
+      const segLen = Math.hypot(dx, dy);
+      if (segLen < 16) return;
+      const angle = Math.atan2(dy, dx);
+
+      // Draw animated directional chevrons / arrowheads along the segment
+      const spacing = 44;
+      const count = Math.max(1, Math.floor(segLen / spacing));
+      for (let i = 0; i < count; i++) {
+        const t = ((i + (animPhase % 1)) / count);
+        if (t < 0.08 || t > 0.94) continue;
+        const ax = sx1 + dx * t;
+        const ay = sy1 + dy * t;
+        const headLen = isSelected ? 10 : 8;
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(headLen * 0.6, 0);
+        ctx.lineTo(-headLen * 0.6, -headLen * 0.55);
+        ctx.lineTo(-headLen * 0.3, 0);
+        ctx.lineTo(-headLen * 0.6, headLen * 0.55);
+        ctx.closePath();
+        ctx.fillStyle = isSelected ? '#ffffff' : color;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Cached polar tint overlay (rebuilt only when the radius or a polar setting changes).
+    let polarOverlay = { key: '', canvas: null };
+    function getPolarOverlay() {
+      // The rings are the game's real ones for this project's layout (WorldBackdrop.polar defaults to the project's layout ratio, WorldRadius / 10000 when
+      // the layout is "scaled"); the ratio is part of the cache key so a changed size or layout redraws them.
+      const ratio = (WorldBackdrop.polar && typeof WorldBackdrop.polar.ratio === 'function') ? WorldBackdrop.polar.ratio() : 1;
+      const key = [WORLD_RADIUS, ratio, config.AshlandsWaterEnabled, config.DeepNorthPolarEnabled, config.RemoveAshlands, config.RemoveDeepNorth].join('|');
+      if (polarOverlay.key === key) return polarOverlay.canvas;
+      const res = 192;
+      const oc = document.createElement('canvas');
+      oc.width = oc.height = res;
+      const octx = oc.getContext('2d');
+      const img = octx.createImageData(res, res);
+      const P = WorldBackdrop.polar;
+      let any = false;
+      for (let py = 0; py < res; py++) {
+        const wz = (0.5 - (py + 0.5) / res) * 2 * WORLD_RADIUS;
+        for (let px = 0; px < res; px++) {
+          const wx = ((px + 0.5) / res - 0.5) * 2 * WORLD_RADIUS;
+          if (Math.hypot(wx, wz) > WORLD_RADIUS) continue;
+          let a = 0, rr = 0, gg = 0, bb = 0;
+          if (!config.RemoveAshlands && config.AshlandsWaterEnabled) {
+            const g = P.ashlandsGradient(wx, wz);
+            if (g > 0) { a = 0.12 + 0.5 * Math.min(1, g); rr = 255; gg = 50; bb = 10; }
+          }
+          if (!config.RemoveDeepNorth && config.DeepNorthPolarEnabled) {
+            const d = P.deepNorthRing(wx, wz);
+            if (d > 0) { a = 0.12 + 0.4 * Math.min(1, d / 800); rr = 153; gg = 235; bb = 255; }
+          }
+          if (a > 0) { const o = (py * res + px) * 4; img.data[o] = rr; img.data[o + 1] = gg; img.data[o + 2] = bb; img.data[o + 3] = Math.round(a * 255); any = true; }
+        }
+      }
+      octx.putImageData(img, 0, 0);
+      polarOverlay = { key, canvas: any ? oc : null };
+      return polarOverlay.canvas;
+    }
+
+    let time = 0;
+
+    // render() is also called by the shared overlay's refreshHost(); a single pending frame id keeps it from ever adding a loop.
+    let renderRaf = 0;
+    function render() {
+      if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+      time += 0.016;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = canvas.width / 2;
+      const scale = r / WORLD_RADIUS;
+
+      // 1. Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, cx, cy, r - 2, true);
+
+      // 2./3. Polar water tints and pack ice, on the game's real rings (absolute metres, WorldBackdrop.polar = PolarWorldgen.cs). A removed pole
+      //       shows nothing: the band is ordinary ocean there.
+      {
+        const R2 = r - 2;
+        const ov = getPolarOverlay();
+        if (ov) ctx.drawImage(ov, cx - R2, cy - R2, R2 * 2, R2 * 2);
+        if (!config.RemoveDeepNorth && config.DeepNorthPolarEnabled) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, R2, 0, Math.PI * 2);
+          ctx.clip();
+          const iceCount = Math.round(config.DeepNorthIceDensity * 60);
+          ctx.fillStyle = 'rgba(240, 250, 255, 0.85)';
+          const P = WorldBackdrop.polar;
+          for (let i = 0; i < iceCount; i++) {
+            const ix = ((i * 137.5) % (WORLD_RADIUS * 1.6)) - (WORLD_RADIUS * 0.8);
+            const iz = WORLD_RADIUS * 0.70 + ((i * 241.1) % (WORLD_RADIUS * 0.28));
+            if (!(P.deepNorthRing(ix, iz) > 0)) continue;        // floes only exist inside the real Deep North
+            const p = worldToScreen(ix, iz);
+            const rad = 2 + (i % 5);
+            ctx.beginPath();
+            ctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      // 4. Draw Flow Particles
+      for (const p of particles) {
+        const cur = evaluateCurrent(p.x, p.z, time);
+        p.x += cur.u * 26;
+        p.z += cur.v * 26;
+        p.life--;
+
+        const dist = Math.sqrt(p.x * p.x + p.z * p.z);
+        if (p.life <= 0 || dist >= WORLD_RADIUS * 0.96) {
+          resetParticle(p);
+        }
+
+        const sp = worldToScreen(p.x, p.z);
+        const alpha = Math.min(1.0, p.life / 20) * Math.min(1.2, cur.speed / config.MaxCurrentSpeed);
+        ctx.fillStyle = `rgba(0, 229, 255, ${Math.max(0.18, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(sp.sx, sp.sy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 5. Render User-Plotted Ocean Current Streams with Corridors, Nodes & Directional Arrows!
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.clip();
+
+      window.currents.forEach((cur, cIdx) => {
+        const pts = cur.points || [];
+        if (pts.length === 0) return;
+        const isSelected = cIdx === selectedCurrentIdx;
+        const col = cur.color || '#00e5ff';
+
+        if (pts.length >= 2) {
+          // Draw wide corridor glow
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = isSelected ? 'rgba(0, 229, 255, 0.20)' : 'rgba(56, 189, 248, 0.10)';
+          ctx.lineWidth = Math.max(10, (cur.width || 950) * scale * 2);
+          ctx.beginPath();
+          pts.forEach((pt, idx) => {
+            const sp = worldToScreen(pt.x, pt.z);
+            if (idx === 0) ctx.moveTo(sp.sx, sp.sy);
+            else ctx.lineTo(sp.sx, sp.sy);
+          });
+          ctx.stroke();
+
+          // Draw core current spine line
+          ctx.strokeStyle = isSelected ? col : 'rgba(0, 229, 255, 0.65)';
+          ctx.lineWidth = isSelected ? 3.5 : 2.2;
+          ctx.stroke();
+          ctx.restore();
+
+          // Draw animated directional arrows along every segment
+          const animPhase = time * (cur.speed / 10.0);
+          for (let i = 0; i < pts.length - 1; i++) {
+            const p1 = worldToScreen(pts[i].x, pts[i].z);
+            const p2 = worldToScreen(pts[i + 1].x, pts[i + 1].z);
+            drawSegmentArrows(ctx, p1.sx, p1.sy, p2.sx, p2.sy, col, isSelected, animPhase);
+          }
+        }
+
+        // Draw waypoint nodes
+        pts.forEach((pt, idx) => {
+          const sp = worldToScreen(pt.x, pt.z);
+          ctx.beginPath();
+          ctx.arc(sp.sx, sp.sy, isSelected ? 6.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = isSelected ? (idx === 0 ? '#10b981' : col) : '#0284c7';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#09121a';
+          ctx.stroke();
+
+          if (isSelected) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(idx === 0 ? `${cur.name} [Start]` : `#${idx + 1}`, sp.sx + 9, sp.sy - 6);
+          }
+        });
+      });
+
+      ctx.restore();
+
+      // 6. Circle Rim
+      ctx.strokeStyle = '#1e3347';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      renderRaf = requestAnimationFrame(render);
+    }
+
+    // Interactive Canvas Point Plotting, Dragging & Right-Click Deletion
+    let draggingStreamIdx = -1;
+    let draggingPtIdx = -1;
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      // Check if clicking an existing current point
+      for (let cIdx = 0; cIdx < window.currents.length; cIdx++) {
+        const pts = window.currents[cIdx].points || [];
+        for (let pIdx = 0; pIdx < pts.length; pIdx++) {
+          const sp = worldToScreen(pts[pIdx].x, pts[pIdx].z);
+          if (Math.hypot(sp.sx - sx, sp.sy - sy) < 13) {
+            selectedCurrentIdx = cIdx;
+            if (e.button === 2) {
+              ProjectStore.snapshot();
+              pts.splice(pIdx, 1);
+              renderCurrentListUI();
+              return;
+            }
+            ProjectStore.snapshot();
+            draggingStreamIdx = cIdx;
+            draggingPtIdx = pIdx;
+            renderCurrentListUI();
+            return;
+          }
+        }
+      }
+
+      // Left-Click empty ocean/map: append point to active current stream
+      if (e.button === 0) {
+        ProjectStore.snapshot();
+        const w = screenToWorld(sx, sy);
+        if (window.currents.length === 0) createNewCurrentStream();     // clicking an empty ocean starts a stream
+        const active = getActiveCurrent();
+        active.points.push({
+          x: Math.round(w.wx),
+          z: Math.round(w.wz)
+        });
+        renderCurrentListUI();
+      }
+    });
+
+    window.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+
+      if (sx >= 0 && sx <= canvas.width && sy >= 0 && sy <= canvas.height) {
+        document.getElementById('hud-coord').textContent = `X: ${Math.round(w.wx)} m, Z: ${Math.round(w.wz)} m`;
+        const cur = evaluateCurrent(w.wx, w.wz, time);
+        document.getElementById('hud-speed').textContent = `${cur.speed.toFixed(2)} m/s`;
+        let term = 'Drift';
+        if (cur.speed < 0.144) term = 'Slack';
+        else if (cur.speed > config.MaxCurrentSpeed * 0.85) term = 'Strong Stream';
+        document.getElementById('hud-term').textContent = term;
+      }
+
+      if (draggingStreamIdx >= 0 && draggingPtIdx >= 0) {
+        const pts = window.currents[draggingStreamIdx]?.points;
+        if (pts && pts[draggingPtIdx]) {
+          pts[draggingPtIdx].x = Math.round(w.wx);
+          pts[draggingPtIdx].z = Math.round(w.wz);
+          syncOceansToProjectStore();
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      draggingStreamIdx = -1;
+      draggingPtIdx = -1;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Global Undertow & Polar UI event listeners
+    document.getElementById('slider-speed').addEventListener('input', e => {
+      config.MaxCurrentSpeed = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = `${config.MaxCurrentSpeed.toFixed(2)} m/s`;
+    });
+    document.getElementById('slider-tide').addEventListener('input', e => {
+      config.TidePeriodSeconds = parseInt(e.target.value, 10) * 60;
+      document.getElementById('val-tide').textContent = `${e.target.value} min`;
+    });
+    document.getElementById('slider-surge').addEventListener('input', e => {
+      config.StormSurgeMultiplier = Math.min(4, Math.max(1, parseFloat(e.target.value)));
+      document.getElementById('val-surge').textContent = config.StormSurgeMultiplier <= 1.001 ? 'off' : `up to ${config.StormSurgeMultiplier.toFixed(2)}x`;
+    });
+    document.getElementById('slider-coastal').addEventListener('input', e => {
+      config.CoastalStrength = parseFloat(e.target.value);
+      document.getElementById('val-coastal').textContent = `${config.CoastalStrength.toFixed(2)}x`;
+    });
+    document.getElementById('slider-wave-calm').addEventListener('input', e => {
+      config.DeepNorthWaveCalmFactor = parseFloat(e.target.value);
+      document.getElementById('val-wave-calm').textContent = `${Math.round(config.DeepNorthWaveCalmFactor * 100)}%`;
+    });
+    document.getElementById('slider-ice-density').addEventListener('input', e => {
+      config.DeepNorthIceDensity = parseFloat(e.target.value);
+      document.getElementById('val-ice-density').textContent = `${Math.round(config.DeepNorthIceDensity * 100)}%`;
+    });
+    document.getElementById('slider-ice-drift').addEventListener('input', e => {
+      config.DeepNorthIceDriftSpeed = parseFloat(e.target.value);
+      document.getElementById('val-ice-drift').textContent = `${config.DeepNorthIceDriftSpeed.toFixed(2)}x`;
+    });
+    document.getElementById('slider-ash-offset').addEventListener('input', e => {
+      config.BoilingOceanDistanceOffset = parseInt(e.target.value, 10);
+      document.getElementById('val-ash-offset').textContent = `${config.BoilingOceanDistanceOffset} m`;
+    });
+    document.getElementById('chk-ashlands').addEventListener('change', e => {
+      config.AshlandsWaterEnabled = e.target.checked;
+    });
+
+    const chkRmAsh = document.getElementById('chk-remove-ashlands');
+    const chkRmNorth = document.getElementById('chk-remove-deepnorth');
+    if (chkRmAsh) {
+      chkRmAsh.checked = !!config.RemoveAshlands;
+      chkRmAsh.addEventListener('change', e => {
+        config.RemoveAshlands = e.target.checked;
+        syncOceansToProjectStore();
+        if (typeof WorldBackdrop !== 'undefined' && WorldBackdrop.invalidate) {
+          WorldBackdrop.invalidate();
+        }
+      });
+    }
+    if (chkRmNorth) {
+      chkRmNorth.checked = !!config.RemoveDeepNorth;
+      chkRmNorth.addEventListener('change', e => {
+        config.RemoveDeepNorth = e.target.checked;
+        syncOceansToProjectStore();
+        if (typeof WorldBackdrop !== 'undefined' && WorldBackdrop.invalidate) {
+          WorldBackdrop.invalidate();
+        }
+      });
+    }
+
+    // Reflect the (possibly restored) config in the controls
+    function applyConfigToUi() {
+      const set = (id, v) => { document.getElementById(id).value = v; };
+      set('slider-speed', config.MaxCurrentSpeed);
+      document.getElementById('val-speed').textContent = `${config.MaxCurrentSpeed.toFixed(2)} m/s`;
+      set('slider-tide', Math.round(config.TidePeriodSeconds / 60));
+      document.getElementById('val-tide').textContent = `${Math.round(config.TidePeriodSeconds / 60)} min`;
+      set('slider-surge', config.StormSurgeMultiplier);
+      document.getElementById('val-surge').textContent = config.StormSurgeMultiplier <= 1.001 ? 'off' : `up to ${config.StormSurgeMultiplier.toFixed(2)}x`;
+      document.getElementById('chk-weather-currents').checked = !!config.WeatherCurrentsEnabled;
+      set('slider-coastal', config.CoastalStrength);
+      document.getElementById('val-coastal').textContent = `${config.CoastalStrength.toFixed(2)}x`;
+      set('slider-wave-calm', config.DeepNorthWaveCalmFactor);
+      document.getElementById('val-wave-calm').textContent = `${Math.round(config.DeepNorthWaveCalmFactor * 100)}%`;
+      set('slider-ice-density', config.DeepNorthIceDensity);
+      document.getElementById('val-ice-density').textContent = `${Math.round(config.DeepNorthIceDensity * 100)}%`;
+      set('slider-ice-drift', config.DeepNorthIceDriftSpeed);
+      document.getElementById('val-ice-drift').textContent = `${config.DeepNorthIceDriftSpeed.toFixed(2)}x`;
+      set('slider-ash-offset', config.BoilingOceanDistanceOffset);
+      document.getElementById('val-ash-offset').textContent = `${config.BoilingOceanDistanceOffset} m`;
+      document.getElementById('chk-ashlands').checked = !!config.AshlandsWaterEnabled;
+      document.getElementById('chk-boil-swimmers').checked = !!config.BoilingDamageSwimmers;
+      document.getElementById('chk-boil-ships').checked = !!config.BoilingDamageShips;
+      document.getElementById('chk-flotsam').checked = !!config.FlotsamEnabled;
+      document.getElementById('chk-driftlines').checked = !!config.VisualDriftLines;
+      if (chkRmAsh) chkRmAsh.checked = !!config.RemoveAshlands;
+      if (chkRmNorth) chkRmNorth.checked = !!config.RemoveDeepNorth;
+    }
+    // persist every global-setting change (these used to be lost when leaving the page)
+    ['slider-speed', 'slider-tide', 'slider-coastal', 'slider-surge', 'slider-wave-calm', 'slider-ice-density', 'slider-ice-drift', 'slider-ash-offset']
+      .forEach(id => document.getElementById(id).addEventListener('input', () => syncOceansToProjectStore()));
+    document.getElementById('chk-ashlands').addEventListener('change', () => syncOceansToProjectStore());
+    [['chk-weather-currents', 'WeatherCurrentsEnabled'], ['chk-boil-swimmers', 'BoilingDamageSwimmers'], ['chk-boil-ships', 'BoilingDamageShips'], ['chk-flotsam', 'FlotsamEnabled'], ['chk-driftlines', 'VisualDriftLines']]
+      .forEach(([id, key]) => document.getElementById(id).addEventListener('change', e => { config[key] = e.target.checked; syncOceansToProjectStore(); }));
+
+    // Export: exactly the OceanConfig fields plus the authored CurrentStreams.
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const exportPayload = Object.assign(pickKnown(config), {
+        CurrentStreams: window.currents.map(c => ({
+          id: c.id, name: c.name, speed: c.speed, width: c.width, color: c.color,
+          points: (c.points || []).map(p => ({ x: Math.round(p.x), z: Math.round(p.z) }))
+        }))
+      });
+      const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'oceans.json';
+      a.click();
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const loaded = JSON.parse(ev.target.result);
+          config = pickKnown(loaded);
+          if (Array.isArray(loaded.CurrentStreams || loaded.currents)) {
+            window.currents = adoptCurrents((loaded.CurrentStreams || loaded.currents).map((c, i) => ({
+              id: c.id || ('cur_' + Date.now() + '_' + i),
+              name: c.name, speed: Number.isFinite(c.speed) ? c.speed : 12,
+              width: Number.isFinite(c.width) ? c.width : 950, color: c.color,
+              points: Array.isArray(c.points) ? c.points.map(pt => ({ x: pt.x, z: pt.z })) : []
+            })));
+            selectedCurrentIdx = 0;
+          }
+          applyConfigToUi();
+          syncOceansToProjectStore();
+          if (typeof WorldBackdrop !== 'undefined' && WorldBackdrop.invalidate) {
+            WorldBackdrop.invalidate();
+          }
+          renderCurrentListUI();
+        } catch (err) {
+          alert('Failed to load JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    applyConfigToUi();
+    renderCurrentListUI();
+    render();
+  </script>
+</body>
+</html>

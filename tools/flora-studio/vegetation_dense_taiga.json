@@ -1,0 +1,15 @@
+{
+  "DeduplicationEnabled": true,
+  "GlobalDensityMultiplier": 1.6,
+  "TreeScaleVariance": 1.25,
+  "TreelineAltitude": 220.0,
+  "EnableTreelineFade": false,
+  "MeadowsMultiplier": 1.0,
+  "BlackForestMultiplier": 1.8,
+  "SwampMultiplier": 1.1,
+  "MountainMultiplier": 0.6,
+  "PlainsMultiplier": 0.75,
+  "MistlandsMultiplier": 1.2,
+  "AshlandsMultiplier": 0.4,
+  "DeepNorthMultiplier": 0.2
+}

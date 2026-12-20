@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BetterRoutes Studio | Roadway Network & Highway Planner</title>
+  <script src="../palette.js"></script>
+  <script src="../world_backdrop.js"></script>
+  <script src="roads_json.js"></script>
+  <style>
+    :root {
+      --bg: #0b1117;
+      --panel: #131c26;
+      --border: #1e2c3c;
+      --accent-road: #fbbf24;
+      --accent-stone: #95a5a6;
+      --accent-cyan: #38bdf8;
+      --accent-green: #10b981;
+      --text: #e1e8f0;
+      --muted: #7f91a2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #sidebar {
+      width: 380px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 10;
+    }
+    h1 { font-size: 1.15rem; color: var(--accent-road); }
+    .subtitle { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-road);
+    }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+    .slider-val { font-family: monospace; color: var(--accent-road); font-weight: bold; }
+    input[type="range"] { width: 100%; accent-color: var(--accent-road); margin-top: 4px; }
+    .btn-row { display: flex; gap: 6px; margin-top: 2px; }
+    button {
+      flex: 1;
+      padding: 7px 10px;
+      background: #182533;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button:hover { background: #223447; border-color: var(--accent-road); }
+    button.primary { background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; border: none; font-weight: 700; }
+    button.primary:hover { box-shadow: 0 0 12px rgba(251, 191, 36, 0.4); }
+    button.new-btn {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent-green);
+      color: #6ee7b7;
+    }
+    button.new-btn:hover { background: var(--accent-green); color: #052016; }
+    .route-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .route-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: #0d151e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .route-item:hover { border-color: var(--accent-road); }
+    .route-item.active {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: var(--accent-road);
+      color: #fff;
+      font-weight: 600;
+    }
+    .route-badge {
+      font-size: 0.7rem;
+      font-family: monospace;
+      color: var(--accent-road);
+      background: rgba(251, 191, 36, 0.12);
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+    #viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, #0e1923 0%, #050a0e 100%);
+    }
+    canvas {
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: #081119;
+      box-shadow: 0 0 50px rgba(251, 191, 36, 0.08);
+      cursor: crosshair;
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(19, 28, 38, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--muted);
+      pointer-events: none;
+      line-height: 1.45;
+    }
+    .hud-overlay span { color: var(--accent-road); }
+    #hud-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 21, 30, 0.92);
+      border: 1px solid var(--border);
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .color-swatch-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .swatch {
+      width: 28px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .swatch:hover { transform: scale(1.15); }
+    .swatch.active { border: 2px solid #fff; box-shadow: 0 0 8px #fff; }
+  </style>
+</head>
+<body>
+  <div id="sidebar">
+    <div>
+      <h1>🛤️ BetterRoutes Studio</h1>
+      <div class="subtitle">Interactive Highway Waypoints & Direction Planner</div>
+    </div>
+
+    <!-- Active Route List -->
+    <div class="section">
+      <div class="section-title">1. Highway Network (Click Map to Plot)</div>
+      <div class="btn-row">
+        <button class="new-btn" id="btn-add-route">➕ New Highway</button>
+        <button id="btn-del-route" style="flex:0 0 auto; color:#ff6666;">🗑️ Delete</button>
+      </div>
+      <div id="routeList" class="route-list"></div>
+    </div>
+
+    <!-- Selected Route Controls -->
+    <div class="section" id="sec-selected">
+      <div class="section-title">2. Active Highway Configuration</div>
+      <div class="control-row">
+        <span>Route Name</span>
+        <input type="text" id="route-name" style="width:185px; padding:5px 8px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+      </div>
+
+      <div class="control-row">
+        <span style="color:#34d399;">Point A (Start)</span>
+        <span class="slider-val" id="val-pointA">Not Set</span>
+      </div>
+      <div class="control-row">
+        <span style="color:#38bdf8;">Point B (Destination)</span>
+        <span class="slider-val" id="val-pointB">Not Set</span>
+      </div>
+      <div class="btn-row">
+        <button id="btn-auto-connect" class="primary">⟿ Subdivide Curve A → B</button>
+        <button id="btn-reverse-route" title="Reverse A and B direction">⇄ Reverse</button>
+      </div>
+
+      <!-- Highway Color Themes -->
+      <div style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">Visual Palette Colors:</div>
+      <div class="color-swatch-bar">
+        <div class="swatch active" style="background:#fbbf24;" title="Royal Gold" data-color="#fbbf24"></div>
+        <div class="swatch" style="background:#d97706;" title="Earth Dirt" data-color="#d97706"></div>
+        <div class="swatch" style="background:#10b981;" title="Forest Green" data-color="#10b981"></div>
+        <div class="swatch" style="background:#94a3b8;" title="Mountain Silver" data-color="#94a3b8"></div>
+        <div class="swatch" style="background:#ef4444;" title="Warpath Crimson" data-color="#ef4444"></div>
+        <input type="color" id="custom-color-picker" value="#fbbf24" style="width:30px; height:24px; padding:0; border:none; background:none; cursor:pointer;" title="Custom Color">
+      </div>
+
+      <div>
+        <div class="control-row">
+          <span>Corridor Width</span>
+          <span class="slider-val" id="val-width">5.0 m</span>
+        </div>
+        <input type="range" id="slider-width" min="2.0" max="12.0" step="0.5" value="5.0">
+      </div>
+
+      <div class="control-row">
+        <span>Surface Material</span>
+        <select id="sel-style" style="padding:5px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;">
+          <option value="1">Paved Stone</option>
+          <option value="2">Cobblestone</option>
+          <option value="0">Dirt Trail</option>
+          <option value="3">Cleared Track</option>
+        </select>
+      </div>
+
+      <div class="control-row" style="margin-top:6px;">
+        <label style="font-size:0.78rem;"><input type="checkbox" id="chk-world"> Build this road into world generation (roads.json)</label>
+      </div>
+      <div id="world-opts" style="display:flex; flex-direction:column; gap:6px; padding-left:8px; border-left:2px solid var(--border);">
+        <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;">
+          A road built into world generation is painted and kept clear of trees wherever the game builds terrain: on the server, on every client, with nobody near, in a world of any size.
+          It goes into <b>roads.json</b>, which only NEW worlds (the templates) and design mode take. Unticked, the road goes to <b>routes.json</b> and is carved into the ground a host has loaded.
+        </div>
+        <div class="control-row"><span>Group</span><input type="text" id="road-group" maxlength="64" style="width:150px; padding:4px 7px; background:#0e1720; border:1px solid var(--border); color:#fff; border-radius:4px;"></div>
+        <label style="font-size:0.78rem;"><input type="checkbox" id="chk-clear"> Keep trees, rocks and bushes off</label>
+        <div>
+          <div class="control-row"><span>Tree-free margin past each edge</span><span class="slider-val" id="val-margin">1.5 m</span></div>
+          <input type="range" id="slider-margin" min="0" max="8" step="0.5" value="1.5">
+        </div>
+        <label style="font-size:0.78rem;"><input type="checkbox" id="chk-dry"> Dry ground only (no paint under water; a gap at a river)</label>
+        <label style="font-size:0.78rem;"><input type="checkbox" id="chk-carve"> Carve an earthwork (the ground is lowered and raised along the road)</label>
+      </div>
+
+      <div class="control-row" style="margin-top:6px;">
+        <label style="font-size:0.78rem;"><input type="checkbox" id="chk-snap-export"> Let the game snap heights to its real terrain (exports y = 0)</label>
+      </div>
+      <div class="control-row">
+        <label style="font-size:0.78rem;"><input type="checkbox" id="chk-autocarve"> Carve all roads automatically when a world loads</label>
+      </div>
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.3;">
+        Waypoint heights come from this studio's terrain preview (sea = 0, exported as game Y + 30; underwater points export at Y 31 so the road is a causeway). The game lerps the ground toward these heights, so if your preview terrain differs from the real world, tick "snap heights" to use the real terrain instead.
+      </div>
+      <div class="btn-row">
+        <button id="btn-resnap">⛰ Re-sample Heights From Terrain</button>
+      </div>
+      <div class="btn-row">
+        <button id="btn-undo-pt">↶ Undo Point</button>
+        <button id="btn-clear-pts" style="color:#fca5a5;">✕ Clear Points</button>
+      </div>
+    </div>
+
+    <!-- Export & Import -->
+    <div class="section">
+      <div class="section-title">3. Import / Export</div>
+      <div class="btn-row">
+        <button class="primary" id="btn-export-roads" title="The roads ticked 'Build into world generation': part of world generation, for new worlds (templates) and design mode">💾 Export roads.json</button>
+        <button id="btn-export" title="The other roads: carved into the ground a host has loaded">💾 Export routes.json</button>
+      </div>
+      <div id="export-note" style="font-size:0.7rem; color:var(--muted); line-height:1.35;"></div>
+      <div class="btn-row">
+        <button id="btn-import">📂 Import JSON</button>
+      </div>
+      <div class="control-row">
+        <label style="font-size:0.75rem;"><input type="checkbox" id="chk-uo-streets"> + town streets when importing valtima-routes.json (off: the bake layer paves them)</label>
+      </div>
+      <div style="font-size:0.7rem; color:var(--muted); line-height:1.35;">
+        Imports roads.json, routes.json, valtima-routes.json (UO's inter-town roads: paved, 4 m, 1.5 m margin, dry ground only) and valtima-roads.json (the start-island dock roads, approximate).
+      </div>
+      <input type="file" id="file-input" style="display:none;" accept=".json">
+    </div>
+  </div>
+
+  <div id="viewport">
+    <div class="hud-overlay">
+      Cursor: <span id="hud-coord">X: 0 m, Z: 0 m</span><br>
+      Active Highway: <span id="hud-active">Royal King's Highway</span><br>
+      Total Roadways: <span id="hud-len">0 m</span>
+    </div>
+    <canvas id="routeCanvas" width="720" height="720"></canvas>
+    <div id="hud-hint">Left-Click Map: Plot Highway Waypoint ➔ | Drag Waypoint: Move | Right-Click Waypoint: Delete | ➕ New Highway for another road</div>
+  </div>
+
+  <script>
+    const { WorldState, ProjectStore, WorldBackdrop } = BetterWorldsEngine;
+    const canvas = document.getElementById('routeCanvas');
+    const ctx = canvas.getContext('2d');
+    let WORLD_RADIUS = WorldState.get().worldSize || 10000;
+
+    // Studio datum: metres above sea (sea = 0). Route files use absolute world Y (sea = 30): +30 on export, -30 on import.
+    const SEA_Y = 30;
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const numOr = (v, d) => (typeof v === 'number' && Number.isFinite(v)) ? v : d;
+    // Terrain height (above sea) from the studio preview terrain; falls back to 5 m if unavailable.
+    function terrainH(wx, wz) {
+      try {
+        const TG = window.TerrainGenerator;
+        if (TG && typeof TG.sampleElevation === 'function') {
+          const v = TG.sampleElevation(wx, wz, WorldState.get());
+          if (Number.isFinite(v)) return Math.round(v);
+        }
+      } catch (e) { /* ignore */ }
+      return 5;
+    }
+
+    const storedRoutes = ProjectStore.get().routes;
+    window.config = {
+      AutoCarveOnLoad: !!(storedRoutes && storedRoutes.AutoCarveOnLoad),
+      // An empty list is a valid state (blank world, everything deleted); demo routes only come from a brand-new store.
+      Routes: (storedRoutes && Array.isArray(storedRoutes.Routes)) ? storedRoutes.Routes : []
+    };
+    let config = window.config;
+    let selectedIndex = 0;
+
+    function createNewHighway() {
+      ProjectStore.snapshot();
+      const idx = config.Routes.length + 1;
+      const colors = ['#fbbf24', '#10b981', '#38bdf8', '#d97706', '#ef4444'];
+      const name = `Highway #${idx}`;
+      config.Routes.push({
+        Id: "route_" + Date.now(),
+        Name: name,
+        RouteName: name,
+        Style: 1,
+        Width: 4.5,
+        ColorHex: colors[(idx - 1) % colors.length],
+        PointA: null,
+        PointB: null,
+        StartPoint: null,
+        EndPoint: null,
+        StartPointName: "Start",
+        EndPointName: "Destination",
+        MaxGrade: 0.20,
+        AutoBridges: true,
+        Enabled: true,
+        // roads.json: built into world generation (new worlds and design mode). Unticked, the road goes to routes.json (carved into loaded ground).
+        World: true,
+        Group: '',
+        Clear: true,
+        ClearMargin: 1.5,
+        DryOnly: true,
+        Carve: false,
+        Waypoints: []
+      });
+      selectedIndex = config.Routes.length - 1;
+      updateUI();
+    }
+
+    window.onBwNewItem = createNewHighway;
+
+    // Attach floating backdrop & overview controls
+    WorldBackdrop.attachControls(document.getElementById('viewport'), {
+      onNewItem: createNewHighway,
+      onWorldSizeChange: (newSz) => {
+        WORLD_RADIUS = newSz;
+      },
+      onModeChange: () => updateUI(),
+      onOpacityChange: () => {}
+    });
+
+    let isSyncingFromStore = false;
+
+    ProjectStore.addListener(() => {
+      if (isSyncingFromStore) return;
+      isSyncingFromStore = true;
+      try {
+        const stored = ProjectStore.get().routes;
+        if (stored && Array.isArray(stored.Routes)) {
+          window.config.Routes = stored.Routes;
+          if (selectedIndex >= window.config.Routes.length) selectedIndex = Math.max(0, window.config.Routes.length - 1);
+          updateUI();
+        }
+      } finally {
+        isSyncingFromStore = false;
+      }
+    });
+
+    WorldState.addListener(() => {
+      WORLD_RADIUS = WorldState.get().worldSize || 10000;
+      // The store is authoritative (a New World may have replaced it without notifying): re-read before updateUI()
+      // writes this page's old routes back over the new project.
+      const s = ProjectStore.get().routes;
+      if (s && Array.isArray(s.Routes)) {
+        window.config.Routes = s.Routes;
+        window.config.AutoCarveOnLoad = !!s.AutoCarveOnLoad;
+        if (selectedIndex >= s.Routes.length) selectedIndex = Math.max(0, s.Routes.length - 1);
+      }
+      updateUI();
+    });
+
+    function worldToScreen(wx, wz) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        sx: cx + wx * scale,
+        sy: cy - wz * scale
+      };
+    }
+
+    function screenToWorld(sx, sy) {
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const scale = (canvas.width / 2) / WORLD_RADIUS;
+      return {
+        wx: (sx - cx) / scale,
+        wz: -(sy - cy) / scale
+      };
+    }
+
+    function syncRoutesToStore() {
+      if (isSyncingFromStore) return;
+      const p = ProjectStore.get();
+      p.routes = { AutoCarveOnLoad: !!config.AutoCarveOnLoad, Routes: config.Routes };
+      ProjectStore.save(false);
+    }
+
+    function updateUI() {
+      config = window.config;
+      if (selectedIndex < 0 || selectedIndex >= config.Routes.length) {
+        selectedIndex = 0;
+      }
+
+      const listEl = document.getElementById('routeList');
+      listEl.innerHTML = '';
+      config.Routes.forEach((rt, idx) => {
+        const name = rt.Name || rt.RouteName || `Highway #${idx + 1}`;
+        const wps = rt.Waypoints || [];
+        const item = document.createElement('div');
+        item.className = 'route-item' + (idx === selectedIndex ? ' active' : '');
+        item.innerHTML = `
+          <span style="display:flex;align-items:center;gap:6px;">
+            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${esc(rt.ColorHex || '#fbbf24')};"></span>
+            <span>${esc(name)}</span>
+          </span>
+          <span class="route-badge">${rt.World === true ? 'world · ' : 'carve · '}${wps.length} pts</span>
+        `;
+        item.addEventListener('click', () => {
+          selectedIndex = idx;
+          updateUI();
+        });
+        listEl.appendChild(item);
+      });
+
+      const r = config.Routes[selectedIndex];
+      ['route-name', 'slider-width', 'sel-style', 'btn-auto-connect', 'btn-reverse-route', 'btn-undo-pt', 'btn-clear-pts', 'btn-resnap', 'btn-del-route']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !r; });
+      if (!r) {
+        listEl.innerHTML = '<div style="color:var(--muted); font-size:0.75rem; text-align:center; padding:10px;">No highways. Click the map or press New Highway.</div>';
+        document.getElementById('hud-active').textContent = 'No highways';
+        document.getElementById('val-pointA').textContent = 'Click Map';
+        document.getElementById('val-pointB').textContent = 'Click Map';
+        document.getElementById('hud-len').textContent = '0 m';
+        syncRoutesToStore();
+        return;
+      }
+      r.Name = r.Name || r.RouteName || "Highway";
+      r.RouteName = r.Name;
+      if (!Array.isArray(r.Waypoints)) r.Waypoints = [];
+      if (r.Waypoints.length > 0) {
+        r.PointA = r.Waypoints[0];
+        r.PointB = r.Waypoints[r.Waypoints.length - 1];
+        r.StartPoint = r.PointA;
+        r.EndPoint = r.PointB;
+      } else {
+        r.PointA = null;
+        r.PointB = null;
+      }
+
+      syncWorldControls(r);
+      document.getElementById('route-name').value = r.Name;
+      document.getElementById('slider-width').value = r.Width || 5.0;
+      document.getElementById('val-width').textContent = `${(r.Width || 5.0).toFixed(1)} m`;
+      document.getElementById('sel-style').value = r.Style ?? 1;
+      document.getElementById('hud-active').textContent = `${r.Name} (${r.Waypoints.length} pts)`;
+
+      document.getElementById('val-pointA').textContent = r.PointA
+        ? `(${Math.round(r.PointA.x)}, ${Math.round(r.PointA.z)})`
+        : 'Click Map';
+      document.getElementById('val-pointB').textContent = (r.PointB && r.Waypoints.length > 1)
+        ? `(${Math.round(r.PointB.x)}, ${Math.round(r.PointB.z)})`
+        : 'Click Map';
+
+      document.querySelectorAll('.swatch').forEach(s => {
+        s.classList.toggle('active', s.dataset.color.toLowerCase() === (r.ColorHex || '#fbbf24').toLowerCase());
+      });
+      document.getElementById('custom-color-picker').value = r.ColorHex || '#fbbf24';
+
+      let totalM = 0;
+      for (const route of config.Routes) {
+        const wps = route.Waypoints || [];
+        for (let i = 0; i < wps.length - 1; i++) {
+          totalM += Math.hypot(wps[i+1].x - wps[i].x, wps[i+1].z - wps[i].z);
+        }
+      }
+      document.getElementById('hud-len').textContent = `${Math.round(totalM)} m`;
+      syncRoutesToStore();
+    }
+
+    // roads.json options of the selected road (the project keeps them on the route object next to the routes.json members)
+    function syncWorldControls(r) {
+      const world = r.World === true;       // a route from an older project has no World member: it was a routes.json road and stays one
+      document.getElementById('chk-world').checked = world;
+      document.getElementById('road-group').value = r.Group || '';
+      document.getElementById('chk-clear').checked = r.Clear !== false;
+      const m = numOr(r.ClearMargin, 1.5);
+      document.getElementById('slider-margin').value = m;
+      document.getElementById('val-margin').textContent = `${m.toFixed(1)} m`;
+      document.getElementById('chk-dry').checked = r.DryOnly !== false;
+      document.getElementById('chk-carve').checked = !!r.Carve;
+      ['road-group', 'chk-clear', 'slider-margin', 'chk-dry', 'chk-carve'].forEach(id => { document.getElementById(id).disabled = !world; });
+      document.getElementById('world-opts').style.opacity = world ? '1' : '0.45';
+      const nWorld = config.Routes.filter(x => x.World === true).length, nCarve = config.Routes.length - nWorld;
+      document.getElementById('export-note').textContent =
+        `roads.json: ${nWorld} road(s) built into world generation (new worlds and design mode). routes.json: ${nCarve} road(s) carved into loaded ground.`;
+    }
+
+    function drawSegmentArrow(ctx, sx1, sy1, sx2, sy2, color) {
+      const dx = sx2 - sx1;
+      const dy = sy2 - sy1;
+      const len = Math.hypot(dx, dy);
+      if (len < 24) return;
+      const mx = (sx1 + sx2) / 2;
+      const my = (sy1 + sy2) / 2;
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(-5, -4.5);
+      ctx.lineTo(-2.5, 0);
+      ctx.lineTo(-5, 4.5);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // render() is also called by the shared overlay's refreshHost(); a single pending frame id keeps it from ever adding a loop.
+    let renderRaf = 0;
+    function render() {
+      if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+      config = window.config;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = canvas.width / 2;
+
+      // 1. Render Synchronized World Backdrop
+      WorldBackdrop.draw(ctx, cx, cy, r - 2, true);
+
+      // 2. Draw Routes
+      for (let idx = 0; idx < config.Routes.length; idx++) {
+        const route = config.Routes[idx];
+        const wps = route.Waypoints || [];
+        if (wps.length === 0) continue;
+
+        const isSel = idx === selectedIndex;
+        const color = route.ColorHex || '#fbbf24';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(2.5, ((route.Width || 5) / 4) * 3) + (isSel ? 1 : 0);
+
+        ctx.beginPath();
+        const startSp = worldToScreen(wps[0].x, wps[0].z);
+        ctx.moveTo(startSp.sx, startSp.sy);
+        for (let p = 1; p < wps.length; p++) {
+          const sp = worldToScreen(wps[p].x, wps[p].z);
+          ctx.lineTo(sp.sx, sp.sy);
+        }
+        ctx.stroke();
+
+        // Draw directional arrows along segments
+        for (let p = 0; p < wps.length - 1; p++) {
+          const sp1 = worldToScreen(wps[p].x, wps[p].z);
+          const sp2 = worldToScreen(wps[p + 1].x, wps[p + 1].z);
+          drawSegmentArrow(ctx, sp1.sx, sp1.sy, sp2.sx, sp2.sy, '#ffffff');
+        }
+
+        // Draw Waypoints
+        for (let p = 0; p < wps.length; p++) {
+          const sp = worldToScreen(wps[p].x, wps[p].z);
+          ctx.fillStyle = (p === 0) ? '#34d399' : (p === wps.length - 1 ? '#38bdf8' : '#ffffff');
+          ctx.beginPath();
+          ctx.arc(sp.sx, sp.sy, isSel ? 6 : 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#081119';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          if (isSel && (p === 0 || p === wps.length - 1)) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(p === 0 ? `A: ${route.Name}` : 'B: End', sp.sx + 9, sp.sy - 6);
+          }
+        }
+      }
+
+      // Rim
+      ctx.strokeStyle = '#1b2d3d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      renderRaf = requestAnimationFrame(render);
+    }
+
+    // Interactive Canvas Waypoint Plotting, Dragging & Right-Click Deletion
+    let dragRouteIdx = -1;
+    let dragWpIdx = -1;
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+
+      for (let rIdx = 0; rIdx < config.Routes.length; rIdx++) {
+        const wps = config.Routes[rIdx].Waypoints || [];
+        for (let pIdx = 0; pIdx < wps.length; pIdx++) {
+          const sp = worldToScreen(wps[pIdx].x, wps[pIdx].z);
+          if (Math.hypot(sp.sx - sx, sp.sy - sy) < 13) {
+            selectedIndex = rIdx;
+            if (e.button === 2) {
+              ProjectStore.snapshot();
+              wps.splice(pIdx, 1);
+              updateUI();
+              return;
+            }
+            ProjectStore.snapshot();
+            dragRouteIdx = rIdx;
+            dragWpIdx = pIdx;
+            updateUI();
+            return;
+          }
+        }
+      }
+
+      if (e.button === 0) {
+        ProjectStore.snapshot();
+        if (config.Routes.length === 0) createNewHighway();
+        const activeRoute = config.Routes[selectedIndex];
+        activeRoute.Waypoints.push({ x: Math.round(w.wx), y: terrainH(w.wx, w.wz), z: Math.round(w.wz) });
+        updateUI();
+      }
+    });
+
+    window.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const sy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const w = screenToWorld(sx, sy);
+      if (sx >= 0 && sx <= canvas.width && sy >= 0 && sy <= canvas.height) {
+        document.getElementById('hud-coord').textContent = `X: ${Math.round(w.wx)} m, Z: ${Math.round(w.wz)} m`;
+      }
+      if (dragRouteIdx >= 0 && dragWpIdx >= 0) {
+        const wp = config.Routes[dragRouteIdx]?.Waypoints?.[dragWpIdx];
+        if (wp) {
+          wp.x = Math.round(w.wx);
+          wp.z = Math.round(w.wz);
+          wp.y = terrainH(wp.x, wp.z);
+          updateUI();
+        }
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      dragRouteIdx = -1;
+      dragWpIdx = -1;
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Auto connect A -> B with contour interpolation
+    document.getElementById('btn-auto-connect').addEventListener('click', () => {
+      const r = config.Routes[selectedIndex];
+      if (!r || !r.Waypoints || r.Waypoints.length < 2) return;
+      ProjectStore.snapshot();
+      const ptA = r.Waypoints[0];
+      const ptB = r.Waypoints[r.Waypoints.length - 1];
+      r.Waypoints = [];
+      // A long road in a big world gets more points and a wider bend: 8 steps and a 350 m bow for an ordinary 10 km world, growing with the length
+      // (never more than 256 points, far below the game's limit of 8192 per route).
+      const dist = Math.hypot(ptB.x - ptA.x, ptB.z - ptA.z);
+      const steps = Math.max(8, Math.min(256, Math.ceil(dist / 600)));
+      const bow = Math.min(5000, Math.max(350, dist * 0.04));
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const midOffset = Math.sin(t * Math.PI) * bow;
+        const x = ptA.x + (ptB.x - ptA.x) * t - midOffset * 0.3;
+        const z = ptA.z + (ptB.z - ptA.z) * t + midOffset;
+        r.Waypoints.push({ x: Math.round(x), y: terrainH(x, z), z: Math.round(z) });
+      }
+      updateUI();
+    });
+
+    document.getElementById('btn-reverse-route').addEventListener('click', () => {
+      const r = config.Routes[selectedIndex];
+      if (!r || !r.Waypoints) return;
+      ProjectStore.snapshot();
+      r.Waypoints.reverse();
+      updateUI();
+    });
+
+    document.querySelectorAll('.swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        if (config.Routes[selectedIndex]) {
+          config.Routes[selectedIndex].ColorHex = sw.dataset.color;
+          updateUI();
+        }
+      });
+    });
+
+    document.getElementById('custom-color-picker').addEventListener('input', e => {
+      if (config.Routes[selectedIndex]) {
+        config.Routes[selectedIndex].ColorHex = e.target.value;
+        updateUI();
+      }
+    });
+
+    document.getElementById('btn-add-route').addEventListener('click', createNewHighway);
+
+    document.getElementById('btn-undo-pt').addEventListener('click', () => {
+      const r = config.Routes[selectedIndex];
+      if (r && r.Waypoints && r.Waypoints.length > 0) {
+        ProjectStore.snapshot();
+        r.Waypoints.pop();
+        updateUI();
+      }
+    });
+
+    document.getElementById('btn-clear-pts').addEventListener('click', () => {
+      const r = config.Routes[selectedIndex];
+      if (r) {
+        ProjectStore.snapshot();
+        r.Waypoints = [];
+        updateUI();
+      }
+    });
+
+    document.getElementById('btn-del-route').addEventListener('click', () => {
+      ProjectStore.snapshot();
+      if (config.Routes.length > 0) {
+        config.Routes.splice(selectedIndex, 1);
+        selectedIndex = Math.max(0, selectedIndex - 1);
+      }
+      updateUI();
+    });
+
+    document.getElementById('route-name').addEventListener('input', e => {
+      if (config.Routes[selectedIndex]) {
+        config.Routes[selectedIndex].Name = e.target.value;
+        config.Routes[selectedIndex].RouteName = e.target.value;
+        updateUI();
+      }
+    });
+
+    document.getElementById('slider-width').addEventListener('input', e => {
+      if (config.Routes[selectedIndex]) {
+        const val = parseFloat(e.target.value);
+        config.Routes[selectedIndex].Width = val;
+        updateUI();
+      }
+    });
+
+    document.getElementById('sel-style').addEventListener('change', e => {
+      if (config.Routes[selectedIndex]) {
+        config.Routes[selectedIndex].Style = parseInt(e.target.value, 10);
+        updateUI();
+      }
+    });
+
+    // roads.json options
+    function onWorldOption(fn) { return e => { const r = config.Routes[selectedIndex]; if (!r) return; ProjectStore.snapshot(); fn(r, e.target); updateUI(); }; }
+    document.getElementById('chk-world').addEventListener('change', onWorldOption((r, t) => { r.World = t.checked; }));
+    document.getElementById('road-group').addEventListener('input', onWorldOption((r, t) => { r.Group = t.value; }));
+    document.getElementById('chk-clear').addEventListener('change', onWorldOption((r, t) => { r.Clear = t.checked; }));
+    document.getElementById('slider-margin').addEventListener('input', onWorldOption((r, t) => { r.ClearMargin = parseFloat(t.value); }));
+    document.getElementById('chk-dry').addEventListener('change', onWorldOption((r, t) => { r.DryOnly = t.checked; }));
+    document.getElementById('chk-carve').addEventListener('change', onWorldOption((r, t) => { r.Carve = t.checked; }));
+
+    function wireGlobalToggles() {
+      document.getElementById('chk-autocarve').checked = !!config.AutoCarveOnLoad;
+    }
+    document.getElementById('chk-autocarve').addEventListener('change', e => {
+      config.AutoCarveOnLoad = e.target.checked;
+      syncRoutesToStore();
+    });
+    document.getElementById('btn-resnap').addEventListener('click', () => {
+      const r = config.Routes[selectedIndex];
+      if (!r) return;
+      ProjectStore.snapshot();
+      (r.Waypoints || []).forEach(w => { w.y = terrainH(w.x, w.z); });
+      r.keepHeights = false;
+      updateUI();
+    });
+
+    // Without a real height raster the studio terrain is only a procedural preview, so heights sampled from it would be wrong:
+    // default to "let the game snap" (y = 0) until a raster is loaded, unless the user made their own choice.
+    let snapTouched = false;
+    const hasRealHeight = () => !!(window.TerrainGenerator && window.TerrainGenerator.importedMaps && window.TerrainGenerator.importedMaps.hasHeight);
+    const snapChk = document.getElementById('chk-snap-export');
+    function syncSnapDefault() { if (!snapTouched) snapChk.checked = !hasRealHeight(); }
+    snapChk.addEventListener('change', () => { snapTouched = true; });
+    syncSnapDefault();
+    WorldState.addListener(syncSnapDefault);
+
+    // Export: the exact RouteConfig/RoutePath fields; waypoint y in ABSOLUTE world Y (sea = 30).
+    document.getElementById('btn-export').addEventListener('click', () => {
+      syncSnapDefault();
+      const snap = snapChk.checked;
+      const gameY = (w, route) => {
+        if (snap) return 0;                                   // 0 = "use the terrain height" (RouteCarverEngine snaps)
+        const h = route.keepHeights && Number.isFinite(w.y) ? w.y : terrainH(w.x, w.z);
+        return Math.max(SEA_Y + 1, Math.round(h + SEA_Y));    // underwater -> causeway at Y 31
+      };
+      const out = {
+        AutoCarveOnLoad: !!config.AutoCarveOnLoad,
+        Routes: config.Routes.filter(r => r.World !== true).map(r => {
+          const wps = (r.Waypoints || []).map(w => ({ x: Math.round(w.x), y: gameY(w, r), z: Math.round(w.z) }));
+          const first = wps[0] || { x: 0, y: 0, z: 0 };
+          const last = wps[wps.length - 1] || first;
+          return {
+            Id: r.Id,
+            Name: r.Name || r.RouteName || 'Highway',
+            Style: r.Style,
+            Width: r.Width,
+            MaxGrade: r.MaxGrade ?? 0.2,
+            AutoBridges: r.AutoBridges !== false,
+            Enabled: r.Enabled !== false,
+            ColorHex: r.ColorHex || '#fbbf24',
+            StartPointName: r.StartPointName || 'Start',
+            StartPoint: { ...first },
+            EndPointName: r.EndPointName || 'Destination',
+            EndPoint: { ...last },
+            Waypoints: wps
+          };
+        })
+      };
+      const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'routes.json';
+      a.click();
+    });
+
+    // Export roads.json: the roads ticked 'Build into world generation', in the one canonical text (the same bytes as the game and route_cli.py write).
+    document.getElementById('btn-export-roads').addEventListener('click', () => {
+      syncSnapDefault();
+      const net = RoadsJson.fromProjectRoutes(config.Routes, { snap: snapChk.checked });
+      if (net.Roads.length === 0) { alert('No road is ticked "Build this road into world generation".'); return; }
+      const blob = new Blob([RoadsJson.write(net)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'roads.json';
+      a.click();
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    document.getElementById('file-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const kind = RoadsJson.detect(parsed);
+          if (kind === 'roads' || kind === 'uo' || kind === 'valtima') {
+            // roads built into world generation: added to the roads already here (the same Id is replaced)
+            let net, note = '';
+            if (kind === 'roads') net = parsed;
+            else {
+              const res = kind === 'uo' ? RoadsJson.fromUo(parsed, { streets: document.getElementById('chk-uo-streets').checked }) : RoadsJson.fromValtimaRoads(parsed);
+              if (!res.net) throw new Error(res.report.notes.join('; '));
+              net = res.net;
+              note = `${res.report.source}: ${res.report.roads} road(s)` + (res.report.streets ? `, ${res.report.streets} street(s)` : '') + `, ${(res.report.metres / 1000).toFixed(1)} km. ` + res.report.notes.join('; ');
+            }
+            ProjectStore.snapshot();
+            const incoming = RoadsJson.toProjectRoutes(net, terrainH);
+            const byId = new Map(config.Routes.map((r, i) => [String(r.Id).toLowerCase(), i]));
+            incoming.forEach(r => {
+              const at = byId.get(String(r.Id).toLowerCase());
+              if (at !== undefined) config.Routes[at] = r; else { byId.set(String(r.Id).toLowerCase(), config.Routes.length); config.Routes.push(r); }
+            });
+            selectedIndex = Math.max(0, config.Routes.length - incoming.length);
+            wireGlobalToggles();
+            updateUI();
+            if (note) alert(note);
+            return;
+          }
+          if (!Array.isArray(parsed.Routes)) throw new Error('no "Routes" or "Roads" array in this file');
+          ProjectStore.snapshot();
+          window.config = {
+            AutoCarveOnLoad: !!parsed.AutoCarveOnLoad,
+            Routes: parsed.Routes.map((r, i) => ({
+              Id: r.Id || ('route_' + Date.now() + '_' + i),
+              Name: r.Name || r.RouteName || `Highway #${i + 1}`,
+              RouteName: r.Name || r.RouteName || `Highway #${i + 1}`,
+              Style: numOr(r.Style, 1),
+              Width: numOr(r.Width, 4.5),
+              MaxGrade: numOr(r.MaxGrade, 0.2),
+              AutoBridges: r.AutoBridges !== false,
+              Enabled: r.Enabled !== false,
+              World: false,                             // routes.json: carved into loaded ground
+              ColorHex: r.ColorHex || '#fbbf24',
+              StartPointName: r.StartPointName || 'Start',
+              EndPointName: r.EndPointName || 'Destination',
+              keepHeights: true,                        // an imported file's heights are authoritative
+              Waypoints: (Array.isArray(r.Waypoints) ? r.Waypoints : []).map(w => ({
+                x: numOr(w.x, 0), z: numOr(w.z, 0),
+                y: (numOr(w.y, 0) > 0) ? w.y - SEA_Y : terrainH(numOr(w.x, 0), numOr(w.z, 0))   // game Y -> sea-0 datum
+              }))
+            }))
+          };
+          config = window.config;
+          selectedIndex = 0;
+          wireGlobalToggles();
+          updateUI();
+        } catch (err) {
+          alert('Failed to load JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    wireGlobalToggles();
+    updateUI();
+    render();
+  </script>
+</body>
+</html>

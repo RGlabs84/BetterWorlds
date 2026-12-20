@@ -1,0 +1,53 @@
+{
+  "configVersion": 2,
+  "enableStabilityFilter": false,
+  "maxFootprintSlopeDelta": 16.0,
+  "enableWaterClearanceFilter": true,
+  "waterClearanceMargin": 1.5,
+  "enableMountainSafety": true,
+  "maxMountainLocationAltitude": 3500.0,
+  "enableCairnWaymarking": true,
+  "cairnWaymarkers": [
+    {
+      "name": "Start Temple Pin",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    {
+      "name": "North Pass Waypoint",
+      "x": 1500,
+      "y": 0,
+      "z": 2400
+    },
+    {
+      "name": "Dragon Peak Beacon",
+      "x": 3200,
+      "y": 0,
+      "z": 4800
+    }
+  ],
+  "enableCustomLocationSeeding": true,
+  "customLocations": [
+    {
+      "prefabName": "Eikthyrnir",
+      "name": "Eikthyr Altar",
+      "category": "boss",
+      "x": 250,
+      "y": 0,
+      "z": 450,
+      "rotation": 0,
+      "forcePlacement": true
+    },
+    {
+      "prefabName": "Crypt2",
+      "name": "Burial Chambers",
+      "category": "dungeon",
+      "x": -800,
+      "y": 0,
+      "z": 900,
+      "rotation": 0,
+      "forcePlacement": true
+    }
+  ]
+}

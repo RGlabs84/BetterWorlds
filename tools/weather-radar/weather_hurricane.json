@@ -1,0 +1,31 @@
+{
+  "DynamicSquallsEnabled": true,
+  "SquallSpeed": 25.0,
+  "StormFrequency": 0.35,
+  "StormCellRadius": 4000.0,
+  "GlobalWindMultiplier": 1.0,
+  "ForcedWindAngle": 225.0,
+  "ForcedWindIntensity": 1.0,
+  "ForcedWeatherName": "ThunderStorm",
+  "DeepNorthWeatherMapSync": true,
+  "BiomeSkies": true,
+  "CellSurge": true,
+  "StormEvents": {
+    "Mode": "auto",
+    "MinIntervalSeconds": 3600.0,
+    "MaxIntervalSeconds": 10800.0,
+    "DurationSeconds": 300.0,
+    "RangeMeters": 96.0,
+    "AvoidBaseMeters": 30.0,
+    "ForceWeather": false,
+    "WetEnvironment": "ThunderStorm",
+    "DryEnvironment": "Eikthyr",
+    "DryChance": 0.5,
+    "Announce": true
+  },
+  "Seasons": {
+    "Mode": "auto",
+    "LengthDays": 7,
+    "Announce": true
+  }
+}
