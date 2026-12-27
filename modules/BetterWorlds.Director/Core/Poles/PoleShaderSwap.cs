@@ -510,8 +510,9 @@ internal static class PoleShaderSwap
     }
   }
 
-  // Every material of the game that draws with one of the originals draws with the copy. Each swap is logged once: material name, instance id, the original shader, and whether a
-  // loaded renderer uses it (an asset that no renderer uses yet is swapped too, so the objects made from it later draw right).
+  // Every material of the game that draws with one of the originals draws with the copy. Each swap is logged once: material name, instance id and the original shader. An asset
+  // that no renderer uses yet is swapped too, so the objects made from it later draw right. (Until 0.12.0 the log also named a renderer for each; that alone walked over every
+  // renderer there is and held a player's game up for 90 to 190 ms whenever new materials had come in: measured 27 Dec 2026.)
   private static void Sweep()
   {
     // Materials that were destroyed since (a scene unload) are forgotten here, and said.
@@ -557,12 +558,10 @@ internal static class PoleShaderSwap
     }
     if (fresh.Count > 0)
     {
-      var users = RendererUsers();
       foreach (var (mat, e, to) in fresh)
-        BetterWorldsDirector.Log?.LogInfo($"Pole shader swap: swapped material \"{mat.name}\" (id {e.Id}) from {e.Name} to {to}{(users.TryGetValue(mat, out var who) ? $"; used by {who}" : "; no loaded renderer uses it yet")}.");
-      int inUse = Swapped.Keys.Count(m => users.ContainsKey(m));
+        BetterWorldsDirector.Log?.LogInfo($"Pole shader swap: swapped material \"{mat.name}\" (id {e.Id}) from {e.Name} to {to}.");
       BetterWorldsDirector.Log?.LogInfo($"Pole shader swap: renders with the copy (read back from material.shader): {string.Join(", ", ReadBack.Select(r => $"{r.Key} yes {r.Value.Yes} / no {r.Value.No}"))}.");
-      BetterWorldsDirector.Log?.LogInfo($"Pole shader swap: {fresh.Count} material(s) swapped now; {Swapped.Count} in all, of which {inUse} are used by a loaded renderer and {Swapped.Count - inUse} are assets not drawn yet ({string.Join(", ", Swapped.Values.GroupBy(e => e.Name).Select(g => g.Key + " " + g.Count()))}).");
+      BetterWorldsDirector.Log?.LogInfo($"Pole shader swap: {fresh.Count} material(s) swapped now; {Swapped.Count} in all ({string.Join(", ", Swapped.Values.GroupBy(e => e.Name).Select(g => g.Key + " " + g.Count()))}).");
     }
     // Each target is said once: found (above), or not found in the game's materials after two minutes (its bundle may simply not be loaded in this scene yet).
     if (Time.unscaledTime - loadedAt > 120f)
@@ -573,21 +572,6 @@ internal static class PoleShaderSwap
 
   private static string WaterColours(Material m) =>
     m.HasProperty("_SurfaceColor") && m.HasProperty("_AshlandsSurfaceColor") ? $"surface {m.GetColor("_SurfaceColor")} / ashlands {m.GetColor("_AshlandsSurfaceColor")}" : "no surface colours";
-
-  // Which swapped materials a loaded renderer draws with: material -> "<renderer object name> (+n more)".
-  private static Dictionary<Material, string> RendererUsers()
-  {
-    var users = new Dictionary<Material, (string First, int Count)>();
-    foreach (var renderer in Resources.FindObjectsOfTypeAll<Renderer>())
-    {
-      if (renderer == null || !renderer.gameObject.scene.IsValid())
-        continue;
-      foreach (var m in renderer.sharedMaterials)
-        if (m != null && Swapped.ContainsKey(m))
-          users[m] = users.TryGetValue(m, out var u) ? (u.First, u.Count + 1) : (renderer.gameObject.name, 1);
-    }
-    return users.ToDictionary(p => p.Key, p => p.Value.Count > 1 ? $"{p.Value.First} (+{p.Value.Count - 1} more)" : p.Value.First);
-  }
 
   /// <summary>The game's own shaders back on every material that was changed, the copies unloaded.</summary>
   internal static void Leave()
