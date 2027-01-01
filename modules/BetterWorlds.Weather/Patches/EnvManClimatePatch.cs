@@ -129,9 +129,11 @@ namespace BetterWorlds.Weather.Patches
         }
 
         // private string EnvMan.GetEnvironmentOverride(): vanilla's own override chain (debug env, intro, random event, alt biome,
-        // persistent event, EnvZone). We only fill in when it has nothing.
+        // persistent event, EnvZone). We only fill in when it has nothing. HearthBelow does the same for its caves and goes first: deep underground its ambience counts, not the
+        // climate above.
         [HarmonyPatch(typeof(EnvMan), "GetEnvironmentOverride")]
         [HarmonyPostfix]
+        [HarmonyAfter("Azumatt.HearthBelow")]
         public static void EnvironmentOverridePostfix(ref string __result)
         {
             if (!string.IsNullOrEmpty(__result)) return;

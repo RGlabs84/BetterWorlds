@@ -3,7 +3,7 @@
     <RootNamespace>BetterWorlds.Weather</RootNamespace>
     <AssemblyName>BetterWorlds.Weather</AssemblyName>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>0.11.0</Version>
+    <Version>0.11.1</Version>
     <Company>Wubarrk</Company>
   </PropertyGroup>
 

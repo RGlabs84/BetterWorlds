@@ -100,6 +100,7 @@ internal static class TerrainCompRebindPatch
                 throw;
             }
             ___m_lastDataRevision = uint.MaxValue;
+            HearthBelowBridge.GroundIsBack(__instance.transform.position);
         }
         catch (Exception ex)
         {

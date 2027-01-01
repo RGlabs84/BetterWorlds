@@ -58,7 +58,7 @@ internal static class ZoneRegenPanel
         GUILayout.Label($"Radius: {radius} zone(s) = {(2 * radius + 1) * 64} m square", GUILayout.Width(240f));
         radius = Mathf.RoundToInt(GUILayout.HorizontalSlider(radius, 0f, 8f));
         GUILayout.EndHorizontal();
-        includeProtected = GUILayout.Toggle(includeProtected, "  Include zones with player builds (reset only their natural objects; the builds stay)");
+        includeProtected = GUILayout.Toggle(includeProtected, "  Include zones with player builds (reset only their natural objects; the builds stay; lived-in caves are never reset)");
         if (includeProtected)
             GUILayout.Label("<color=#ffb070>Warning: the trees, rocks and bushes around the builds in those zones are deleted and placed again, so new ones can stand right at the edge of a base, " +
                             "and the contents of a location are rebuilt. A zone whose location would come up over something a player built is still skipped. Make a backup first.</color>", sub);

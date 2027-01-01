@@ -4,7 +4,7 @@
 # 🌍 BetterWorlds
 
 ![ᛜ BETTERWORLDS · DRAW A WORLD, THEN WALK IN IT](https://img.shields.io/badge/BETTERWORLDS-DRAW_A_WORLD%2C_THEN_WALK_IN_IT-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxTDkgN0w1IDEzTDEgN1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UxY2I4OCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
-![VERSION · 0.12.0](https://img.shields.io/badge/VERSION-0.12.0-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.12.1](https://img.shields.io/badge/VERSION-0.12.1-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![CLIENT & SERVER · SAME VERSION ON BOTH](https://img.shields.io/badge/CLIENT_%26_SERVER-SAME_VERSION_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | 🧩 **14 + 1** | 📏 **100 km** | ⌨️ **F7** | 🏔️ **Alpine & Poles** |
@@ -17,7 +17,7 @@
 
 BetterWorlds is the successor to Better Continents: world generation for Valheim, built as fourteen modular plugins, a preloader compatibility patcher, and a Studio that runs in your browser. Sketch continents, build sculpted alpine mountain ranges, elevated mountain lakes, animated waterfalls, and painted Ashlands or Deep North anywhere on the map, steer ocean currents, and plot roads and towns — then send the whole design into your game with one click. Make the world as big as you dare: up to 200 km across.
 
-![Aerial panorama over Frostspire Alps snow ridges, pine slopes, and Skyglass Falls dropping into the bay](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/01-frostspire-alps-hero.jpg)
+![Aerial panorama over Frostspire Alps snow ridges, pine slopes, and Skyglass Falls dropping into the bay](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/01-frostspire-alps-hero.jpg)
 
 *Frostspire Alps, Skyglass Tarn, and Skyglass Falls sculpted in BetterWorlds Studio and rendered live in Valheim 1.0.32.*
 
@@ -25,37 +25,51 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 ---
 
-![ᛞ NEW IN 0.12.0 · ALPINE WORLDS, POLES ANYWHERE & BC PARITY](https://img.shields.io/badge/NEW_IN_0.12.0-ALPINE_WORLDS%2C_POLES_ANYWHERE_%26_BC_PARITY-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.12.1 · CAVES STAY CAVES](https://img.shields.io/badge/NEW_IN_0.12.1-CAVES_STAY_CAVES-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+
+**Made to live with Azumatt's HearthBelow: dig into the land you drew, move in, and keep it.**
+
+**Regenerating zones keeps the caves.** Tunnels dug with HearthBelow used to vanish when a zone was regenerated. Now they stay, also when the zone takes long to come back.
+
+**Cave homes are left alone.** A zone with caves is never regenerated while somebody's build or a tamed animal is in it or right next to it, whatever the admin ticks.
+
+**Smaller fixes.** Deep terrain edits survive when HearthBelow merges a zone's data, its cave weather goes before BetterWeather's, its dig keys rest while the F7 Studio is open, leaving a resized world no longer logs an error, and a hitch in the pole shader swap is gone.
+
+🔹 **Worlds and maps need nothing.** World generation is unchanged. Update the server and every player together.
+
+---
+
+![ᛊ ALPINE WORLDS & POLES ANYWHERE · PEAKS, TARNS, FALLS, ICE AND ASH](https://img.shields.io/badge/ALPINE_WORLDS_%26_POLES_ANYWHERE-PEAKS%2C_TARNS%2C_FALLS%2C_ICE_AND_ASH-4682b4?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNyAxTDIgNkw4IDhMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTliYWQ1IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B)
 
 **Full Better Continents parity on Valheim 1.0.32, realistic 5-octave alpine mountain ranges, closed worldgen lakes, animated waterfalls, and painted Ashlands or Deep North anywhere on the map.**
 
 **Realistic 5-octave alpine mountains.** Spine ranges now build layered ridged-multifractal terrain with domain-warped peaks, arêtes, cirques, talus aprons, and automatic alpine biome/snow transitions instead of smooth rounded domes.
 
-![Craggy snow-dusted Frostspire Alps ridge overlooking pine timberline, a mountain cave, and Skyglass Tarn](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/02-alpine-ridge-tarn.jpg)
+![Craggy snow-dusted Frostspire Alps ridge overlooking pine timberline, a mountain cave, and Skyglass Tarn](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/02-alpine-ridge-tarn.jpg)
 
 *Layered 5-octave ridged multifractal peaks and spurs shaped from a BetterMountains spine range.*
 
 **Closed alpine lakes.** Checking *Carve closed natural basin at worldgen* sculpts a sealed rock bowl with an unbroken rim directly during world generation so elevated tarns hold water naturally without leaking over cliff edges.
 
-![Turquoise Skyglass Tarn lake seated inside a carved rocky alpine basin ringed by snow pines](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/03-skyglass-tarn.jpg)
+![Turquoise Skyglass Tarn lake seated inside a carved rocky alpine basin ringed by snow pines](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/03-skyglass-tarn.jpg)
 
 *Skyglass Tarn at Y108 held inside a worldgen-carved natural rock basin with clean beds.*
 
 **Animated waterfalls and plunge pools.** Streams and lake outlets drop over steep ledges as multi-metre animated waterfalls with foam, mist, sound, and foaming plunge pools carved into the gorge below.
 
-![Skyglass Falls waterfall plunging 38 metres past snow pines into a misty gorge plunge pool](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/04-skyglass-waterfall.jpg)
+![Skyglass Falls waterfall plunging 38 metres past snow pines into a misty gorge plunge pool](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/04-skyglass-waterfall.jpg)
 
 *Skyglass Falls dropping 38 metres from Skyglass Tarn to the valley floor with mist and foam.*
 
 **Ashlands Anywhere.** Paint Ashlands in any quadrant of the map and enable `[Poles] Pole Shader Swap (experimental)` + `Pole Shader Regions` to relocate GPU terrain/object shaders, volcanic ash atmosphere, heat hazards, and Charred Fortresses wherever you painted them.
 
-![Painted Ashlands region in the northwest quadrant with Charred Fortress, green sky beam, and ash haze](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/05-ashlands-anywhere.jpg)
+![Painted Ashlands region in the northwest quadrant with Charred Fortress, green sky beam, and ash haze](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/05-ashlands-anywhere.jpg)
 
 *Ashlands Anywhere painted at (-2400, +1600) with patched GPU shaders, atmosphere, and fortress spawns.*
 
 **Deep North Anywhere.** Paint Deep North anywhere on the disc to bring arctic snow paint, patched GPU snow shaders, frost atmosphere, cabins, and Deep North dungeons outside the northern pole ring.
 
-![Painted Deep North region in the southeast quadrant with snow-laden pines, cabin, and arctic sky](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/06-deepnorth-anywhere.jpg)
+![Painted Deep North region in the southeast quadrant with snow-laden pines, cabin, and arctic sky](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/06-deepnorth-anywhere.jpg)
 
 *Deep North Anywhere painted at (+2400, -1600) with patched GPU shaders and full biome features.*
 
@@ -101,7 +115,7 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 Open the Studio, shape your world, click Send to Game — every layer lives in one shared browser project.
 
-![BetterWorlds Web Studio hub showing the full circular world disc, biome atlas, currents, and world size controls](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/07-studio-overview.png)
+![BetterWorlds Web Studio hub showing the full circular world disc, biome atlas, currents, and world size controls](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/07-studio-overview.png)
 
 *BetterWorlds Web Studio Overview with biomes, Frostspire Alps, Skyglass Tarn, ocean currents, and world-size tools.*
 
@@ -166,7 +180,7 @@ Open the Studio, shape your world, click Send to Game — every layer lives in o
 
 Press F7 in-game to open the BetterWorlds Studio window and sculpt terrain, paint biomes, or inspect live worldgen while standing in the world.
 
-![In-game F7 BetterWorlds Studio window open over a snowy Deep North landscape showing world profile and tabs](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/08-ingame-f7-studio.jpg)
+![In-game F7 BetterWorlds Studio window open over a snowy Deep North landscape showing world profile and tabs](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/08-ingame-f7-studio.jpg)
 
 *The in-game F7 Studio window (Menus v2.1) displaying live coordinates, worldgen status, and module tabs.*
 
@@ -198,7 +212,7 @@ Press F7 in-game to open the BetterWorlds Studio window and sculpt terrain, pain
 
 Shape spine ranges in **BetterMountains** with corridor width, peak altitude, ridge sharpness, rock cragginess, and a live 3D elevation inspector.
 
-![BetterMountains Spine Studio editing Frostspire Alps spine nodes with ridge sharpness, cragginess, and 3D elevation inspector](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/09-studio-mountains.jpg)
+![BetterMountains Spine Studio editing Frostspire Alps spine nodes with ridge sharpness, cragginess, and 3D elevation inspector](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/09-studio-mountains.jpg)
 
 *BetterMountains Spine Studio shaping the 8-point Frostspire Alps range with live slope and ridge controls.*
 
@@ -255,7 +269,7 @@ Shape spine ranges in **BetterMountains** with corridor width, peak altitude, ri
 
 Design elevated tarns and waterfall outlets in **BetterLakes**, with closed worldgen basin carving and a live basin fill preview.
 
-![BetterLakes Studio editing Skyglass Tarn at 78 m altitude with closed worldgen basin carving and waterfall outlet enabled](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.0/screenshots/10-studio-lakes.jpg)
+![BetterLakes Studio editing Skyglass Tarn at 78 m altitude with closed worldgen basin carving and waterfall outlet enabled](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.1/screenshots/10-studio-lakes.jpg)
 
 *BetterLakes Studio configuring Skyglass Tarn with closed basin carving, river outlet, and live basin preview.*
 
@@ -541,6 +555,7 @@ Copy the town's `placements.bcp` into `BepInEx/config/BetterWorlds/` (or send it
 | **Seasonality · Seasons by shudnal** | BetterWorlds reads the season from them when they are installed. |
 | **FireFront** | Rain from BetterWorlds' storms puts its fires out. |
 | **Expand World Size · Expand World Data** | Expand World Size lays the world out when it is installed, and Expand World Data is told the world's size (tested with Expand World Data 1.86 on Valheim 1.0.32; `BetterWorlds.Compat.dll` expands `Heightmap.s_tempBiomeWeights` and bridges `ZoneSystem.PlaceVegetation` so mixed custom biomes load cleanly). Biomes you paint are kept by name. Ordinary location counts are not multiplied when Expand World Data is installed. |
+| **HearthBelow** | Dig caves into the land you drew. Regenerating zones keeps them, and a cave with a home in it or next to it is never regenerated. Tested with HearthBelow 0.7.1. |
 | **BiomeUpgrade** | BetterWorlds is one of its hosts: it keeps a world's upgrade record in the world's folder and tells BiomeUpgrade which points your painted biome map decides. Optional. |
 | **VALtima** | Its compiled towns and roads are read as they are. |
 | **PlanBuild · Infinity Hammer · BuildShare** | Their blueprints build Towns. |
@@ -609,6 +624,7 @@ All safe to leave alone. They are in `BepInEx/config/com.wubarrk.betterworlds.cf
 |---|---|---|
 | ![ᛜ Ingwaz](https://img.shields.io/badge/-INGWAZ-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxTDkgN0w1IDEzTDEgN1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UxY2I4OCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D) | the seed, a thing complete |  |
 | ![ᛞ Dagaz](https://img.shields.io/badge/-DAGAZ-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D) | dawn, a new day |  |
+| ![ᛊ Sowilo](https://img.shields.io/badge/-SOWILO-4682b4?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNyAxTDIgNkw4IDhMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTliYWQ1IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B) | the sun, victory |  |
 | ![ᚾ Nauthiz](https://img.shields.io/badge/-NAUTHIZ-b8860b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxVjEzTTIgNUw4IDkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q3YmM3OCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D) | need, what must be |  |
 | ![ᚲ Kenaz](https://img.shields.io/badge/-KENAZ-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNOCAyTDMgN0w4IDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMWNiODgiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D) | the torch, light in the dark |  |
 | ![ᛏ Tiwaz](https://img.shields.io/badge/-TIWAZ-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxM1YxTTEgNUw1IDFMOSA1IiBmaWxsPSJub25lIiBzdHJva2U9IiNiZjgzODMiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D) | Tyr, law and justice |  |
@@ -618,7 +634,6 @@ All safe to leave alone. They are in `BepInEx/config/com.wubarrk.betterworlds.cf
 | ![ᛈ Perthro](https://img.shields.io/badge/-PERTHRO-b8860b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxVjEzTTMgMUw2IDRMOSAxTTMgMTNMNiAxMEw5IDEzIiBmaWxsPSJub25lIiBzdHJva2U9IiNkN2JjNzgiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D) | the lot cup, chance |  |
 | ![ᚱ Raidho](https://img.shields.io/badge/-RAIDHO-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMyAxM1YxTDggNEwzIDdMOCAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTFjYjg4IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B) | the ride, the road |  |
 | ![ᛉ Algiz](https://img.shields.io/badge/-ALGIZ-2e5e3a?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxM1YxTTUgNkwxIDJNNSA2TDkgMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGNhNjkyIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B) | the elk, protection |  |
-| ![ᛊ Sowilo](https://img.shields.io/badge/-SOWILO-5b2c83?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNyAxTDIgNkw4IDhMMyAxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTQ4YWJhIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B) | the sun, victory |  |
 | ![ᚺ Hagalaz](https://img.shields.io/badge/-HAGALAZ-1f4e79?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMiAxVjEzTTggMVYxM00yIDVMOCA5IiBmaWxsPSJub25lIiBzdHJva2U9IiM4MzlkYjUiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D) | hail, the storm |  |
 | ![ᛇ Eihwaz](https://img.shields.io/badge/-EIHWAZ-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxVjEzTTUgMUw4IDRNNSAxM0wyIDEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMWNiODgiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4%3D) | the yew, endurance |  |
 | ![ᚢ Uruz](https://img.shields.io/badge/-URUZ-b8860b?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMiAxM1YxTDggNVYxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDdiYzc4IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8%2BPC9zdmc%2B) | the aurochs, raw strength |  |

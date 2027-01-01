@@ -57,7 +57,7 @@ CHECK_STORE_TEXTS = FORGE.parent / "check_store_texts.py"
 
 # Directory names / patterns that never belong in the source archive.
 SOURCE_EXCLUDE_DIRS = {"bin", "obj", ".vs", ".git", ".idea", "node_modules", "hexdist", "upstream", "scratch",
-                       "__pycache__", "BUG REPORT v1", "BUG REPORT v1.0.1", "Bugs 102", "AUDIT v1.1.0", ".claude", ".agents"}
+                       "__pycache__", "BUG REPORT v1", "BUG REPORT v1.0.1", "Bugs 102", "AUDIT v1.1.0", ".claude", ".agents", "hb-autotest"}
 SOURCE_EXCLUDE_SUFFIXES = (".pyc", ".pyo", ".user", ".suo", ".log", ".tmp")
 
 
@@ -163,7 +163,7 @@ def source_archive_files():
 
 
 # tools/ entries that are not part of the player-facing Studio/ folder (they stay in the source zip).
-STUDIO_EXCLUDE = {"test-harness", "bw-autotest", "config", "pack_betterworlds.py"}
+STUDIO_EXCLUDE = {"test-harness", "bw-autotest", "hb-autotest", "config", "pack_betterworlds.py"}
 
 
 def studio_files():

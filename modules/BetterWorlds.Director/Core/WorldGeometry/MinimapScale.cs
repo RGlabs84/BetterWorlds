@@ -69,7 +69,8 @@ public static class MinimapScale
         map.m_pixelSize = PixelSize(map.m_pixelSize, Applied, target);
         Applied = target;
         WorldSize.Log.Info(FormattableString.Invariant($"The minimap's {map.m_textureSize} pixels are {map.m_pixelSize} m: they cover {Coverage(map.m_textureSize, map.m_pixelSize)} m."));
-        if (map.m_hasGenerated)
+        // (not when the world is left: the whole map would be drawn once more for nobody, from a biome grid that no longer fits, which ended in an error)
+        if (map.m_hasGenerated && !WorldLifecycle.Ending)
             map.ForceRegen();
     }
 

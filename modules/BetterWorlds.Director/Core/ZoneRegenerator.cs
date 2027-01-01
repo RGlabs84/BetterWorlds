@@ -1234,7 +1234,7 @@ public static class ZoneRegenerator
 
     /// <summary>
     /// Whether a terrain compiler's saved data holds any edit: vanilla's own (TCData: raised, lowered, levelled, painted vertices) or BetterWorlds' excess delta side table
-    /// (<see cref="TerrainCompExtras.ZdoKey"/>). Data that cannot be read counts as edits: keeping a compiler is the safe side.
+    /// (<see cref="TerrainCompExtras.ZdoKey"/>) or HearthBelow's caves (<see cref="HearthBelowBridge"/>). Data that cannot be read counts as edits: keeping a compiler is the safe side.
     /// </summary>
     internal static bool HasGroundEdits(ZDO zdo)
     {
@@ -1247,7 +1247,7 @@ public static class ZoneRegenerator
             if (TerrainCompData.HasEdits(raw)) return true;
         }
         byte[]? extra = zdo.GetByteArray(TerrainCompExtras.ZdoKey);
-        return extra != null && extra.Length > 0;
+        return (extra != null && extra.Length > 0) || HearthBelowBridge.HoldsDigs(zdo);
     }
 
     internal static ObjKind KindOf(ZDO zdo, ZDOID local, GameWorld.Listing? listing = null)
@@ -1255,7 +1255,7 @@ public static class ZoneRegenerator
         PrefabInfo info = InfoOf(zdo.GetPrefab());
         long creator = zdo.GetLong(ZDOVars.s_creator, 0L);
         ObjKind byName = info.Kind;
-        if (byName == ObjKind.Compiler) byName = ZoneRegenRules.CompilerKind(HasGroundEdits(zdo));
+        if (byName == ObjKind.Compiler) byName = ZoneRegenRules.CompilerKind(HasGroundEdits(zdo), HearthBelowBridge.HoldsDigs(zdo));
         else if (info.Ambiguous && listing != null)
         {
             // (a crop that grows wild as well as planted: the planter's mark when it has one, otherwise cultivated ground under it)

@@ -25,7 +25,7 @@ namespace BetterWorlds.Weather
     {
         public const string ModGUID = "com.wubarrk.betterworlds.weather";
         public const string ModName = "BetterWeather";
-        public const string ModVersion = "0.11.0";
+        public const string ModVersion = "0.11.1";
 
         /// <summary>Weather settings. Runtime only (no terrain involved), synced to clients.</summary>
         public const string ConfigFile = "weather.json";

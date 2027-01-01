@@ -49,6 +49,9 @@ internal static class WorldLifecycle
         }
     }
 
+    /// <summary>The world is being put away (its size goes back to vanilla's): nothing of it is worth drawing again.</summary>
+    internal static bool Ending { get; private set; }
+
     /// <summary><c>Game.Shutdown</c> Prefix, <c>ZNet.OnDestroy</c> Prefix, new-world init, plugin shutdown. Idempotent.</summary>
     internal static void Unload(string reason, bool keepServerProfile = false)
     {
@@ -71,7 +74,9 @@ internal static class WorldLifecycle
         finally
         {
             ResetStatics();
-            WorldConfigStore.EndWorld(keepServerProfile);
+            Ending = true;
+            try { WorldConfigStore.EndWorld(keepServerProfile); }
+            finally { Ending = false; }
         }
     }
 

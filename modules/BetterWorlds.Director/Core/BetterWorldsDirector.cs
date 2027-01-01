@@ -19,11 +19,13 @@ namespace BetterWorlds.Director.Core;
 // BiomeUpgrade (wubarrk.biomeupgrade) adds a custom Expand World Data biome (The Wastes) to a world, new or played, without changing explored ground. BetterWorlds is one of its hosts (it keeps the world's upgrade
 // state in the world's profile); the dependency is SOFT: BetterWorlds loads and plays exactly as before without it (see BiomeHost/BuBridge.cs for how no BiomeUpgrade type is touched in that case).
 [BepInDependency(BiomeHost.BuBridge.PluginGuid, BepInDependency.DependencyFlags.SoftDependency)]
+// HearthBelow digs caves into the ground BetterWorlds makes; loaded first when it is there, so HearthBelowBridge finds it.
+[BepInDependency(HearthBelowBridge.PluginGuid, BepInDependency.DependencyFlags.SoftDependency)]
 public class BetterWorldsDirector : BaseUnityPlugin
 {
     public const string Guid = "com.wubarrk.betterworlds";
     public const string Name = "BetterWorlds";
-    public const string Version = "0.12.0";
+    public const string Version = "0.12.1";
 
     public static BetterWorldsDirector? Instance { get; private set; }
     public static ManualLogSource? Log { get; private set; }
@@ -102,6 +104,7 @@ public class BetterWorldsDirector : BaseUnityPlugin
             BwSync.Init(Config);
             PoleClaims.Bind();
             ModCompat130.Run();
+            HearthBelowBridge.Install(harmony ?? new Harmony(Guid));
             WorldSize.Changed += _ => PoleOwners.Refresh();
 
             // Per-world config store (global templates + worlds/<name>_<uid>/ profiles), then the file watchers

@@ -26,7 +26,21 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 ---
 
-{{rune ᛞ | NEW IN {{version}} | ALPINE WORLDS, POLES ANYWHERE & BC PARITY | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | CAVES STAY CAVES | 8b1e1e}}
+
+**Made to live with Azumatt's HearthBelow: dig into the land you drew, move in, and keep it.**
+
+**Regenerating zones keeps the caves.** Tunnels dug with HearthBelow used to vanish when a zone was regenerated. Now they stay, also when the zone takes long to come back.
+
+**Cave homes are left alone.** A zone with caves is never regenerated while somebody's build or a tamed animal is in it or right next to it, whatever the admin ticks.
+
+**Smaller fixes.** Deep terrain edits survive when HearthBelow merges a zone's data, its cave weather goes before BetterWeather's, its dig keys rest while the F7 Studio is open, leaving a resized world no longer logs an error, and a hitch in the pole shader swap is gone.
+
+🔹 **Worlds and maps need nothing.** World generation is unchanged. Update the server and every player together.
+
+---
+
+{{rune ᛊ | ALPINE WORLDS & POLES ANYWHERE | PEAKS, TARNS, FALLS, ICE AND ASH | 4682b4}}
 
 **Full Better Continents parity on Valheim 1.0.32, realistic 5-octave alpine mountain ranges, closed worldgen lakes, animated waterfalls, and painted Ashlands or Deep North anywhere on the map.**
 
@@ -524,6 +538,7 @@ Copy the town's `placements.bcp` into `BepInEx/config/BetterWorlds/` (or send it
 | **Seasonality · Seasons by shudnal** | BetterWorlds reads the season from them when they are installed. |
 | **FireFront** | Rain from BetterWorlds' storms puts its fires out. |
 | **Expand World Size · Expand World Data** | Expand World Size lays the world out when it is installed, and Expand World Data is told the world's size (tested with Expand World Data 1.86 on Valheim 1.0.32; `BetterWorlds.Compat.dll` expands `Heightmap.s_tempBiomeWeights` and bridges `ZoneSystem.PlaceVegetation` so mixed custom biomes load cleanly). Biomes you paint are kept by name. Ordinary location counts are not multiplied when Expand World Data is installed. |
+| **HearthBelow** | Dig caves into the land you drew. Regenerating zones keeps them, and a cave with a home in it or next to it is never regenerated. Tested with HearthBelow 0.7.1. |
 | **BiomeUpgrade** | BetterWorlds is one of its hosts: it keeps a world's upgrade record in the world's folder and tells BiomeUpgrade which points your painted biome map decides. Optional. |
 | **VALtima** | Its compiled towns and roads are read as they are. |
 | **PlanBuild · Infinity Hammer · BuildShare** | Their blueprints build Towns. |

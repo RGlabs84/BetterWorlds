@@ -135,6 +135,7 @@ internal static class DesignPanel
         RegenSkipReason.WorldClosed => "world closed",
         RegenSkipReason.LocationInvalid => "location no longer fits the terrain",
         RegenSkipReason.LocationOverBuild => "location would be rebuilt over player builds",
+        RegenSkipReason.CaveHome => "caves somebody lives in",
         _ => reason.ToString()
     };
 

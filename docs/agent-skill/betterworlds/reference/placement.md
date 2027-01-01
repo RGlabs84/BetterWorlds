@@ -684,7 +684,7 @@ pipeline stages and the rebuild scheduler are described in `worlds-and-multiplay
   object is a dungeon interior only if it is above game Y 2500 **and** more than 3000 m above its zone's ground, so High Terrain peaks are not dungeons. **`ProtectRadius` (default 1, effective 0 to
   4)** also skips every zone within that many zones of a protector: with 1, the 3 x 3 zones around a build, ward or base. With
   include-protected only natural objects are reset; a zone whose location would be rebuilt over a protected object (`LocationOverBuild`) is
-  still skipped.
+  still skipped, and so is a zone with HearthBelow caves when a build or a tamed animal is in it or next to it (`CaveHome`).
 
 | Protected prefab group | Names |
 |---|---|
@@ -714,7 +714,7 @@ Skip reasons (`RegenSkipReason`): `NotGenerated` (never generated; it generates 
 the sector grid: zone ids -256 to 255 in the game's own sectors, `outside the game's sector grid (zone ids -256..255)`; wider in a large world, `outside the world's sector grid (zone ids <min>..<max>)`), `Protected` (a protector is here), `NearProtected` (one is within `ProtectRadius`), `LocationGroupProtected` (shares a
 location with a protected zone), `LocationInvalid` (a location no longer fits and the mode is `Skip`, or no spot; the detail reads like `<name> at
 (x, z): the biome is now Ocean and it needs Meadows`), `LocationOverBuild` (include-protected, but a location would be rebuilt over a build),
-`WorldClosed` (cancelled, stopped or world closed).
+`CaveHome` (HearthBelow caves with a build or a tamed animal in the zone or next to it; never reset, also with include-protected), `WorldClosed` (cancelled, stopped or world closed).
 
 `RegenReport` (on the ticket and `ZoneRegenerator.LastReport`; the log has `[ZoneRegenerator] <summary>`) counts `ZonesRequested`, `ZonesReset`,
 `ZonesSkipped` (<= 5000 listed), `ZonesPulledIn`, `ObjectsRemoved`, `ObjectsKept`, `LocationsUnplaced`, `LocationsMoved`, `LocationsMisfit`,

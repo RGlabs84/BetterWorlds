@@ -3,7 +3,7 @@
     <RootNamespace>BetterWorlds.Director</RootNamespace>
     <AssemblyName>BetterWorlds.Director</AssemblyName>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>0.12.0</Version>
+    <Version>0.12.1</Version>
     <Company>Wubarrk</Company>
   </PropertyGroup>
   <ItemGroup>

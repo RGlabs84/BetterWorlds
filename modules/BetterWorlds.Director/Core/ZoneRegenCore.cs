@@ -52,6 +52,11 @@ public enum RegenSkipReason
     LocationInvalid = 6,
     /// <summary>With "include protected": a location in the zone would be built again over something a player built (a protected object stands inside its circle).</summary>
     LocationOverBuild = 7,
+    /// <summary>
+    /// Caves (HearthBelow) are dug in the zone, and something a player built or a tamed animal is in it or in a zone next to it. Resetting a zone takes its ground away for a while, and a
+    /// cave comes back last: a home in it would stand on nothing. Never done, with or without "include protected".
+    /// </summary>
+    CaveHome = 8,
 }
 
 /// <summary>What happens to a placed location that no longer fits the new ground (see <see cref="RegenSkipReason.LocationInvalid"/>).</summary>
@@ -128,6 +133,8 @@ internal enum ObjKind
     /// zone's old heightmap, which a harmony patch repairs (ZoneRegenPatches.cs).
     /// </summary>
     Compiler = 512,
+    /// <summary>With Compiler: the zone's ground holds caves (HearthBelow).</summary>
+    Caves = 1024,
 }
 
 /// <summary>What one object is, to the game: the facts <see cref="ZoneRegenRules.Classify"/> needs.</summary>
@@ -287,7 +294,10 @@ internal static class ZoneRegenRules
         => y > InteriorHeight && (float.IsNaN(groundY) || y - groundY > InteriorAboveGround);
 
     /// <summary>A terrain compiler stays when it holds edits (a hoed field, a road, a lake bed, sculpting), and is an empty shell otherwise: the game remakes it when somebody works the ground there.</summary>
-    public static ObjKind CompilerKind(bool hasEdits) => hasEdits ? ObjKind.Compiler : ObjKind.None;
+    public static ObjKind CompilerKind(bool hasEdits, bool hasCaves = false) => hasCaves ? ObjKind.Compiler | ObjKind.Caves : hasEdits ? ObjKind.Compiler : ObjKind.None;
+
+    /// <summary>Somebody lives here: what protects a zone, and a tamed animal (it would fall when the cave's floor goes).</summary>
+    public static bool LivesHere(ObjKind kind, in RegenPolicy policy) => Protects(kind, policy) || (kind & ObjKind.Tamed) != 0;
 
     /// <summary>Never destroyed, in a zone that is reset.</summary>
     public static bool Survives(ObjKind kind)
@@ -860,6 +870,7 @@ internal sealed class RegenWork
     // Zones left alone (protected): creatures that walked into them are not hunted down.
     private readonly HashSet<ZoneId> keptZones = new HashSet<ZoneId>();
     private readonly Dictionary<ZoneId, bool> protectorCache = new Dictionary<ZoneId, bool>();
+    private readonly Dictionary<ZoneId, bool> homeCache = new Dictionary<ZoneId, bool>();
 
     /// <param name="atomic">Empty and finish each unit in one go with no frame in between (the save hook is unavailable, so a save could otherwise see half a unit). Used by tests as well.</param>
     /// <param name="previewOnly">Decide everything a run would (what is left alone and why, what would go, which locations would move) but touch nothing: use <see cref="PreviewSteps"/>.</param>
@@ -1048,6 +1059,41 @@ internal sealed class RegenWork
             }
         }
 
+        // 1b. a cave somebody lives in, or next door to (its roof and floor are this zone's ground): never
+        bool caves = false;
+        for (int i = 0; i < n && !caves; i++)
+            foreach (RegenObject o in lists[i]) if ((o.Kind & ObjKind.Caves) != 0) { caves = true; break; }
+        if (caves)
+        {
+            for (int i = 0; i < n; i++)
+                foreach (RegenObject o in lists[i])
+                    if (ZoneRegenRules.LivesHere(o.Kind, policy))
+                    {
+                        LeaveAlone(unit, unit.Zones[i], RegenSkipReason.CaveHome, "caves are dug here and somebody lives in the zone");
+                        yield break;
+                    }
+            foreach (ZoneId z in ZoneMath.Dilate(unit.Zones, 1))
+            {
+                if (!homeCache.TryGetValue(z, out bool home))
+                {
+                    IZoneListing listing = world.OpenListing(z);
+                    var piece = new List<RegenObject>();
+                    while (!home && listing.Next(piece, ListChunk) > 0)
+                    {
+                        foreach (RegenObject o in piece) if (ZoneRegenRules.LivesHere(o.Kind, policy)) { home = true; break; }
+                        piece.Clear();
+                        if (!home && budget.ClockSpent) yield return null;
+                    }
+                    homeCache[z] = home;
+                }
+                if (home)
+                {
+                    LeaveAlone(unit, unit.Zones[0], RegenSkipReason.CaveHome, "caves are dug here and somebody lives next to them, in zone " + z);
+                    yield break;
+                }
+            }
+        }
+
         // 2. with "include protected": a location that would be built again over a player's build is not touched (its zone is reset otherwise, the build stays,
         //    and the location's walls would come up around and through it)
         if (policy.IncludeProtected)
@@ -1179,7 +1225,7 @@ internal sealed class RegenWork
             {
                 reason = unit.Grouped && why == RegenSkipReason.Protected ? RegenSkipReason.LocationGroupProtected : why;
                 if (!unit.Grouped) text = detail;
-                else if (why == RegenSkipReason.LocationInvalid || why == RegenSkipReason.LocationOverBuild) text = "shares a location with zone " + holder + ": " + detail;
+                else if (why == RegenSkipReason.LocationInvalid || why == RegenSkipReason.LocationOverBuild || why == RegenSkipReason.CaveHome) text = "shares a location with zone " + holder + ": " + detail;
                 else text = "shares a location with zone " + holder + ", which holds protected objects";
             }
             result.Skipped.Add(new ZoneSkip(z, reason, text));
@@ -1349,7 +1395,7 @@ internal static class RegenText
             : "Zone regeneration finished in " + seconds.ToString("0.0", CultureInfo.InvariantCulture) + " s: " + Count(r.Reset.Count, "zone", "zones") + " reset, "
               + Count(r.Removed, "object", "objects") + " removed.";
         if (r.Kept > 0) text += " " + Count(r.Kept, "object stays", "objects stay") + " (players, what players built, tombstones, tamed animals, ground edits, item drops).";
-        int prot = 0, notGen = 0, other = 0, invalid = 0, overBuild = 0;
+        int prot = 0, notGen = 0, other = 0, invalid = 0, overBuild = 0, cave = 0;
         string invalidWhy = "";
         foreach (ZoneSkip s in r.Skipped)
         {
@@ -1361,6 +1407,7 @@ internal static class RegenText
                 if (invalidWhy.Length == 0) invalidWhy = s.Detail;
             }
             else if (s.Reason == RegenSkipReason.LocationOverBuild) overBuild++;
+            else if (s.Reason == RegenSkipReason.CaveHome) cave++;
             else other++;
         }
         if (prot > 0) text += " " + Count(prot, "zone was", "zones were") + " left alone: something a player built was in " + (prot == 1 ? "it" : "them") + (includeProtected ? "" : " (ask for 'include protected' to reset the natural objects there anyway)") + ".";
@@ -1369,6 +1416,7 @@ internal static class RegenText
                     + ": it would have been put back in the wrong biome, in the sea or on a cliff. Relocate it (ask to 'move locations that no longer fit': it moves to the nearest spot in its zone where it fits), restore the ground under it, or ask to place it anyway.";
         if (overBuild > 0)
             text += " " + Count(overBuild, "zone was", "zones were") + " left alone because a location there would have been built again over something a player built.";
+        if (cave > 0) text += " " + Count(cave, "zone was", "zones were") + " left alone because somebody lives in or next to the caves dug there (always, also with 'include protected').";
         if (notGen > 0) text += " " + Count(notGen, "zone was", "zones were") + " not generated yet (they generate with the current settings when somebody visits).";
         if (other > 0) text += " " + Count(other, "zone was", "zones were") + " skipped for other reasons (see the report).";
         if (pulledIn > 0) text += " " + Count(pulledIn, "zone was", "zones were") + " added because a location reaches into " + (pulledIn == 1 ? "it" : "them") + ".";
@@ -1387,18 +1435,20 @@ internal static class RegenText
             : "Preview: " + Count(r.Reset.Count, "zone", "zones") + " would be reset (" + r.PreviewLoadedZones.ToString("N0", CultureInfo.InvariantCulture) + " loaded now), "
               + Count(r.Removed, "object", "objects") + " removed (" + r.PreviewLoadedObjects.ToString("N0", CultureInfo.InvariantCulture) + " in loaded zones)"
               + (r.Kept > 0 ? ", " + Count(r.Kept, "object stays", "objects stay") : "") + ", about " + Duration(estimateSeconds) + ".";
-        int prot = 0, notGen = 0, invalid = 0, overBuild = 0, other = 0;
+        int prot = 0, notGen = 0, invalid = 0, overBuild = 0, other = 0, cave = 0;
         foreach (ZoneSkip s in r.Skipped)
         {
             if (s.Reason == RegenSkipReason.NotGenerated) notGen++;
             else if (s.Reason == RegenSkipReason.Protected || s.Reason == RegenSkipReason.NearProtected || s.Reason == RegenSkipReason.LocationGroupProtected) prot++;
             else if (s.Reason == RegenSkipReason.LocationInvalid) invalid++;
             else if (s.Reason == RegenSkipReason.LocationOverBuild) overBuild++;
+            else if (s.Reason == RegenSkipReason.CaveHome) cave++;
             else other++;
         }
         if (prot > 0) text += " " + Count(prot, "zone", "zones") + " would be left alone: something a player built is in or next to " + (prot == 1 ? "it" : "them") + ".";
         if (invalid > 0) text += " " + Count(invalid, "zone", "zones") + " would be left alone: the location in " + (invalid == 1 ? "it" : "them") + " no longer fits the ground.";
         if (overBuild > 0) text += " " + Count(overBuild, "zone", "zones") + " would be left alone: a location there would be built again over a player's build.";
+        if (cave > 0) text += " " + Count(cave, "zone", "zones") + " would be left alone: somebody lives in or next to the caves dug there.";
         if (other > 0) text += " " + Count(other, "zone", "zones") + " would be skipped for other reasons.";
         if (notGen > 0) text += " " + Count(notGen, "zone", "zones") + " not generated yet (nothing to reset).";
         if (pulledIn > 0) text += " " + Count(pulledIn, "zone", "zones") + " added because a location reaches into " + (pulledIn == 1 ? "it" : "them") + ".";

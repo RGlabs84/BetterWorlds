@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.12.1] - 2027-01-01 — Caves Stay Caves
+
+Made to live with Azumatt's HearthBelow (tested with 0.7.1). World generation is unchanged, and no map file needs a change.
+
+- Fixed: regenerating a zone deleted the caves HearthBelow had dug there when the zone held no hoe or paint edit. Digs now count as ground edits and stay.
+- Fixed: caves could stay filled in until a relog when a regenerated zone took long to come back.
+- Added: a zone with caves is never regenerated while a player's build or a tamed animal is in it or in a zone next to it, also not with *Include zones with player builds*. Before, a furnished cave could collapse. The report says which zones were left alone for this (`CaveHome`).
+- Fixed: edits deeper or higher than 8 m were cut to the game's own limit when HearthBelow merged duplicate terrain data of a zone.
+- Changed: deep underground, HearthBelow's cave ambience always goes before BetterWeather's forced or storm weather.
+- Changed: HearthBelow's dig controls rest while the F7 Studio is open (both use Left Alt).
+- Fixed: leaving a world of a size other than the game's own logged an error and drew the whole minimap once more for nothing.
+- Fixed: a hitch of 90 to 190 ms in the pole shader swap whenever new materials came in.
+
 ## [0.12.0] - 2026-12-19 — Better Continents Parity, Alpine Worlds & Poles Anywhere
 
 Full Better Continents 0.12.0 parity on Valheim 1.0.32 (client autotest 29/29 PASS), realistic 5-octave alpine mountain ranges, closed worldgen mountain lakes, animated waterfalls, Ashlands & Deep North Anywhere GPU shader relocation, and the `BetterWorlds.Compat.dll` preloader patcher.
