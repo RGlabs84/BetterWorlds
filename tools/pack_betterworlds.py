@@ -337,6 +337,10 @@ def main():
     if not compat_dll.is_file():
         fail(f"preloader patcher is missing (build BetterWorlds.sln in Release first): {compat_dll}")
     members["patchers/BetterWorlds.Compat.dll"] = compat_dll.read_bytes()
+    stamp = b"\x13BetterWorldsRelease" + bytes([len(version)]) + version.encode()       # the attribute's two strings, each with its length in front
+    unstamped = sorted(n for n, b in members.items() if n.endswith(".dll") and stamp not in b)
+    if unstamped:
+        fail(f"these DLLs do not name release {version} (BetterWorldsRelease in Directory.Build.targets; rebuild after changing it):\n  " + "\n  ".join(unstamped))
     studio = {name: p.read_bytes() for p, name in studio_files()}
     if not any(n == "Studio/index.html" for n in studio):
         fail("tools/index.html is missing: the Studio/ folder would be empty")

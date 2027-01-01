@@ -25,7 +25,7 @@ public class BetterWorldsDirector : BaseUnityPlugin
 {
     public const string Guid = "com.wubarrk.betterworlds";
     public const string Name = "BetterWorlds";
-    public const string Version = "0.12.1";
+    public const string Version = "0.12.2";
 
     public static BetterWorldsDirector? Instance { get; private set; }
     public static ManualLogSource? Log { get; private set; }

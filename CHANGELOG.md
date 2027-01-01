@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.12.2] - 2027-01-01 — Caves Stay Caves, Everywhere
+
+- Changed: every DLL now names the release it belongs to. The code is 0.12.1's; that version was only on Thunderstore and GitHub. Servers that check files by hash need the new set.
+
 ## [0.12.1] - 2027-01-01 — Caves Stay Caves
 
 Made to live with Azumatt's HearthBelow (tested with 0.7.1). World generation is unchanged, and no map file needs a change.

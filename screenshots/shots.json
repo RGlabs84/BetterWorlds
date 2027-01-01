@@ -51,9 +51,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "c026e449121c7804a9e70ee4693662ee9b68627924e4562d21edac6370841d14",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/02-alpine-ridge-tarn.jpg",
@@ -75,9 +75,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "783a47ae192241d727f87e060fe609125e7f7eec3c51a1622b4d373b2d88eef7",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/03-skyglass-tarn.jpg",
@@ -99,9 +99,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "b0a306d643a9524a0b50be9ef0805685017ceadb3e67fbe60a0469fdfc9e7dda",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/04-skyglass-waterfall.jpg",
@@ -123,9 +123,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "ebdea3454cb8c9e0ffafe86ff6d907b1593aea550da75916f7e3b855c3235ca3",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/05-ashlands-anywhere.jpg",
@@ -147,9 +147,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "d955fd581b921142fa4c18b65a9aa658202fbc221897f97beeb19d591d9924d5",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/06-deepnorth-anywhere.jpg",
@@ -171,9 +171,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "8f7885ac06cb1e9e2363a3c1781f3e53b2451f8ace62fc67aa52c257a673a436",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/07-studio-overview.png",
@@ -194,9 +194,9 @@
       "method": "hand",
       "sha256": "c6c454138b51bf69fd62a2273372a7dbb7d3a7fac12ec867163e3156765ee1c3",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/08-ingame-f7-studio.jpg",
@@ -218,9 +218,9 @@
       "rig": "tools/bw-autotest/run-autotest.ps1",
       "sha256": "06ece39f73803a00edd04d9f3adfffc29c03692545654a593a1e1b7a2d6aa9db",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/09-studio-mountains.jpg",
@@ -241,9 +241,9 @@
       "method": "hand",
       "sha256": "a1f09290f795cf08f8d170c40eb08174675829e323a755bf0be80abc8c12f91f",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     },
     {
       "file": "screenshots/10-studio-lakes.jpg",
@@ -264,9 +264,9 @@
       "method": "hand",
       "sha256": "10f5adb2776a217e23c3372209379998c2f0191f98d02cf276cbfc84bbc22851",
       "still_true_in": [
-        "0.12.1"
+        "0.12.2"
       ],
-      "still_true_note": "0.12.1 changes no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order and fixes."
+      "still_true_note": "0.12.1 and 0.12.2 change no world generation, shader, lake or Studio look; only zone regeneration rules, one weather order, fixes and a version mark."
     }
   ]
 }
