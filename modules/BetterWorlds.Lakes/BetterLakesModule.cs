@@ -184,7 +184,15 @@ namespace BetterWorlds.Lakes
             return list;
         }
 
-        public override void OnWorldInit(WorldGenerator worldGen) => RefreshLegacy(worldGen?.m_world);
+        public override void OnWorldInit(WorldGenerator worldGen)
+        {
+            World? world = worldGen?.m_world;
+            RefreshLegacy(world);
+            // A player who joins a server: the game starts ZoneSystem (OnWorldLoaded) BEFORE the server's world and files arrive, so the water could not
+            // start there and every lake, stream and fall stayed dry (New Dawn, 1 Jan 2027). Now the files are here: start it.
+            if (world == null || world.m_menu || !WorldConfigStore.InWorld || !WorldConfigStore.IsRemoteClient || WaterRuntime.Active || ZoneSystem.instance == null) return;
+            StartWater();
+        }
 
         /// <summary>A remote client may only learn that this is a Better Continents world once the generator exists: look again (twice per world, never per call).</summary>
         private static void RefreshLegacy(World? world)
@@ -201,6 +209,11 @@ namespace BetterWorlds.Lakes
         {
             if (!WorldConfigStore.InWorld) return;
             RefreshLegacy(WorldGenerator.instance?.m_world);
+            StartWater();
+        }
+
+        private static void StartWater()
+        {
             RiversDesign.LoadWorking();
             WaterRuntime.Start();                      // also on a dedicated server: it keeps the shapes for the clearing and decides the drain, but builds no water objects
             if (LakeRuntime.Bodies.Count > 0) Log.Info($"Spawned {LakeRuntime.Bodies.Count} disc lake(s).");

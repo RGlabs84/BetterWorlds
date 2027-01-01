@@ -8,10 +8,10 @@
     <AssemblyVersion>0.11.0.0</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
   </PropertyGroup>
-  <!-- Every DLL names the release it ships in, since 0.12.2: Hexium refuses a package that holds a DLL identical to a published one, our own included. So every release changes all of them
+  <!-- Every DLL names the release it ships in, since 0.12.3: Hexium refuses a package that holds a DLL identical to a published one, our own included. So every release changes all of them
        (a server that checks files by hash lists the whole set again). The packer checks that this is the manifest's version. -->
   <PropertyGroup>
-    <BetterWorldsRelease>0.12.2</BetterWorldsRelease>
+    <BetterWorldsRelease>0.12.3</BetterWorldsRelease>
   </PropertyGroup>
   <ItemGroup Condition="$(MSBuildProjectName.StartsWith('BetterWorlds.'))">
     <AssemblyMetadata Include="BetterWorldsRelease" Value="$(BetterWorldsRelease)" />
