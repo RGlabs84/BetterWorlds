@@ -4,7 +4,7 @@
 # 🌍 BetterWorlds
 
 ![ᛜ BETTERWORLDS · DRAW A WORLD, THEN WALK IN IT](https://img.shields.io/badge/BETTERWORLDS-DRAW_A_WORLD%2C_THEN_WALK_IN_IT-c9a227?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNNSAxTDkgN0w1IDEzTDEgN1oiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UxY2I4OCIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
-![VERSION · 0.12.2](https://img.shields.io/badge/VERSION-0.12.2-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
+![VERSION · 0.12.3](https://img.shields.io/badge/VERSION-0.12.3-8b1e1e?style=for-the-badge&labelColor=1b1b1b)
 ![CLIENT & SERVER · SAME VERSION ON BOTH](https://img.shields.io/badge/CLIENT_%26_SERVER-SAME_VERSION_ON_BOTH-1f4e79?style=for-the-badge&labelColor=1b1b1b)
 
 | 🧩 **14 + 1** | 📏 **100 km** | ⌨️ **F7** | 🏔️ **Alpine & Poles** |
@@ -17,7 +17,7 @@
 
 BetterWorlds is the successor to Better Continents: world generation for Valheim, built as fourteen modular plugins, a preloader compatibility patcher, and a Studio that runs in your browser. Sketch continents, build sculpted alpine mountain ranges, elevated mountain lakes, animated waterfalls, and painted Ashlands or Deep North anywhere on the map, steer ocean currents, and plot roads and towns — then send the whole design into your game with one click. Make the world as big as you dare: up to 200 km across.
 
-![Aerial panorama over Frostspire Alps snow ridges, pine slopes, and Skyglass Falls dropping into the bay](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/01-frostspire-alps-hero.jpg)
+![Aerial panorama over Frostspire Alps snow ridges, pine slopes, and Skyglass Falls dropping into the bay](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/01-frostspire-alps-hero.jpg)
 
 *Frostspire Alps, Skyglass Tarn, and Skyglass Falls sculpted in BetterWorlds Studio and rendered live in Valheim 1.0.32.*
 
@@ -25,17 +25,15 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 ---
 
-![ᛞ NEW IN 0.12.2 · CAVES STAY CAVES](https://img.shields.io/badge/NEW_IN_0.12.2-CAVES_STAY_CAVES-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
+![ᛞ NEW IN 0.12.3 · WATER FOR EVERYONE WHO JOINS](https://img.shields.io/badge/NEW_IN_0.12.3-WATER_FOR_EVERYONE_WHO_JOINS-8b1e1e?style=for-the-badge&labelColor=1b1b1b&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0xIC0xIDEyIDE2Ij48cGF0aCBkPSJNMSAyVjEyTDkgMlYxMkwxIDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2JmODM4MyIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg%3D%3D)
 
-**Made to live with Azumatt's HearthBelow: dig into the land you drew, move in, and keep it.**
+**Lakes, streams and waterfalls run for players who join a server now.** Their beds were there, but the water never came: only hosts and single player saw it. No map file or setting needs a change.
 
-**Regenerating zones keeps the caves.** Tunnels dug with HearthBelow used to vanish when a zone was regenerated. Now they stay, also when the zone takes long to come back.
+**Falling water falls.** Three layers leave the lip, speed up and break white on the way down, with spray and foam at the foot.
 
-**Cave homes are left alone.** A zone with caves is never regenerated while somebody's build or a tamed animal is in it or right next to it, whatever the admin ticks.
+**Also since 0.12.0: caves stay caves.** Made to live with Azumatt's HearthBelow. Regenerating zones keeps the tunnels you dug, and a zone with caves is never regenerated while somebody's build or a tamed animal is in it or right next to it.
 
-**Smaller fixes.** Deep terrain edits survive when HearthBelow merges a zone's data, its cave weather goes before BetterWeather's, its dig keys rest while the F7 Studio is open, leaving a resized world no longer logs an error, and a hitch in the pole shader swap is gone.
-
-🔹 **Worlds and maps need nothing.** World generation is unchanged. Update the server and every player together.
+🔹 **Worlds and maps need nothing.** World generation is unchanged. 0.12 servers and players mix, and the water shows for everyone on this version.
 
 ---
 
@@ -45,31 +43,31 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 **Realistic 5-octave alpine mountains.** Spine ranges now build layered ridged-multifractal terrain with domain-warped peaks, arêtes, cirques, talus aprons, and automatic alpine biome/snow transitions instead of smooth rounded domes.
 
-![Craggy snow-dusted Frostspire Alps ridge overlooking pine timberline, a mountain cave, and Skyglass Tarn](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/02-alpine-ridge-tarn.jpg)
+![Craggy snow-dusted Frostspire Alps ridge overlooking pine timberline, a mountain cave, and Skyglass Tarn](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/02-alpine-ridge-tarn.jpg)
 
 *Layered 5-octave ridged multifractal peaks and spurs shaped from a BetterMountains spine range.*
 
 **Closed alpine lakes.** Checking *Carve closed natural basin at worldgen* sculpts a sealed rock bowl with an unbroken rim directly during world generation so elevated tarns hold water naturally without leaking over cliff edges.
 
-![Turquoise Skyglass Tarn lake seated inside a carved rocky alpine basin ringed by snow pines](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/03-skyglass-tarn.jpg)
+![Turquoise Skyglass Tarn lake seated inside a carved rocky alpine basin ringed by snow pines](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/03-skyglass-tarn.jpg)
 
 *Skyglass Tarn at Y108 held inside a worldgen-carved natural rock basin with clean beds.*
 
 **Animated waterfalls and plunge pools.** Streams and lake outlets drop over steep ledges as multi-metre animated waterfalls with foam, mist, sound, and foaming plunge pools carved into the gorge below.
 
-![Skyglass Falls waterfall plunging 38 metres past snow pines into a misty gorge plunge pool](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/04-skyglass-waterfall.jpg)
+![Skyglass Falls waterfall plunging 38 metres past snow pines into a misty gorge plunge pool](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/04-skyglass-waterfall.jpg)
 
 *Skyglass Falls dropping 38 metres from Skyglass Tarn to the valley floor with mist and foam.*
 
 **Ashlands Anywhere.** Paint Ashlands in any quadrant of the map and enable `[Poles] Pole Shader Swap (experimental)` + `Pole Shader Regions` to relocate GPU terrain/object shaders, volcanic ash atmosphere, heat hazards, and Charred Fortresses wherever you painted them.
 
-![Painted Ashlands region in the northwest quadrant with Charred Fortress, green sky beam, and ash haze](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/05-ashlands-anywhere.jpg)
+![Painted Ashlands region in the northwest quadrant with Charred Fortress, green sky beam, and ash haze](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/05-ashlands-anywhere.jpg)
 
 *Ashlands Anywhere painted at (-2400, +1600) with patched GPU shaders, atmosphere, and fortress spawns.*
 
 **Deep North Anywhere.** Paint Deep North anywhere on the disc to bring arctic snow paint, patched GPU snow shaders, frost atmosphere, cabins, and Deep North dungeons outside the northern pole ring.
 
-![Painted Deep North region in the southeast quadrant with snow-laden pines, cabin, and arctic sky](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/06-deepnorth-anywhere.jpg)
+![Painted Deep North region in the southeast quadrant with snow-laden pines, cabin, and arctic sky](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/06-deepnorth-anywhere.jpg)
 
 *Deep North Anywhere painted at (+2400, -1600) with patched GPU shaders and full biome features.*
 
@@ -115,7 +113,7 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 Open the Studio, shape your world, click Send to Game — every layer lives in one shared browser project.
 
-![BetterWorlds Web Studio hub showing the full circular world disc, biome atlas, currents, and world size controls](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/07-studio-overview.png)
+![BetterWorlds Web Studio hub showing the full circular world disc, biome atlas, currents, and world size controls](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/07-studio-overview.png)
 
 *BetterWorlds Web Studio Overview with biomes, Frostspire Alps, Skyglass Tarn, ocean currents, and world-size tools.*
 
@@ -180,7 +178,7 @@ Open the Studio, shape your world, click Send to Game — every layer lives in o
 
 Press F7 in-game to open the BetterWorlds Studio window and sculpt terrain, paint biomes, or inspect live worldgen while standing in the world.
 
-![In-game F7 BetterWorlds Studio window open over a snowy Deep North landscape showing world profile and tabs](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/08-ingame-f7-studio.jpg)
+![In-game F7 BetterWorlds Studio window open over a snowy Deep North landscape showing world profile and tabs](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/08-ingame-f7-studio.jpg)
 
 *The in-game F7 Studio window (Menus v2.1) displaying live coordinates, worldgen status, and module tabs.*
 
@@ -212,7 +210,7 @@ Press F7 in-game to open the BetterWorlds Studio window and sculpt terrain, pain
 
 Shape spine ranges in **BetterMountains** with corridor width, peak altitude, ridge sharpness, rock cragginess, and a live 3D elevation inspector.
 
-![BetterMountains Spine Studio editing Frostspire Alps spine nodes with ridge sharpness, cragginess, and 3D elevation inspector](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/09-studio-mountains.jpg)
+![BetterMountains Spine Studio editing Frostspire Alps spine nodes with ridge sharpness, cragginess, and 3D elevation inspector](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/09-studio-mountains.jpg)
 
 *BetterMountains Spine Studio shaping the 8-point Frostspire Alps range with live slope and ridge controls.*
 
@@ -269,7 +267,7 @@ Shape spine ranges in **BetterMountains** with corridor width, peak altitude, ri
 
 Design elevated tarns and waterfall outlets in **BetterLakes**, with closed worldgen basin carving and a live basin fill preview.
 
-![BetterLakes Studio editing Skyglass Tarn at 78 m altitude with closed worldgen basin carving and waterfall outlet enabled](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.2/screenshots/10-studio-lakes.jpg)
+![BetterLakes Studio editing Skyglass Tarn at 78 m altitude with closed worldgen basin carving and waterfall outlet enabled](https://raw.githubusercontent.com/RGlabs84/BetterWorlds/v0.12.3/screenshots/10-studio-lakes.jpg)
 
 *BetterLakes Studio configuring Skyglass Tarn with closed basin carving, river outlet, and live basin preview.*
 

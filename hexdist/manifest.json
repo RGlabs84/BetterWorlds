@@ -1,6 +1,6 @@
 {
     "name": "BetterWorlds",
-    "version_number": "0.12.2",
+    "version_number": "0.12.3",
     "website_url": "https://ravenirongames.com/",
     "description": "Modular Valheim world generation: mountains, lakes, oceans, routes, towns, locations, vegetation, spawns and weather, per-world configs and a browser Studio. Successor to Better Continents; reads its heightmap and biomemap PNGs.",
     "dependencies": [

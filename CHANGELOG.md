@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.12.3] - 2027-01-01 — Water for Everyone Who Joins
+
+- Fixed: lakes, streams and waterfalls from `lakes.json` and `rivers.json` stayed dry for every player who joined a server. Their beds were carved, but the water never started, because the game begins loading the map before the server's files arrive. Hosts and single player always had it.
+- Changed: waterfalls look like falling water. Three sheets thrown clear of the rock, speeding up and breaking white on the way down, with spray and churning foam at the foot. The old single sheet never moved.
+- No world generation, map file or setting changed. 0.12.x servers and players mix; the water shows for players on 0.12.3.
+
 ## [0.12.2] - 2027-01-01 — Caves Stay Caves, Everywhere
 
 - Changed: every DLL now names the release it belongs to. The code is 0.12.1's; that version was only on Thunderstore and GitHub. Servers that check files by hash need the new set.

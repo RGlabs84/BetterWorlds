@@ -26,17 +26,15 @@ In the game the world stays soft until you call it done. Press **F7** and keep g
 
 ---
 
-{{rune ᛞ | NEW IN {{version}} | CAVES STAY CAVES | 8b1e1e}}
+{{rune ᛞ | NEW IN {{version}} | WATER FOR EVERYONE WHO JOINS | 8b1e1e}}
 
-**Made to live with Azumatt's HearthBelow: dig into the land you drew, move in, and keep it.**
+**Lakes, streams and waterfalls run for players who join a server now.** Their beds were there, but the water never came: only hosts and single player saw it. No map file or setting needs a change.
 
-**Regenerating zones keeps the caves.** Tunnels dug with HearthBelow used to vanish when a zone was regenerated. Now they stay, also when the zone takes long to come back.
+**Falling water falls.** Three layers leave the lip, speed up and break white on the way down, with spray and foam at the foot.
 
-**Cave homes are left alone.** A zone with caves is never regenerated while somebody's build or a tamed animal is in it or right next to it, whatever the admin ticks.
+**Also since 0.12.0: caves stay caves.** Made to live with Azumatt's HearthBelow. Regenerating zones keeps the tunnels you dug, and a zone with caves is never regenerated while somebody's build or a tamed animal is in it or right next to it.
 
-**Smaller fixes.** Deep terrain edits survive when HearthBelow merges a zone's data, its cave weather goes before BetterWeather's, its dig keys rest while the F7 Studio is open, leaving a resized world no longer logs an error, and a hitch in the pole shader swap is gone.
-
-🔹 **Worlds and maps need nothing.** World generation is unchanged. Update the server and every player together.
+🔹 **Worlds and maps need nothing.** World generation is unchanged. 0.12 servers and players mix, and the water shows for everyone on this version.
 
 ---
 

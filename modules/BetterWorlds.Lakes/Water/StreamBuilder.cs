@@ -28,6 +28,11 @@ namespace BetterWorlds.Lakes.Water
             public readonly List<WaterVolume> Volumes = new List<WaterVolume>();
             public readonly List<Material> Sheets = new List<Material>();
             public readonly List<Vector3> SheetMiddles = new List<Vector3>();
+            public readonly List<float> SheetRates = new List<float>();
+            public readonly List<Color> SheetTints = new List<Color>();
+            public readonly List<Mesh> SheetMeshes = new List<Mesh>();
+            public readonly List<Vector2[]> SheetUvs = new List<Vector2[]>();         // as laid; SheetNow is what is sent each frame
+            public readonly List<Vector2[]> SheetNow = new List<Vector2[]>();
             public readonly List<ParticleSystem> Mists = new List<ParticleSystem>();
             public readonly List<float> MistDrops = new List<float>();
             public Material? MistMat;
@@ -44,7 +49,8 @@ namespace BetterWorlds.Lakes.Water
 
         private static readonly Dictionary<string, StreamRt> Streams = new Dictionary<string, StreamRt>();
         private static Shader? sheetShader;
-        private static Texture2D? sheetTex, mistTex;
+        private static Texture2D? mistTex;
+        private static Texture2D[]? sheetTexs;
         private static float scroll;
         private static bool dead, loggedFirst;
 
@@ -88,9 +94,9 @@ namespace BetterWorlds.Lakes.Water
         public static void Reset()
         {
             ClearAll();
-            if (sheetTex != null) UnityEngine.Object.Destroy(sheetTex);
+            if (sheetTexs != null) foreach (Texture2D t in sheetTexs) if (t != null) UnityEngine.Object.Destroy(t);
             if (mistTex != null) UnityEngine.Object.Destroy(mistTex);
-            sheetTex = mistTex = null;
+            sheetTexs = null; mistTex = null;
             sheetShader = null;
             dead = false;
             loggedFirst = false;
@@ -101,7 +107,7 @@ namespace BetterWorlds.Lakes.Water
         {
             foreach (WaterVolume wv in c.Volumes) { if (wv == null) continue; WaterAccess.Tiles.Remove(wv); WaterAccess.CollisionOnly.Remove(wv); }
             foreach (UnityEngine.Object o in c.Owned) if (o != null) UnityEngine.Object.Destroy(o);
-            c.Owned.Clear(); c.Volumes.Clear(); c.Sheets.Clear(); c.SheetMiddles.Clear(); c.Mists.Clear(); c.MistDrops.Clear();
+            c.Owned.Clear(); c.Volumes.Clear(); c.Sheets.Clear(); c.SheetMiddles.Clear(); c.SheetRates.Clear(); c.SheetTints.Clear(); c.SheetMeshes.Clear(); c.SheetUvs.Clear(); c.SheetNow.Clear(); c.Mists.Clear(); c.MistDrops.Clear();
             c.Sound = null; c.MistMat = null;
             c.Built = false;
         }
@@ -174,11 +180,7 @@ namespace BetterWorlds.Lakes.Water
                     if (!inChunk || plan.NoFalls) continue;
                     float width = plan.Width[foot];
                     PlungePool(c, plan, foot, run.Value, width, tpl);
-                    if (c.MistMat == null)
-                    {
-                        c.MistMat = new Material(sheetShader!) { mainTexture = mistTex };
-                        c.Owned.Add(c.MistMat);
-                    }
+                    EnsureMistMaterial(c);
                     var at = new Vector3(plan.Points[foot].x, plan.Surface[foot] + 0.3f, plan.Points[foot].z);
                     AddMist(c, at, run.Value, width, plan.Id);
                     if (run.Value > biggest) { biggest = run.Value; loudest = at; }
@@ -341,58 +343,161 @@ namespace BetterWorlds.Lakes.Water
 
         // ------------------------------------------------------------------ falls
 
-        /// <summary>A steep stretch: falling water, white where steep, its texture scrolling down.</summary>
+        /// <summary>
+        /// A steep stretch: water thrown off the lip in a curve, clear of the rock, drawn as three ragged sheets (body, threads, clumps) and a falling spray.
+        /// The pattern is laid by TIME OF FALL, not by length: scrolled at a steady rate it speeds up and stretches on the way down, as falling water does.
+        /// </summary>
         private static void BuildFall(ChunkRt c, StreamPlan plan, int a, int e, float width, float lift)
         {
             Vector3[] pts = plan.Points;
-            int m = e - a + 1;
-            var verts = new Vector3[m * 2];
-            var uvs = new Vector2[m * 2];
-            var cols = new Color[m * 2];
-            var tris = new int[(m - 1) * 6];
-            float v = 0f;
-            var lifted = new Vector3[m];
-            for (int k = 0; k < m; k++)
+            Vector3 top = new Vector3(pts[a].x, plan.Surface[a], pts[a].z), foot = new Vector3(pts[e].x, plan.Surface[e], pts[e].z);
+            float length = 0f;
+            var along = new float[e - a + 1];
+            for (int i = a + 1; i <= e; i++) { length += new Vector2(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z).magnitude; along[i - a] = length; }
+            float drop = Mathf.Max(0.5f, top.y - foot.y);
+            int m = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(length * length + drop * drop) / 0.8f), 6, 120) + 1;
+            var mid = new Vector3[m];
+            for (int k = 0, i = a; k < m; k++)
             {
-                int i = a + k;
-                float y = k == 0 || k == m - 1 ? plan.Surface[i] : pts[i].y + lift;
-                lifted[k] = new Vector3(pts[i].x, Mathf.Max(y, plan.Surface[i] - 50f), pts[i].z);
+                float t = k / (float)(m - 1), at = t * length;
+                while (i < e - 1 && along[i - a + 1] < at) i++;
+                float part = Mathf.Clamp01((at - along[i - a]) / Mathf.Max(0.01f, along[i - a + 1] - along[i - a]));
+                Vector3 g = Vector3.Lerp(pts[i], pts[i + 1], part);
+                float arc = top.y - drop * t * t;                                 // thrown level off the lip: a parabola, above the straight line down
+                float y = k == 0 || k == m - 1 ? arc : Mathf.Max(arc, g.y + lift);
+                mid[k] = new Vector3(g.x, y, g.z);
             }
+            var time = new float[m];
+            float gravity = Mathf.Max(5f, Mathf.Abs(Physics.gravity.y));
+            for (int k = 1; k < m; k++)
+            {
+                float speed = Mathf.Sqrt(9f + 2f * gravity * 0.6f * Mathf.Max(0f, top.y - (mid[k].y + mid[k - 1].y) / 2f));
+                time[k] = time[k - 1] + Vector3.Distance(mid[k], mid[k - 1]) / speed;
+            }
+            //          width, out,  bulge, tiles across, tiles a second, tint,                                  which texture
+            AddSheet(c, plan.Id, a, mid, time, width * 1.00f, 0.00f, 0.05f, 1.0f, 0.55f, new Color(0.66f, 0.80f, 0.88f, 0.80f), 0);
+            AddSheet(c, plan.Id, a, mid, time, width * 0.96f, 0.22f, 0.09f, 1.6f, 0.80f, new Color(0.92f, 0.97f, 1.00f, 0.95f), 1);
+            AddSheet(c, plan.Id, a, mid, time, width * 1.06f, 0.50f, 0.13f, 1.0f, 1.05f, new Color(1.00f, 1.00f, 1.00f, 0.70f), 2);
+            if (drop >= 3f) AddSpray(c, plan.Id, top, mid[Mathf.Min(m - 1, 3)] - top, foot, width, drop, time[m - 1]);
+            c.Falls++;
+        }
+
+        private static void AddSheet(ChunkRt c, string id, int a, Vector3[] mid, float[] time, float width, float outward, float bulge, float tilesAcross, float rate, Color tint, int layer)
+        {
+            const int cols = 11;
+            int m = mid.Length;
+            var verts = new Vector3[m * cols]; var uvs = new Vector2[m * cols]; var colors = new Color[m * cols]; var tris = new int[(m - 1) * (cols - 1) * 6];
+            float total = Mathf.Max(0.01f, time[m - 1]);
             for (int k = 0; k < m; k++)
             {
-                Vector3 t = lifted[Mathf.Min(k + 1, m - 1)] - lifted[Mathf.Max(k - 1, 0)];
+                Vector3 t = mid[Mathf.Min(k + 1, m - 1)] - mid[Mathf.Max(k - 1, 0)];
                 var side = new Vector3(-t.z, 0f, t.x);
                 side = side.sqrMagnitude > 1e-6f ? side.normalized : Vector3.right;
-                float steep = 1f;
-                if (k > 0)
+                Vector3 normal = Vector3.Cross(t.normalized, side);
+                if (normal.y < 0f) normal = -normal;
+                float down = k / (float)(m - 1), fell = time[k] / total;
+                float open = Mathf.SmoothStep(0f, 1f, Mathf.Min(down * 5f, (1f - down) * 12f + 0.25f));      // tight on the lip, loose in the air
+                float half = width * 0.5f * Mathf.Lerp(0.92f, 1.10f, fell);                                   // the sheet spreads as it falls
+                for (int x = 0; x < cols; x++)
                 {
-                    float seg = Vector3.Distance(lifted[k - 1], lifted[k]);
-                    steep = Mathf.Clamp01((lifted[k - 1].y - lifted[k].y) / Mathf.Max(0.01f, seg));
-                    v += seg / TileM / (1f + 3f * steep);       // steep water runs faster: fewer texture tiles per metre
-                }
-                verts[k * 2] = lifted[k] - side * (width / 2f); verts[k * 2 + 1] = lifted[k] + side * (width / 2f);
-                uvs[k * 2] = new Vector2(0f, v); uvs[k * 2 + 1] = new Vector2(1f, v);
-                // white foam where it falls, clearer and greyer where it eases off
-                Color col = Color.Lerp(new Color(0.62f, 0.70f, 0.74f, 0.45f), new Color(1f, 1f, 1f, 1f), steep);
-                cols[k * 2] = col; cols[k * 2 + 1] = col;
-                if (k < m - 1)
-                {
-                    int q = k * 6, r = k * 2;
-                    tris[q] = r; tris[q + 1] = r + 2; tris[q + 2] = r + 1;
-                    tris[q + 3] = r + 1; tris[q + 4] = r + 2; tris[q + 5] = r + 3;
+                    float u = x / (float)(cols - 1), s1 = u * 2f - 1f;
+                    float ripple = (Mathf.PerlinNoise(u * 3.3f + layer * 7.7f, time[k] * 2.3f + layer * 3.1f) - 0.5f) * width * 0.16f;
+                    float push = (outward + width * bulge * (1f - s1 * s1) + ripple * fell) * open;
+                    verts[k * cols + x] = mid[k] + side * (s1 * half) + normal * push;
+                    uvs[k * cols + x] = new Vector2(u * tilesAcross, time[k] * rate + layer * 0.37f);
+                    // glassy where it bends over the lip, white once it has broken up
+                    float white = Mathf.Clamp01(fell * 2.2f);
+                    Color col = Color.Lerp(new Color(0.55f, 0.72f, 0.80f, layer == 0 ? 0.75f : 0.25f), Color.white, white);
+                    col.a *= Mathf.Clamp01((1f - down) * 14f + 0.35f) * (layer == 2 ? Mathf.Clamp01(fell * 1.8f) : 1f);
+                    colors[k * cols + x] = col;
+                    if (k < m - 1 && x < cols - 1)
+                    {
+                        int q = (k * (cols - 1) + x) * 6, p = k * cols + x;
+                        tris[q] = p; tris[q + 1] = p + cols; tris[q + 2] = p + 1;
+                        tris[q + 3] = p + 1; tris[q + 4] = p + cols; tris[q + 5] = p + cols + 1;
+                    }
                 }
             }
-            var mesh = new Mesh { name = $"betterlakes_stream_{plan.Id}_fall{a}", vertices = verts, uv = uvs, colors = cols, triangles = tris };
+            var mesh = new Mesh { name = $"betterlakes_stream_{id}_fall{a}_{layer}", vertices = verts, uv = uvs, colors = colors, triangles = tris };
+            mesh.MarkDynamic();
             mesh.RecalculateBounds();
             c.Owned.Add(mesh);
             var go = new GameObject(mesh.name);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mat = new Material(sheetShader!) { mainTexture = sheetTex };
-            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            var mat = new Material(sheetShader!) { mainTexture = sheetTexs![layer] };
+            c.SheetMeshes.Add(mesh); c.SheetUvs.Add(uvs); c.SheetNow.Add((Vector2[])uvs.Clone());
+            mat.renderQueue += layer;
+            MeshRenderer mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             c.Owned.Add(mat); c.Owned.Add(go);
-            c.Sheets.Add(mat);
-            c.SheetMiddles.Add(lifted[m / 2]);
-            c.Falls++;
+            c.Sheets.Add(mat); c.SheetRates.Add(rate); c.SheetTints.Add(tint);
+            c.SheetMiddles.Add(mid[m / 2]);
+        }
+
+        /// <summary>Water that comes loose at the lip and falls beside and in front of the sheets, and the churn where it lands.</summary>
+        private static void AddSpray(ChunkRt c, string id, Vector3 top, Vector3 dir, Vector3 foot, float width, float drop, float fall)
+        {
+            EnsureMistMaterial(c);
+            Vector3 flat = new Vector3(foot.x - top.x, 0f, foot.z - top.z);
+            float gravity = Mathf.Max(5f, Mathf.Abs(Physics.gravity.y)), air = Mathf.Sqrt(2f * drop / gravity);
+            Quaternion look = flat.sqrMagnitude > 0.01f ? Quaternion.LookRotation(flat.normalized) : Quaternion.identity;
+            ParticleSystem ps = NewParticles(c, $"betterlakes_stream_{id}_spray", top + Vector3.up * 0.15f, look, 420);
+            ParticleSystem.MainModule main = ps.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(air * 0.75f, air * 1.02f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(flat.magnitude / air * 0.85f, flat.magnitude / air * 1.20f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.10f, 0.42f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.30f), new Color(0.85f, 0.94f, 1f, 0.65f));
+            main.gravityModifier = 1f;
+            ParticleSystem.ShapeModule shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(width * 1.02f, 0.25f, 0.5f); shape.randomDirectionAmount = 0.05f;
+            ParticleSystemRenderer pr = ps.GetComponent<ParticleSystemRenderer>();
+            pr.renderMode = ParticleSystemRenderMode.Stretch; pr.velocityScale = 0.07f; pr.lengthScale = 2.2f;
+            c.Mists.Add(ps); c.MistDrops.Add(-Mathf.Min(150f, 40f + width * 7f));
+            SetMistRate(ps, c.MistDrops[c.MistDrops.Count - 1]);
+            ps.Play();
+
+            ParticleSystem churn = NewParticles(c, $"betterlakes_stream_{id}_churn", foot + Vector3.up * 0.12f, Quaternion.identity, 120);
+            main = churn.main;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 2.0f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 2.0f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.2f, 3.2f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new Color(1f, 1f, 1f, 0.42f);
+            main.gravityModifier = 0f;
+            shape = churn.shape;
+            shape.shapeType = ParticleSystemShapeType.Hemisphere; shape.radius = width * 0.45f; shape.rotation = new Vector3(-90f, 0f, 0f);
+            ParticleSystem.ColorOverLifetimeModule fade = churn.colorOverLifetime;
+            fade.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                         new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            fade.color = grad;
+            c.Mists.Add(churn); c.MistDrops.Add(-Mathf.Min(45f, 14f + width * 2f));
+            SetMistRate(churn, c.MistDrops[c.MistDrops.Count - 1]);
+            churn.Play();
+        }
+
+        private static ParticleSystem NewParticles(ChunkRt c, string name, Vector3 at, Quaternion look, int max)
+        {
+            var go = new GameObject(name);
+            go.transform.position = at; go.transform.rotation = look;
+            c.Owned.Add(go);
+            ParticleSystem ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            ParticleSystem.MainModule main = ps.main;
+            main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = max;
+            ParticleSystemRenderer r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = c.MistMat; r.sortMode = ParticleSystemSortMode.Distance;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return ps;
+        }
+
+        private static void EnsureMistMaterial(ChunkRt c)
+        {
+            if (c.MistMat != null) return;
+            c.MistMat = new Material(sheetShader!) { mainTexture = mistTex };
+            c.MistMat.renderQueue += 3;
+            c.Owned.Add(c.MistMat);
         }
 
         private static void AddMist(ChunkRt c, Vector3 at, float drop, float width, string id)
@@ -425,7 +530,7 @@ namespace BetterWorlds.Lakes.Water
         private static void SetMistRate(ParticleSystem ps, float drop)
         {
             ParticleSystem.EmissionModule em = ps.emission;
-            em.rateOverTime = WaterSettings.MistAmount * Mathf.Min(40f, 2f + drop);
+            em.rateOverTime = drop < 0f ? Mathf.Min(1.5f, WaterSettings.MistAmount) * -drop : WaterSettings.MistAmount * Mathf.Min(40f, 2f + drop);   // below zero: a plain rate (spray, churn)
         }
 
         private static void EnsureAssets()
@@ -439,7 +544,7 @@ namespace BetterWorlds.Lakes.Water
                 }
                 if (sheetShader == null) throw new InvalidOperationException("no shader for the falls");
             }
-            if (sheetTex == null) sheetTex = SheetTexture();
+            if (sheetTexs == null) sheetTexs = new[] { SheetTexture(0), SheetTexture(1), SheetTexture(2) };
             if (mistTex == null)
             {
                 const int size = 64;
@@ -456,28 +561,37 @@ namespace BetterWorlds.Lakes.Water
             }
         }
 
-        /// <summary>Foam streaks: bright bands that break up, see-through between them, fading at both edges; seamless up and down.</summary>
-        private static Texture2D SheetTexture()
+        /// <summary>One sheet's water, seamless up and down, with ragged edges. 0: the body, soft and nearly closed. 1: fine threads. 2: loose white clumps with air between them.</summary>
+        private static Texture2D SheetTexture(int layer)
         {
-            const int w = 64, h = 256;
-            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat };
+            const int w = 128, h = 256;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+            var px = new Color[w * h];
             for (int y = 0; y < h; y++)
+            {
+                float t = y / (float)h;
                 for (int x = 0; x < w; x++)
                 {
                     float u = x / (float)(w - 1);
-                    float edge = Mathf.Clamp01(Mathf.Min(u, 1f - u) * 6f);
-                    float t = y / (float)h;
-                    float n = Mathf.Lerp(Band(x, y), Band(x, y - h), t);
-                    float foam = Mathf.Clamp01((Mathf.Lerp(Mathf.PerlinNoise(x * 0.9f, y * 0.11f), Mathf.PerlinNoise(x * 0.9f, (y - h) * 0.11f), t) - 0.55f) * 4f);
-                    float streak = Mathf.Clamp01((n - 0.35f) * 2.2f);
-                    float a = edge * Mathf.Clamp01(0.12f + 0.75f * streak + 0.5f * foam);
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                    float n = Mathf.Lerp(Water(layer, x, y), Water(layer, x, y - h), t);
+                    float rag = Mathf.Lerp(Mathf.PerlinNoise(y * 0.045f + 20f * layer, u < 0.5f ? 3.3f : 9.1f), Mathf.PerlinNoise((y - h) * 0.045f + 20f * layer, u < 0.5f ? 3.3f : 9.1f), t);
+                    float edge = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Min(u, 1f - u) - 0.10f * rag) * (layer == 1 ? 14f : 9f)));
+                    float al = layer == 0 ? 0.50f + 0.50f * Mathf.Clamp01((n - 0.30f) * 2.0f)
+                             : layer == 1 ? Mathf.Clamp01((n - 0.47f) * 4.5f)
+                                          : Mathf.Clamp01((n - 0.52f) * 5.0f);
+                    float shade = layer == 0 ? Mathf.Lerp(0.72f, 1f, Mathf.Clamp01((n - 0.25f) * 1.8f)) : 1f;
+                    px[y * w + x] = new Color(shade, shade, shade, edge * al);
                 }
+            }
+            tex.SetPixels(px);
             tex.Apply(true);
             return tex;
         }
 
-        private static float Band(int x, float y) => Mathf.PerlinNoise(x * 0.18f + 3.1f, y * 0.012f) * 0.7f + Mathf.PerlinNoise(x * 0.6f + 11f, y * 0.05f) * 0.3f;
+        private static float Water(int layer, float x, float y) =>
+            layer == 0 ? Mathf.PerlinNoise(x * 0.10f + 3.1f, y * 0.018f + 50f) * 0.65f + Mathf.PerlinNoise(x * 0.35f + 11f, y * 0.045f + 50f) * 0.35f
+            : layer == 1 ? Mathf.PerlinNoise(x * 0.42f + 31f, y * 0.016f + 70f) * 0.55f + Mathf.PerlinNoise(x * 0.13f + 7f, y * 0.040f + 70f) * 0.45f
+                         : Mathf.PerlinNoise(x * 0.085f + 61f, y * 0.040f + 90f) * 0.60f + Mathf.PerlinNoise(x * 0.30f + 43f, y * 0.110f + 90f) * 0.40f;
 
         // ------------------------------------------------------------------ every frame
 
@@ -491,8 +605,8 @@ namespace BetterWorlds.Lakes.Water
                 float mist = WaterSettings.MistAmount, volume = WaterSettings.FallVolume;
                 bool refresh = mist != lastMist || volume != lastVolume;
                 lastMist = mist; lastVolume = volume;
-                scroll += dt * WaterSettings.Flow / TileM;
-                if (scroll > 1000f) scroll -= 1000f;
+                scroll += dt * WaterSettings.Flow / 2.5f;             // seconds of fall: the sheets' own rates are tiles a second
+                if (scroll > 2000f) scroll -= 2000f;              // every rate is a multiple of 0.05: 2000 s is a whole number of tiles
                 float alpha = WaterSettings.Opacity;
                 Camera? cam = Camera.main;
                 Light? sun = EnvMan.instance != null ? EnvMan.instance.m_dirLight : null;
@@ -516,8 +630,13 @@ namespace BetterWorlds.Lakes.Water
                                 fogKeep = RenderSettings.fogMode == FogMode.ExponentialSquared ? Mathf.Exp(-d * d) : Mathf.Exp(-d);
                             }
                             Color col = Color.Lerp(RenderSettings.fogColor, light, fogKeep);
-                            c.Sheets[i].color = new Color(col.r, col.g, col.b, alpha * Mathf.Lerp(0.4f, 1f, fogKeep));
-                            c.Sheets[i].mainTextureOffset = new Vector2(0f, -scroll);
+                            Color tint = c.SheetTints[i];
+                            c.Sheets[i].color = new Color(col.r * tint.r, col.g * tint.g, col.b * tint.b, Mathf.Clamp01(alpha * 1.25f) * tint.a * Mathf.Lerp(0.4f, 1f, fogKeep));
+                            // the pattern is moved on the mesh: Sprites/Default, the shader the game has, ignores a material's texture offset (so 0.12.0's falls stood still)
+                            float shift = Mathf.Repeat(scroll * c.SheetRates[i], 1f);
+                            Vector2[] laid = c.SheetUvs[i], now = c.SheetNow[i];
+                            for (int q = 0; q < laid.Length; q++) now[q] = new Vector2(laid[q].x, laid[q].y - shift);
+                            c.SheetMeshes[i].uv = now;
                         }
                         if (c.MistMat != null) c.MistMat.color = new Color(light.r, light.g, light.b, 1f);
                         if (refresh)
